@@ -110,7 +110,8 @@ def export(recording, destination=None):
                     xs.append(r["offset_s"]);cpu.append(math.nan);ram.append(math.nan);gpu.append(math.nan)
                 xs.append(r["offset_s"]);cpu.append(r["cpu_percent"]);ram.append(r["ram_used_mib"]);gpu.append(r["gpu_percent"])
                 last_row=r
-            axes[0].plot(xs,cpu,label=board);axes[1].plot(xs,ram,label=board);axes[2].plot(xs,gpu,label=board)
+            name="pi5" if board=="pi" else board
+            axes[0].plot(xs,cpu,label=name);axes[1].plot(xs,ram,label=name);axes[2].plot(xs,gpu,label=name)
         for ax,label in zip(axes,("Board CPU (%)","RAM used (MiB)","GPU load (%)")):
             ax.set_ylabel(label);ax.grid(alpha=.2)
             if ax.lines: ax.legend()

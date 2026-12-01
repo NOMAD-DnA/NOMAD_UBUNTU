@@ -31,6 +31,9 @@ HELPERS = {
 }
 
 
+PI5_RESOURCE_MARKER = "resources_pi5"  # string only present in Pi5-resource-capable helpers
+
+
 class ModuleLogClient:
     def __init__(self, board, host, runtime_dir, parent=None):
         if board not in HELPERS:
@@ -89,7 +92,7 @@ class ModuleLogClient:
             if len(raw) > MAX_LINE:
                 raise ValueError("oversize")
             value = json.loads(raw)
-            if isinstance(value, dict) and value.get("source") in ("resources_jetson", "resources_pi4"):
+            if isinstance(value, dict) and value.get("source") in ("resources_jetson", "resources_pi4", "resources_pi5"):
                 from resource_metrics import validate_resource
                 validate_resource(value, self.board)
                 value["_source_session"] = "resources-" + value["boot_id"] + "-" + value["session"]
@@ -142,8 +145,15 @@ class ModuleLogClient:
                 return
 
     def remote_command(self):
-        extra = " --resources" if self.board in ("jetson", "pi4") else ""
-        return f"exec nice -n 15 {HELPERS[self.board]} --board {self.board}{extra}"
+        base = f"exec nice -n 15 {HELPERS[self.board]} --board {self.board}"
+        if self.board in ("jetson", "pi4"):
+            return base + " --resources"
+        # 2026-11-17: Pi5 resources. Older Pi5 helpers (11-09 build) exit on an unknown
+        # --resources, so only pass it when the binary contains the "resources_pi5" source name;
+        # otherwise run exactly as before (logs only).
+        helper = HELPERS[self.board]
+        return (f"if grep -qaF {PI5_RESOURCE_MARKER} {helper} 2>/dev/null; "
+                f"then {base} --resources; else {base}; fi")
 
     def credential_environment(self):
         return os.environ.copy()

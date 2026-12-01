@@ -25,3 +25,8 @@
 - 원본을 고친 뒤 할 일: 필요한 검사 → 기존 규칙대로 `feat/gui` 백업 → 팀원에게 "GUI 다시 켜면 업데이트" 안내. 버전은 파일 내용 해시라 원본을 고치면 자동으로 새 버전이 된다.
 - **공유폴더 찾기(2026-11-12):** 설치 때 기록한 경로(예: 교실 마운트 `~/team-shared`)가 안 열리면 로컬 GUI가 `share_servers.json`의 주소(교실 `user-su.local`, 야지 공유폴더 노트북 핫스팟 `10.42.0.1`)로 `gio mount`해 원본을 찾는다. 비밀번호는 처음 한 번 묻고 원하면 데스크톱 키링에 저장한다(파일·인자·로그에 남기지 않음, gio stdin으로만 전달). 연결 창 "이 노트북 핫스팟" 칸의 **공유폴더 연결** 버튼도 같은 동작. 공유폴더 PC가 바뀌면 `share_servers.json`의 servers만 고친다. 구현 `share_mount.py`.
 - 관련 파일: `local_install.py`(설치·버전·업데이트·기록 올리기), 상위 `GUI_설치_업데이트.sh`, `session_recording.recording_directory()`(로컬 사본이면 `~/nomad_gui/주행기록`).
+
+## NOMAD VIO 시험기(서브 GUI) — 2026-11-17 사용자 요청
+- 별도 실행 앱: `run_vio_tester.sh` → `vio_tester.py`(화면) + `vio_tester_view.py`(관전 중계 수신·bag 읽기). 로컬 설치 시 `local_install.py`가 "NOMAD VIO 시험기 (로컬)" 아이콘도 등록, 켤 때 업데이트 확인(`offer(window, runner="run_vio_tester.sh")`).
+- 운영 GUI가 시험을 시작한 상태에서 옆에 띄워 쓴다. 위치추정 보기는 운영 GUI 관전 중계(기본 127.0.0.1:8768)만 쓰고 새 보드 구독을 만들지 않는다. 키보드 주행·녹화는 `drive_record_dialog`를 수정 없이 연다.
+- Pi5 융합기 전환 버튼: `remote/pi5_fusion_test_{on,off,status}.sh` → Pi5 `~/nomad_fusion_test_kit/fusion_test_swap.sh`(키트는 상위 `pi5_fusion_test_kit/`). 운영 GUI 화면 코드(launcher·monitor 등)는 바꾸지 않았다.

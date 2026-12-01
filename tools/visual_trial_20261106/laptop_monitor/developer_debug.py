@@ -204,7 +204,7 @@ def module_processes(snapshot, groups):
     history = snapshot.get("resource_history", {}) if isinstance(snapshot, Mapping) else {}
     now = snapshot.get("now") if isinstance(snapshot, Mapping) else None
     rows = []
-    for source, board in (("resources_jetson", "jetson"), ("resources_pi4", "pi4")):
+    for source, board in (("resources_jetson", "jetson"), ("resources_pi4", "pi4"), ("resources_pi5", "pi")):
         event = telemetry.get(source, {}) if isinstance(telemetry, Mapping) else {}
         if not isinstance(event, Mapping) or not event:
             continue

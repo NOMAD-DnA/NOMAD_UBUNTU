@@ -23,7 +23,7 @@ SETTINGS = {
     "oak_cloud_hz": ("OAK 점군 주기", {"1": "1 Hz (예전)", "2": "2 Hz", "3": "3 Hz", "5": "5 Hz"}, "3"),
     "slope_mode": ("경사 계산", {"sequential": "기존 방식 (1스레드)", "parallel": "병렬 방식 (3스레드)"}, "sequential"),
     "control_mode": ("제어 방식", {"rpm": "erpm 제어 (VESC 속도)", "vio_duty": "VIO duty 제어"}, "rpm"),
-    "placement": ("플래너 위치", {"pi4": "플래너 Pi4 (기존)", "jetson": "플래너 Jetson · 제어 Pi4"}, "pi4"),
+    "placement": ("플래너 위치", {"pi4": "플래너 Pi4 (기존)", "jetson": "플래너 Jetson · 제어 Pi4"}, "jetson"),  # 2026-11-17 user: default Jetson
     "gnss": ("GNSS", {"on": "GNSS 사용", "off": "GNSS 사용 안 함 (VIO만)"}, "on"),
     # 2026-11-13: new mapper (height map, mapper2) is a trial option; details in mapper2_settings.py.
     # 2026-11-13: "terrain" = legacy map logic in one process (terrain_settings.py).

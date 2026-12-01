@@ -139,7 +139,7 @@ public:
     for(const auto& p:all)if(!chosen.count(p.pid)&&selected.size()<64){selected.push_back(p);chosen.insert(p.pid);}
     auto m=[&](const std::string& key){auto it=mem.find(key);return it==mem.end()?NAN:it->second;};
     auto freq=[](const std::string& id){return number("/sys/devices/system/cpu/"+id+"/cpufreq/scaling_cur_freq")/1000.;};
-    std::ostringstream o;o<<std::setprecision(17)<<"{\"kind\":\"telemetry\",\"schema\":1,\"source\":"<<quote("resources_"+board)
+    std::ostringstream o;o<<std::setprecision(17)<<"{\"kind\":\"telemetry\",\"schema\":1,\"source\":"<<quote(board=="pi"?std::string("resources_pi5"):"resources_"+board)
       <<",\"board\":"<<quote(board)<<",\"t\":"<<std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count()
       <<",\"sample_monotonic_s\":"<<std::chrono::duration<double>(begin.time_since_epoch()).count()
       <<",\"session\":"<<quote(session)<<",\"seq\":"<<++sequence<<",\"boot_id\":"<<quote(boot)

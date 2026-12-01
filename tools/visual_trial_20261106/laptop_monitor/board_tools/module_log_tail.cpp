@@ -159,7 +159,8 @@ int main(int argc,char**argv) {
       std::ostringstream o;o<<std::setprecision(17)<<"{\"kind\":\"log\",\"source\":"<<quote(group)<<",\"board\":"<<quote(board)<<",\"t\":"<<now<<",\"seq\":"<<++seq<<",\"session\":"<<quote(session)<<",\"text\":"<<quote(text)<<"}\n";
       if(!write_frame(o.str()))return 0;
     }
-    if(resource_mode && (board=="jetson"||board=="pi4")) {
+    // 2026-11-17: Pi5 (--board pi) also samples; it emits source "resources_pi5" (see resource_sampler.hpp).
+    if(resource_mode && (board=="jetson"||board=="pi4"||board=="pi")) {
       const auto packet=sampler.sample(board,session);
       if(!packet.empty()&&!write_frame(packet))return 0;
     }

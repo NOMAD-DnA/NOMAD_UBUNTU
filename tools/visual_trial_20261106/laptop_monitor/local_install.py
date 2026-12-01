@@ -31,6 +31,9 @@ DOCS = ('사용방법.md', '핫스팟_연결_안내.md', 'OAK_점군_선택_안�
 KEEP_VERSIONS = 3
 APP_NAME = 'NOMAD GUI (로컬)'
 DESKTOP_ID = 'nomad-gui-local.desktop'
+# 2026-11-17: 같은 사본에 들어 있는 VIO 시험기(서브 GUI)도 함께 등록한다.
+TESTER_NAME = 'NOMAD VIO 시험기 (로컬)'
+TESTER_ID = 'nomad-vio-tester-local.desktop'
 
 
 def home_root():
@@ -87,10 +90,11 @@ def installed_info(app_dir=None):
         return None
 
 
-def _desktop_entry(root):
-    quoted = '"' + str(root / 'current' / 'laptop_monitor' / 'run_app.sh').replace('"', '\\"') + '"'
-    return ('[Desktop Entry]\nType=Application\nName=' + APP_NAME + '\n'
-            'Comment=로컬 사본 실행 · 핫스팟 중에도 동작 · 공유폴더 연결 시 업데이트 확인\n'
+def _desktop_entry(root, runner='run_app.sh', name=APP_NAME,
+                   comment='로컬 사본 실행 · 핫스팟 중에도 동작 · 공유폴더 연결 시 업데이트 확인'):
+    quoted = '"' + str(root / 'current' / 'laptop_monitor' / runner).replace('"', '\\"') + '"'
+    return ('[Desktop Entry]\nType=Application\nName=' + name + '\n'
+            'Comment=' + comment + '\n'
             'Exec=/bin/bash ' + quoted + '\n'
             'Icon=' + str(root / 'current' / 'laptop_monitor' / 'nomad-trial.svg') + '\n'
             'Terminal=false\nCategories=Science;Education;\nStartupNotify=true\n')
@@ -150,16 +154,23 @@ def install(source, root=None, register=True):
     if register:
         apps = Path(os.environ.get('XDG_DATA_HOME', str(Path.home() / '.local/share'))) / 'applications'
         apps.mkdir(parents=True, exist_ok=True)
-        entry = apps / DESKTOP_ID
-        entry.write_text(_desktop_entry(root), encoding='utf-8')
-        entry.chmod(0o755)
+        entries = [(DESKTOP_ID, _desktop_entry(root))]
+        if (target / 'laptop_monitor' / 'run_vio_tester.sh').is_file():
+            entries.append((TESTER_ID, _desktop_entry(root, 'run_vio_tester.sh', TESTER_NAME,
+                                                      'VIO·융합 위치추정 보기 + 키보드 주행(조종·녹화 창) · 운영 GUI 옆에서 사용')))
         desktop = Path.home() / 'Desktop'
-        if desktop.is_dir():
-            shortcut = desktop / DESKTOP_ID
-            shortcut.write_text(_desktop_entry(root), encoding='utf-8')
-            shortcut.chmod(0o755)
-            subprocess.run(['gio', 'set', str(shortcut), 'metadata::trusted', 'true'],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        for desktop_id, text in entries:
+            path = apps / desktop_id
+            path.write_text(text, encoding='utf-8')
+            path.chmod(0o755)
+            if desktop_id == DESKTOP_ID:
+                entry = path
+            if desktop.is_dir():
+                shortcut = desktop / desktop_id
+                shortcut.write_text(text, encoding='utf-8')
+                shortcut.chmod(0o755)
+                subprocess.run(['gio', 'set', str(shortcut), 'metadata::trusted', 'true'],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     return {'version': version, 'path': str(target), 'current': str(link), 'pruned': pruned,
             'entry': str(entry) if entry else ''}
 
@@ -249,7 +260,9 @@ def reachable_shared_recordings(info=None):
 
 def pending_uploads(info, settle_s=60):
     """Finished local .nomad files not yet in the shared 주행기록 (by name).
-    A remote "<name>.part" without the final name still counts as pending (2026-11-16)."""
+    A remote "<name>.part" without the final name still counts as pending (2026-11-16).
+    Symlinks are skipped (2026-11-22): they point at recordings that already live on the
+    share (e.g. NOMAD_센서녹화), and stat of the link gave its own size -> "크기 다름"."""
     local = local_recordings(info)
     if not local.is_dir():
         return []
@@ -261,7 +274,7 @@ def pending_uploads(info, settle_s=60):
     found = []
     for path in sorted(local.glob('*.nomad')):
         sidecars = [path.with_name(path.name + suffix) for suffix in ('-wal', '-journal', '-shm')]
-        if path.name in remote or any(s.exists() for s in sidecars) or now - path.stat().st_mtime < settle_s:
+        if path.is_symlink() or path.name in remote or any(s.exists() for s in sidecars) or now - path.stat().st_mtime < settle_s:
             continue
         found.append(path)
     return found
@@ -372,8 +385,9 @@ def share_state_text(found, newer, why, version):
     return '연결됨 · {} · {}'.format(where, update)
 
 
-def offer(window):
-    """Launcher hook: ask about an update, then about uploading recordings."""
+def offer(window, runner='run_app.sh'):
+    """Launcher hook: ask about an update, then about uploading recordings.
+    runner: script restarted after an update (run_vio_tester.sh for the VIO tester)."""
     from PyQt5 import QtWidgets
     info = installed_info()
     if not info:
@@ -416,8 +430,10 @@ def offer(window):
         if answer == QtWidgets.QMessageBox.Yes:
             ok, _ = run_update(info)
             if ok:
-                runner = Path(info['root']) / 'current' / 'laptop_monitor' / 'run_app.sh'
-                os.execv('/bin/bash', ['/bin/bash', str(runner)])
+                restart = Path(info['root']) / 'current' / 'laptop_monitor' / runner
+                if not restart.is_file():
+                    restart = Path(info['root']) / 'current' / 'laptop_monitor' / 'run_app.sh'
+                os.execv('/bin/bash', ['/bin/bash', str(restart)])
             QtWidgets.QMessageBox.warning(window, 'GUI 업데이트', '업데이트하지 못했습니다. 지금 버전으로 계속합니다.')
     files = pending_uploads(info)
     if files:
@@ -445,8 +461,8 @@ def main(argv=None):
         print('이미 로컬 사본입니다. 공유폴더 원본의 GUI_설치_업데이트.sh를 실행하세요.', file=sys.stderr)
         return 2
     result = install(args.source, args.root, register=not args.no_register)
-    print('설치 완료: 버전 {version}\n실행: 앱 목록 또는 바탕화면의 "{name}"\n위치: {path}\n현재: {current}'.format(
-        name=APP_NAME, **result))
+    print('설치 완료: 버전 {version}\n실행: 앱 목록 또는 바탕화면의 "{name}" / VIO 시험기 "{tester}"\n위치: {path}\n현재: {current}'.format(
+        name=APP_NAME, tester=TESTER_NAME, **result))
     if result['pruned']:
         print('정리한 이전 버전: ' + ', '.join(result['pruned']))
     return 0

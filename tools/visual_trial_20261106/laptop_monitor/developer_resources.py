@@ -2,9 +2,10 @@
 from PyQt5 import QtCore, QtWidgets
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
-from resource_metrics import SOURCES, brief, STALE_S, group_cpu
+from resource_metrics import SOURCES, BOARD_TITLES, brief, STALE_S, group_cpu
 import developer_debug as dbg
 
+WIRE_NAMES = {"pi": "pi5"}  # Pi5 GUI board key is "pi"; show "pi5" where raw names appear
 METRICS = {"cpu": ("Board CPU (%)", 100.), "memory": ("RAM used (MiB)", None), "gpu": ("GPU load (%)", 100.)}
 
 
@@ -15,7 +16,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
         self.resize(1150, 880)
         central = QtWidgets.QWidget(); layout = QtWidgets.QVBoxLayout(central)
         self.labels = {}
-        for board, title in (("jetson", "젯슨"), ("pi4", "라파4")):
+        for board, title in BOARD_TITLES.items():
             label = QtWidgets.QLabel(title+" · 미수신"); label.setWordWrap(True)
             self.labels[board] = label; layout.addWidget(label)
         note = QtWidgets.QLabel("보드/코어 CPU: 0~100% · 프로세스 CPU: 100%=한 코어 · GPP/LPP는 같은 프로세스이면 합산. "
@@ -38,7 +39,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
         filters.addSpacing(18)
         filters.addWidget(QtWidgets.QLabel("표 보드"))
         self.board_filter = QtWidgets.QComboBox()
-        for key, title in (("", "전체"), ("jetson", "젯슨"), ("pi4", "라파4")):
+        for key, title in (("", "전체"), *BOARD_TITLES.items()):
             self.board_filter.addItem(title, key)
         self.board_filter.currentIndexChanged.connect(self._filters_changed)
         filters.addWidget(self.board_filter)
@@ -69,6 +70,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
         self.debug = dbg.DebugTools(self, "resources", "NOMAD 보드 부하", (
             {"key": "telemetry:resources_jetson", "label": "젯슨 부하 계측", "limit": STALE_S},
             {"key": "telemetry:resources_pi4", "label": "라파4 부하 계측", "limit": STALE_S},
+            {"key": "telemetry:resources_pi5", "label": "라파5 부하 계측", "limit": STALE_S},
         ))
         self.debug.clear_hooks.append(lambda: setattr(self, "signature", None))
 
@@ -97,7 +99,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
         telemetry = snapshot.get("telemetry", {})
         checks = []
         for source, board in SOURCES.items():
-            title = "젯슨" if board == "jetson" else "라파4"
+            title = BOARD_TITLES.get(board, board)
             event = telemetry.get(source, {})
             age = dbg.age(snapshot, "telemetry:" + source)
             checks.append(dbg.freshness(title + " 부하 계측 수신", age, STALE_S, 10., missing="unknown",
@@ -149,7 +151,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
                             dbg.number_text(event.get("scan_ms"), 2, " ms"),
                             dbg.plain(event.get("seq"))] if event else ["미수신"] * 10)
             rows = self._recent_rows(snapshot, board)
-            title = "젯슨" if board == "jetson" else "라파4"
+            title = BOARD_TITLES.get(board, board)
             spread.append([title, dbg.stats_text([r.get("cpu") for r in rows], 1, "%"),
                            dbg.stats_text([r.get("memory") for r in rows], 0, " MiB"),
                            dbg.stats_text([r.get("gpu") for r in rows], 1, "%"), f"{len(rows)}개"])
@@ -163,7 +165,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
         summary = [[n, *v] for n, *v in zip(names, *columns)]
         groups.sort(key=lambda row: (row[0], row[1] == "기타"))
         return {
-            "보드 요약 · 최신 표본": (["항목", "젯슨", "라파4"], summary, ""),
+            "보드 요약 · 최신 표본": (["항목", *(BOARD_TITLES.get(b, b) for b in SOURCES.values())], summary, ""),
             "최근 60초 통계": (["보드", "CPU 최소/평균/최대", "메모리 최소/평균/최대", "GPU 최소/평균/최대", "표본"], spread,
                          "보드 계측 도구가 보낸 표본만 셉니다."),
             "작업 그룹 CPU · 최근 60초": (["보드", "작업 그룹", "현재", "최소 / 평균 / 최대"], groups,
@@ -186,7 +188,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
             event = telemetry.get(source, {})
             received = snapshot.get("received", {}).get("telemetry:"+source)
             age = None if received is None else max(0., now-received)
-            title = "젯슨" if board == "jetson" else "라파4"
+            title = BOARD_TITLES.get(board, board)
             self.labels[board].setText(title+" · "+brief(event, age))
             signature.append((event.get("session"), event.get("seq"), age is None or age > STALE_S))
             if event:
@@ -198,7 +200,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
         span = 60.
         metric = self.metric.currentData() or "cpu"
         ylabel, top = METRICS[metric]
-        for board, color in (("jetson", "#2563eb"), ("pi4", "#ea580c")):
+        for board, color in (("jetson", "#2563eb"), ("pi4", "#ea580c"), ("pi", "#16a34a")):
             rows = snapshot.get("resource_history", {}).get(board, [])
             rows = [r for r in rows if 0 <= now-r["received"] <= 600]
             if rows:
@@ -212,7 +214,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
                     value = r.get(metric)
                     xs.append(r["received"]-now); ys.append(value if value is not None else float("nan"))
                     previous = r["received"]
-                self.ax.plot(xs, ys, color=color, label=board)
+                self.ax.plot(xs, ys, color=color, label=WIRE_NAMES.get(board, board))
         self.ax.set(xlim=(-span, 0), xlabel="Seconds before current view", ylabel=ylabel)
         if top is not None:
             self.ax.set_ylim(0, top)
@@ -229,11 +231,11 @@ class ResourcesWindow(QtWidgets.QMainWindow):
             cores = "  ".join(c["id"]+": "+(f'{c["percent"]:.0f}%' if c["percent"] is not None else "—")+
                               (f' @{c["frequency_mhz"]:.0f}MHz' if c["frequency_mhz"] is not None else "")
                               for c in event["cpu"]["cores"])
-            core_lines.append(board+" ["+state+"] "+cores)
+            core_lines.append(WIRE_NAMES.get(board, board)+" ["+state+"] "+cores)
             temperatures = ", ".join(f'{t["name"]} {t["celsius"]:.1f}°C' for t in event["temperatures"])
             groups = ", ".join(f"{k} {v:.1f}%" for k, v in group_cpu(event).items() if k != "other")
             swap = event["memory"].get("swap_used_mib")
-            details.append(f'{board}: {event["model"]} · 표본 {event["cpu"]["interval_s"]}s · '
+            details.append(f'{WIRE_NAMES.get(board, board)}: {event["model"]} · 표본 {event["cpu"]["interval_s"]}s · '
                            f'계측 {event["scan_ms"]:.2f}ms · 스왑 {swap}MiB · 표시 외 {event["processes_omitted"]}개\n'
                            +temperatures+"\n"+groups)
             for p in event["processes"]:
@@ -248,7 +250,7 @@ class ResourcesWindow(QtWidgets.QMainWindow):
             label = {"planning_gpp_lpp": "플래닝 GPP+LPP", "control": "제어", "vesc_driver": "VESC 드라이버",
                      "mapping": "지도", "semantic": "의미분할", "stereo_cloud": "점군 생성", "camera": "카메라",
                      "lidar": "라이다", "slope": "경사 계산", "measurement": "계측/전달", "other_nomad": "기타 NOMAD", "other": "기타"}
-            values = [board, label.get(p["group"], p["group"]), str(p["pid"]), p["name"],
+            values = [WIRE_NAMES.get(board, board), label.get(p["group"], p["group"]), str(p["pid"]), p["name"],
                       (f"{cpu:.1f}%" if cpu is not None else "준비 중")+("" if live else " (이전/준비)"),
                       f'{p["rss_mib"]:.1f}', str(p["threads"])]
             for col, value in enumerate(values):

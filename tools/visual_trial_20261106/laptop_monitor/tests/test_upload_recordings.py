@@ -49,6 +49,16 @@ class UploadRecordingsTest(unittest.TestCase):
         self.assertTrue(path.is_file())
         self.assertAlmostEqual((self.remote / 'a.nomad').stat().st_mtime, path.stat().st_mtime, delta=2)
 
+    def test_symlinked_recording_is_not_pending(self):
+        """2026-11-22: ~/nomad_gui/주행기록/vio12.nomad -> share original failed "크기 다름 (…/82)"."""
+        target = Path(self.tmp.name) / 'share' / 'elsewhere.nomad'
+        target.write_bytes(b'y' * 10)
+        link = self.local / 'vio12.nomad'
+        link.symlink_to(target)
+        os.utime(str(link), (time.time() - 600, time.time() - 600), follow_symlinks=False)
+        plain = self.recording()
+        self.assertEqual(li.pending_uploads(self.info), [plain])
+
     def test_mv_failure_falls_back_to_gio_move(self):
         path = self.recording()
         self.fake('mv', 'echo "mv: Operation not supported" >&2; exit 1')

@@ -2,7 +2,9 @@
 from collections import defaultdict, deque
 import math
 
-SOURCES = {"resources_jetson": "jetson", "resources_pi4": "pi4"}
+# 2026-11-17: Pi5 added; its GUI board key is "pi" (helper --board pi emits source resources_pi5).
+SOURCES = {"resources_jetson": "jetson", "resources_pi4": "pi4", "resources_pi5": "pi"}
+BOARD_TITLES = {"jetson": "젯슨", "pi4": "라파4", "pi": "라파5"}
 STALE_S = 3.0
 
 
