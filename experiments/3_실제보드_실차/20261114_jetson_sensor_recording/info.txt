@@ -1,0 +1,6 @@
+scene=시험30초
+start_utc=2026-11-14T07:58:27Z
+sensor_run=/mnt/ssd/experiments/sensor_runs/20261114_164956
+host=ubuntu
+rosbag2=ros2/rosbag2 f4873d0c75e08e0114496cb8dec080afe009ffc9 2026-11-05
+end_utc=2026-11-14T07:59:10Z

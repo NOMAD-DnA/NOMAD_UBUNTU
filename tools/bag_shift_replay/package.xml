@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nomad_bag_shift_replay</name><version>0.0.1</version>
+  <description>Replay a recorded sensor bag with stamps shifted to now (copy of Jetson ~/nomad_replay_20261113 tool)</description>
+  <maintainer email="nomad@example.invalid">nomad</maintainer><license>proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend><depend>nav_msgs</depend><depend>tf2_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,22 @@
+{
+  "directory": "/home/user/nomad_ws/log/jetson_oak_vio_20261105_182500",
+  "trajectory_csv": "/home/user/nomad_ws/log/jetson_oak_vio_20261105_182500/trajectory_restart_ac8c2b730d91.csv",
+  "trajectory_segments": [
+    "trajectory.csv",
+    "trajectory_restart_ac8c2b730d91.csv"
+  ],
+  "rows": 1082,
+  "remaining_owned": [],
+  "stopped_wall_ns": 1793871011258420555,
+  "duration_s": 211.983719,
+  "first_xyz": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "last_xyz": [
+    0.6482605945655225,
+    -0.22776892268744786,
+    0.31819018370775054
+  ]
+}

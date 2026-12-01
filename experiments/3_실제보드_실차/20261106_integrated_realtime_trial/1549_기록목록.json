@@ -1,0 +1,44 @@
+{
+  "trial": "2026-11-06 15:49–15:53 KST",
+  "laptop_run": "/home/user/.local/state/nomad-trial/20261106_154850_820151",
+  "pi5_run": "/home/user/nomad_ws/log/visual_trial_20261106_154905_9647",
+  "jetson_run": "/home/nvidia/nomad_ws/log/visual_trial_20261106_154908_7659",
+  "preserved_local": [
+    "live_monitor.png",
+    "live_state.json",
+    "live_ssh.json",
+    "monitor.log"
+  ],
+  "notes": [
+    "PNG is a final screen snapshot, not a video.",
+    "Live state stores counts and latest poses, not full trajectory history.",
+    "No video/rosbag/trajectory CSV recorder configured in this app run; none found in checked recent board log paths.",
+    "GUI reported STOPPED on both boards; no processes controlled by this read-only audit.",
+    "The user reported a successful trial; accuracy was not independently evaluated."
+  ],
+  "terrain_original": {
+    "file": "terrain/live.json",
+    "timing": "terrain/timing.json",
+    "frame_id": "odom",
+    "resolution_m": 0.12,
+    "stored_cells": 5224,
+    "finite_values": {
+      "slope_deg": 3659,
+      "height_m": 4912,
+      "slope_magnitude_deg": 3659
+    },
+    "columns": [
+      "ix",
+      "iy",
+      "slope_deg",
+      "height_m",
+      "confidence",
+      "slope_reused",
+      "last_calculated_stamp_s",
+      "last_observed_stamp_ns",
+      "slope_magnitude_deg"
+    ],
+    "source": "/home/nvidia/nomad_ws/log/visual_trial_20261106_154908_7659/costmap_runs/manual_map_20261106_154919_7659/terrain/live.json",
+    "contents": "Latest accumulated slope/height terrain snapshot; not a time series or the fused semantic navigation costmap."
+  }
+}

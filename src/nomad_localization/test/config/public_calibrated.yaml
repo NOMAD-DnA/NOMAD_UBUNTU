@@ -1,0 +1,45 @@
+# Known synthetic geometry only; this is not a measured physical calibration.
+# Run each scenario in a fresh ROS domain to exclude previous latched /tf_static.
+/**:
+  ros__parameters:
+    use_sim_time: false
+    vio_topic: /synthetic/public_calibrated/vio
+    gps_topic: /synthetic/public_calibrated/fix
+    quality_topic: /synthetic/public_calibrated/quality
+    mag_topic: /synthetic/public_calibrated/mag
+    imu_topic: /synthetic/public_calibrated/imu
+    datum: [37.0, 127.0, 0.0]
+    antenna_in_imu: [0.0, 0.0, 0.0]
+    antenna_offset_confirmed: true
+    frame_id: fusion_map
+    local_frame_id: fusion_odom
+    raw_local_frame_id: fusion_vio_odom
+    body_frame_id: oak_imu_frame
+    base_to_imu_translation_m: [0.31, -0.12, 0.21]
+    base_to_imu_quaternion: [0.984389646707802, 0.07125294587353286, -0.08086260222835304, 0.13914481923410357]
+    base_to_imu_extrinsics_confirmed: true
+    publish_hz: 20.0
+    window_s: 3.0
+    keyframe_hz: 10.0
+    solve_hz: 5.0
+    max_iterations: 5
+    solver_time_s: 0.02
+    gps_max_age_s: 0.5
+    vio_stale_s: 0.5
+    gps_horizontal_sigma_m: 0.1
+    gps_vertical_sigma_m: 0.2
+    gps_nonfixed_sigma_m: 0.1
+    alignment_min_span_m: 0.05
+    alignment_max_rmse_m: 0.5
+    alignment_require_rtk_fixed: false
+    auto_restart: false
+    reference_from_zed_quaternion: [1.0, 0.0, 0.0, 0.0]
+    mag_hard_iron_tesla: [0.0, 0.0, 0.0]
+    mag_soft_iron: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    gyro_bias_rad_s: [0.0, 0.0, 0.0]
+    magnetic_declination_rad: 0.0
+    mag_calibration_confirmed: true
+    zed_to_reference_rotation_confirmed: true
+    allow_uncalibrated_heading: false
+    # Legacy synthetic scenario without a /basalt/health publisher.
+    vio_health_required: false

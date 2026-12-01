@@ -1,0 +1,25 @@
+# Synthetic drift-correction scenario (gnss_fusion_mode: drift_correction).
+# Not a sensor accuracy test: checks standstill hold, yaw/xy fit, rate limit and jump hold.
+/**:
+  ros__parameters:
+    use_sim_time: false
+    vio_topic: /synthetic/drift/vio
+    gps_topic: /synthetic/drift/fix
+    quality_topic: /synthetic/drift/quality
+    signal_quality_topic: /synthetic/drift/signal
+    mag_topic: /synthetic/drift/mag
+    imu_topic: /synthetic/drift/imu
+    datum: [37.0, 127.0, 0.0]
+    antenna_in_imu: [0.0, 0.0, 0.0]
+    antenna_offset_confirmed: true
+    frame_id: fusion_map
+    local_frame_id: fusion_odom
+    body_frame_id: oak_imu_frame
+    publish_hz: 20.0
+    gps_max_age_s: 2.5
+    quality_max_age_s: 2.5
+    vio_stale_s: 0.5
+    auto_restart: false
+    allow_uncalibrated_heading: false
+    vio_health_required: false
+    gnss_fusion_mode: drift_correction

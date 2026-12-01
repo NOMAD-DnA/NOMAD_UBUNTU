@@ -1,0 +1,15 @@
+{
+  "samples": 315,
+  "duration_s": 70.292368,
+  "average_odom_hz": 4.467056793420304,
+  "endpoint_displacement_3d_m": 2.365261264588665,
+  "endpoint_displacement_xy_m": 2.3081486834886467,
+  "estimated_path_length_m": 42.58553968042537,
+  "xyz_span_m": [
+    5.705182884579882,
+    9.555493226542366,
+    2.2569856362407954
+  ],
+  "largest_sample_gap_s": 1.199891,
+  "nonmonotonic_timestamps": 0
+}

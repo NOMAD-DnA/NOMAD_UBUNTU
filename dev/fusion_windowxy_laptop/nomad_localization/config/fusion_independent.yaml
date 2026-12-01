@@ -1,0 +1,74 @@
+fusion:
+  ros__parameters:
+    use_sim_time: false
+    vio_topic: /basalt/odom
+    gps_topic: /gps/fix
+    quality_topic: /gps/quality
+    mag_topic: /zed/zed_node/imu/mag
+    imu_topic: /zed/zed_node/imu/data_raw
+    gnss_velocity_topic: ''
+    frame_id: fusion_map
+    local_frame_id: fusion_odom
+    raw_local_frame_id: fusion_vio_odom
+    body_frame_id: oak_imu_frame
+    # Final consumer interface: odom/base_link. These mounting values are
+    # placeholders until measured; do not mark confirmed before calibration.
+    base_to_imu_translation_m: [0.0, 0.0, 0.0]
+    base_to_imu_quaternion: [1.0, 0.0, 0.0, 0.0]
+    base_to_imu_extrinsics_confirmed: false
+    publish_hz: 20.0
+    solve_hz: 2.0
+    keyframe_hz: 5.0
+    window_s: 10.0
+    max_iterations: 10
+    solver_time_s: 0.05
+    auto_restart: false
+    clear_gps_on_failure: true
+    # The first valid real fix establishes ENU. No simulated datum is reused.
+    datum_mode: first_fix
+    # Calibration is deliberately pending; these are identity placeholders.
+    antenna_in_imu: [0.0, 0.0, 0.0]
+    antenna_offset_confirmed: false
+    reference_from_zed_quaternion: [1.0, 0.0, 0.0, 0.0]
+    zed_to_reference_rotation_confirmed: false
+    mag_hard_iron_tesla: [0.0, 0.0, 0.0]
+    mag_soft_iron: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    gyro_bias_rad_s: [0.0, 0.0, 0.0]
+    magnetic_declination_rad: 0.0
+    mag_calibration_confirmed: false
+    allow_uncalibrated_heading: false
+    gps_max_age_s: 2.5
+    quality_max_age_s: 2.5
+    vio_stale_s: 0.5
+    gps_horizontal_sigma_m: 0.5
+    gps_vertical_sigma_m: 1.0
+    gps_nonfixed_sigma_m: 1.5
+    use_reported_gps_covariance: true
+    gps_max_speed_mps: 5.0
+    gps_jump_margin_m: 0.5
+    gps_reacquire_s: 2.0
+    gps_reacquire_agreement_m: 0.5
+    vio_max_speed_mps: 5.0
+    vio_max_rotation_rate_rps: 3.0
+    vio_jump_margin_m: 0.15
+    vio_translation_sigma_per_sqrt_s: 0.08
+    vio_rotation_sigma_per_sqrt_s: 0.02
+    alignment_require_rtk_fixed: false
+    alignment_min_span_m: 2.0
+    alignment_max_rmse_m: 1.5
+    path_max_points: 2000
+    # Basalt health (/basalt/health): treat VIO as failed and stop (no GNSS
+    # substitution) on repeated numerical failures, non-finite output or a
+    # missing health report. Return to READY only after a clear hold.
+    vio_health_required: true
+    vio_failure_threshold: 3
+    vio_failure_window_s: 1.0
+    vio_health_timeout_s: 1.0
+    vio_recovery_hold_s: 1.0
+    # 2026-11-12 GNSS as slow drift correction (see 수정본_GNSS_20261112/README.md).
+    # GNSS no longer enters the Ceres window; x/y/yaw correction is fitted over
+    # ~100 m of driving with adaptive sigma and applied at <= 2 cm per metre.
+    # Set gnss_fusion_mode: window to return to the previous behaviour.
+    gnss_fusion_mode: drift_correction
+    signal_quality_topic: /gps/signal_quality
+    gnss_position_fallback: false

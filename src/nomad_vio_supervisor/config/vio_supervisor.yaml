@@ -1,0 +1,14 @@
+# Defaults used on the Pi5. run_dir is passed by start_pi_vio_fusion.sh.
+vio_supervisor:
+  ros__parameters:
+    failed_hold_s: 2.0            # VIO_FAILED must last this long before acting
+    startup_grace_s: 20.0         # no new restart within this time after one
+    cooldown_s: 10.0
+    max_restarts: 3               # per restart_window_s; then latch (VIO left stopped)
+    restart_window_s: 300.0
+    imu_topic: /oak/imu/data
+    stationary_gyro_rad_s: 0.05
+    stationary_accel_tolerance_m_s2: 0.3
+    stationary_hold_s: 1.0
+    stationary_timeout_s: 10.0    # restart anyway after this (logged)
+    stop_step_s: 2.0              # SIGINT -> SIGTERM -> SIGKILL spacing

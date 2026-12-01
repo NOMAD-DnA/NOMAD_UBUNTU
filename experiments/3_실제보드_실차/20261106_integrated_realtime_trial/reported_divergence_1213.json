@@ -1,0 +1,129 @@
+{
+  "schema": "nomad_laptop_monitor_v1",
+  "real_data_only": true,
+  "started_wall_s": 1793934644.7239885,
+  "saved_wall_s": 1793934739.2711945,
+  "accepted_events": 5095,
+  "invalid_events": 0,
+  "max_poses_per_source": 20000,
+  "ui_hz": 5.0,
+  "ssh": {
+    "pi": {
+      "phase": "receiving",
+      "bytes": 1126036,
+      "lines": 4767,
+      "json_events": 4767,
+      "invalid_lines": 0,
+      "exit_code": null,
+      "error_code": null,
+      "last_event_wall_s": 1793934738.7623537
+    },
+    "jetson": {
+      "phase": "receiving",
+      "bytes": 2515686,
+      "lines": 298,
+      "json_events": 298,
+      "invalid_lines": 0,
+      "exit_code": null,
+      "error_code": null,
+      "last_event_wall_s": 1793934738.9260473
+    }
+  },
+  "poses": {
+    "vio": {
+      "count": 929,
+      "latest": {
+        "t": 1793934739.1432943,
+        "x": 0.035305071169739306,
+        "y": -0.017971300773519827,
+        "z": 0.006194280071541292,
+        "qx": 0.6950889408089319,
+        "qy": -0.019723227266194843,
+        "qz": -0.0006236933509886069,
+        "qw": 0.7186528853889944
+      },
+      "receive_age_s": 0.01228516899573151
+    },
+    "fusion": {
+      "count": 1840,
+      "latest": {
+        "t": 1793934739.224067,
+        "x": 0.0349268267300983,
+        "y": -0.0178846429114638,
+        "z": 0.0027826800938243615,
+        "qx": 0.6953152288021839,
+        "qy": -0.00862403179716701,
+        "qz": 0.010849252462609106,
+        "qw": 0.7185712576998406
+      },
+      "receive_age_s": 0.012273741987883113
+    },
+    "public": {
+      "count": 1840,
+      "latest": {
+        "t": 1793934739.224067,
+        "x": 0.0349268267300983,
+        "y": -0.0178846429114638,
+        "z": 0.0027826800938243615,
+        "qx": 0.6953152288021839,
+        "qy": -0.00862403179716701,
+        "qz": 0.010849252462609106,
+        "qw": 0.7185712576998406
+      },
+      "receive_age_s": 0.012270099003217183
+    }
+  },
+  "images": {
+    "rgb": {
+      "t": 1793934738.3234196,
+      "encoding": "jpeg",
+      "width": 640,
+      "height": 360,
+      "decoded_width": 640,
+      "decoded_height": 360,
+      "receive_age_s": 0.7789975199993933
+    },
+    "semantic": {
+      "t": 1793934738.3234196,
+      "encoding": "jpeg",
+      "width": 640,
+      "height": 360,
+      "decoded_width": 640,
+      "decoded_height": 360,
+      "receive_age_s": 0.3450300969998352
+    },
+    "slope": {
+      "receive_age_s": null
+    },
+    "costmap": {
+      "receive_age_s": null
+    }
+  },
+  "statuses": {
+    "localization": {
+      "state": "READY",
+      "t": 1793934738.9740758,
+      "receive_age_s": 0.25142005999805406
+    },
+    "perception": {
+      "state": "WAITING",
+      "t": 1793934739.0842109,
+      "receive_age_s": 0.1663144650083268
+    }
+  },
+  "rates": {
+    "pi": {
+      "fusion": 20.000149961124407,
+      "localization": 20.000149961124407,
+      "public": 20.000149961124407,
+      "vio": 10.000074980562204
+    },
+    "jetson": {
+      "costmap": 0,
+      "perception": 10.000336611330338,
+      "rgb": 2.0000673222660676,
+      "semantic": 1.0000336611330338,
+      "slope": 0
+    }
+  }
+}

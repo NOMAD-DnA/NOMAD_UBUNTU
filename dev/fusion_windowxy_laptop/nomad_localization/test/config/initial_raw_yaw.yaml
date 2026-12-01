@@ -1,0 +1,40 @@
+# Synthetic fixture only; these are not measured calibration values.
+/**:
+  ros__parameters:
+    use_sim_time: false
+    vio_topic: /synthetic/initial_raw_yaw/vio
+    gps_topic: /synthetic/initial_raw_yaw/fix
+    quality_topic: /synthetic/initial_raw_yaw/quality
+    mag_topic: /synthetic/initial_raw_yaw/mag
+    imu_topic: /synthetic/initial_raw_yaw/imu
+    datum: [37.0, 127.0, 0.0]
+    antenna_in_imu: [0.0, 0.0, 0.0]
+    antenna_offset_confirmed: true
+    frame_id: fusion_map
+    local_frame_id: fusion_odom
+    body_frame_id: oak_imu_frame
+    publish_hz: 20.0
+    window_s: 3.0
+    keyframe_hz: 10.0
+    solve_hz: 5.0
+    max_iterations: 5
+    solver_time_s: 0.02
+    gps_max_age_s: 0.5
+    vio_stale_s: 0.5
+    gps_horizontal_sigma_m: 0.05
+    gps_vertical_sigma_m: 0.1
+    gps_nonfixed_sigma_m: 0.05
+    alignment_min_span_m: 0.05
+    alignment_max_rmse_m: 0.5
+    alignment_require_rtk_fixed: false
+    auto_restart: false
+    reference_from_zed_quaternion: [1.0, 0.0, 0.0, 0.0]
+    mag_hard_iron_tesla: [0.0, 0.0, 0.0]
+    mag_soft_iron: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    gyro_bias_rad_s: [0.0, 0.0, 0.0]
+    magnetic_declination_rad: 0.0
+    mag_calibration_confirmed: true
+    zed_to_reference_rotation_confirmed: true
+    allow_uncalibrated_heading: false
+    # Legacy synthetic scenario without a /basalt/health publisher.
+    vio_health_required: false

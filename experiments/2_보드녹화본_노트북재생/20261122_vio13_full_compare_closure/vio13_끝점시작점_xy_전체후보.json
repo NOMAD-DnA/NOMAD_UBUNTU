@@ -1,0 +1,31 @@
+{
+ "A": {
+  "label": "① VIO + GNSS (끊김 없음)",
+  "closure_xy": 0.4658665965473282
+ },
+ "CUT30": {
+  "label": "② VIO 200~230 s 끊김 → IMU+GNSS",
+  "closure_xy": 0.40533376242052827
+ },
+ "MULTI": {
+  "label": "② VIO 30 s 끊김 5번 → IMU+GNSS",
+  "closure_xy": 0.35900589471223265
+ },
+ "FULL": {
+  "label": "② 60 s 뒤 VIO 끝까지 끊음 → IMU+GNSS",
+  "closure_xy": 0.5888687566634154
+ },
+ "SWG": {
+  "label": "(참고) 기존 결과 장 판 (창 20 s)",
+  "closure_xy": 0.5064528838723906
+ },
+ "VIO": {
+  "label": "VIO 단독 (Basalt)",
+  "closure_xy": 9.90554483718047
+ },
+ "IMU": {
+  "label": "IMU 적분만 (OAK, 바이어스 처음 60 s 추정)",
+  "closure_xy": 28761.8041838754,
+  "dur_s": 488.0291042327881
+ }
+}

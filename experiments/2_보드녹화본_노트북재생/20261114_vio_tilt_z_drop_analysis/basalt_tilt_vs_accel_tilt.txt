@@ -1,0 +1,7 @@
+basalt initial body-up vs accel up_s: 0.33 deg
+ 0- 4s basalt tilt vs start 0.28 | OAK accel tilt vs start 0.00 | ZED accel tilt vs start 0.00 | basalt-up vs OAK-accel-up 0.05 | basalt z -0.001
+ 5-20s basalt tilt vs start 2.76 | OAK accel tilt vs start 2.21 | ZED accel tilt vs start 2.25 | basalt-up vs OAK-accel-up 0.98 | basalt z -0.050
+20-35s basalt tilt vs start 2.86 | OAK accel tilt vs start 3.58 | ZED accel tilt vs start 3.61 | basalt-up vs OAK-accel-up 1.03 | basalt z -0.118
+35-50s basalt tilt vs start 3.48 | OAK accel tilt vs start 3.93 | ZED accel tilt vs start 3.91 | basalt-up vs OAK-accel-up 0.96 | basalt z -0.196
+50-61s basalt tilt vs start 4.14 | OAK accel tilt vs start 4.59 | ZED accel tilt vs start 4.66 | basalt-up vs OAK-accel-up 0.74 | basalt z -0.291
+61-65s basalt tilt vs start 2.54 | OAK accel tilt vs start 2.50 | ZED accel tilt vs start 2.56 | basalt-up vs OAK-accel-up 0.77 | basalt z -0.352

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+<style>
+body{font-family:system-ui,'Noto Sans KR',sans-serif;margin:0;padding:12px 16px;background:#fafafa;color:#222}
+h1{font-size:18px;margin:0 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;position:sticky;top:0;z-index:5}
+.bar input[type=range]{width:min(420px,70vw)}
+.big{font-size:22px;font-weight:700;color:#7b1fa2;min-width:70px}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin-top:12px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid #eee;padding:4px 6px;text-align:left}
+.note{font-size:12px;color:#666;margin-top:6px;line-height:1.5}
+#cam{width:100%;border-radius:6px;background:#eee;min-height:120px}
+.seg{font-size:12px;color:#444;word-break:keep-all}
+.lg span{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
+</style></head><body>
+<h1>__TITLE__</h1>
+<div class="bar">
+  <label>거르기 기준(10초 이동 차이) <input id="th" type="range" min="0.1" max="8" step="0.1" value="1"></label>
+  <span class="big" id="thv">4 m</span>
+  <span id="runlab"></span>
+  <span class="lg"><span style="background:#7b1fa2"></span>이 기준에서 쓰는 GNSS<span style="background:#bbb"></span>거른 GNSS<span style="background:#2e7d32;border-radius:2px"></span>융합<span style="background:#d32f2f;border-radius:2px"></span>VIO</span>
+  <div style="flex-basis:100%;height:0"></div>
+  <label>시간 <input id="tm" type="range" min="0" max="1" step="0.5" value="0" style="width:min(520px,70vw)"></label>
+  <span class="big" id="tmv" style="color:#222">0 s</span>
+  <button id="play">▶ 재생</button>
+  <select id="spd"><option value="5">5배</option><option value="10" selected>10배</option><option value="20">20배</option></select>
+  <label><input id="cut" type="checkbox" checked> 현재 시각까지만 그리기</label>
+  <label>보라색 = <select id="mode"><option value="real" selected>실제 재생에서 융합에 쓴 GNSS</option><option value="calc">이 기준의 10초 계산 통과</option></select></label>
+  <label>지도 <select id="dim"><option value="3">3D</option><option value="2">2D</option></select></label>
+  <label>GNSS 높이 <select id="gh"><option value="f">융합 높이에 붙여 표시</option><option value="u">GNSS 고도 그대로</option></select></label>
+  <label>높이 확대 <select id="zx"><option value="1">1배(실제)</option><option value="3">3배</option><option value="5" selected>5배</option><option value="10">10배</option></select></label>
+  <label>융합 선 <select id="runsel"><option value="auto">기준에 가까운 재생</option></select></label>
+</div>
+<div class="grid">
+  <div class="card"><div id="map" style="height:560px"></div></div>
+  <div class="card">
+    <table id="sum"></table>
+    <div class="note">• <b>보라색 선택 ‘실제 재생에서 융합에 쓴 GNSS’</b>는 아까 보낸 궤적 그림과 같은 점입니다(1 m 재생 63개). 융합기는 10초 비교 말고도 정렬 전·60초 비교·끊긴 뒤 확인·서서히 반영 조건이 더 있어서 계산 통과보다 적습니다.<br>    • <b>보라색 = 이 기준에서 쓰는 GNSS</b>(계산): 그 시각 GNSS가 10초 동안 움직인 거리·방향이 VIO와 기준 이내로 비슷하면 사용, 아니면 거름(회색). 슬라이더로 0.1 m 단위로 바꿀 수 있습니다(←/→ 키도 됨).<br>
+    • 초록 융합 선은 슬라이더에 가장 가까운 기준으로 실제 재생한 결과입니다(재생한 기준만 있음).<br>
+    • 시간 슬라이드를 움직이거나 ▶ 재생(스페이스)하면 그 시각까지의 궤적이 그려집니다. 시간 그래프나 지도 점을 눌러도 됩니다.<br>    • 아래 시간 그래프나 지도 점을 누르면 그 시각 위치와 카메라 사진이 나옵니다.</div>
+    <div style="margin-top:8px"><img id="cam" alt=""><div class="note" id="caminfo"></div></div>
+  </div>
+</div>
+<div class="card" style="margin-top:12px"><div id="ts" style="height:300px"></div></div>
+<div class="card" style="margin-top:12px" id="magcard"><div id="mag" style="height:420px"></div><div class="note" id="magnote"></div></div>
+<div class="card" style="margin-top:12px"><div id="strip" style="height:220px"></div>
+<div class="seg" id="segs"></div></div>
+<script>
+const D=__DATA__;
+const N=D.t.length, valid=D.sol.map((s,i)=>s!==1&&D.e[i]!==null);
+const runAt=th=>D.runs.reduce((a,b)=>Math.abs(b.th-th)<Math.abs(a.th-th)?b:a);
+const segsOf=(mask)=>{const s=[];for(let i=0;i<N;i++)if(mask[i]){const t=D.t[i];if(s.length&&t-s[s.length-1][1]<=3)s[s.length-1][1]=t;else s.push([t,t]);}return s;};
+const fmt=s=>s.map(([a,b])=>b-a<1?`${a.toFixed(0)}`:`${a.toFixed(0)}–${b.toFixed(0)}`).join(', ');
+let cur=null;
+function pass(th){return D.mis.map((m,i)=>valid[i]&&m!==null&&m<=th);}
+function draw(){
+  const th=+document.getElementById('th').value; document.getElementById('thv').textContent=th+' m';
+  const rs=document.getElementById('runsel').value; const R=rs==='auto'?runAt(th):D.runs[+rs]; document.getElementById('runlab').textContent=`실제 재생: ${R.label}`;
+  const U=R.used.map(Boolean), real=document.getElementById('mode').value==='real', P=real?U:pass(th);
+  document.getElementById('thv').textContent=real?R.label:th+' m';
+  const idx=f=>[...Array(N).keys()].filter(f);
+  const cut=document.getElementById('cut').checked&&cur!==null, upto=cut?cur:1e9;
+  const iP=idx(i=>P[i]&&D.t[i]<=upto), iX=idx(i=>valid[i]&&!P[i]&&D.t[i]<=upto);
+  const clip=(T,X,Y,Z)=>{let k=T.length;if(cut){k=T.findIndex(x=>x>upto);if(k<0)k=T.length;}return[X.slice(0,k),Y.slice(0,k),(Z||[]).slice(0,k)];};
+  const [vX,vY,vZ]=clip(R.v.t,R.v.x,R.v.y,R.v.z), [fX,fY,fZ]=clip(R.f.t,R.f.x,R.f.y,R.f.z);
+  const pts=(ii,mk,name)=>({type:'scattergl',mode:'markers',name,x:ii.map(i=>D.e[i]),y:ii.map(i=>D.n[i]),customdata:ii.map(i=>D.t[i]),
+     text:ii.map(i=>`${D.t[i].toFixed(1)} s<br>10초 이동 차이 ${D.mis[i]===null?'-':D.mis[i]+' m'}<br>${P[i]?'사용':'거름'}`),hoverinfo:'text',marker:mk});
+  const tr=[
+    {type:'scattergl',mode:'lines',name:'VIO',x:vX,y:vY,line:{color:'#d32f2f',width:1.5},hoverinfo:'skip'},
+    pts(iX,{color:'#bbb',size:5},'거름'),
+    pts(iP,{color:'#7b1fa2',size:7},'사용'),
+    {type:'scattergl',mode:'lines',name:`융합(${R.th} m)`,x:fX,y:fY,line:{color:'#2e7d32',width:2.5},hoverinfo:'skip'}];
+  if(cur!==null){const p=posAt(cur,R);if(p)tr.push({type:'scatter',mode:'markers',name:'선택 시각',x:[p[0]],y:[p[1]],marker:{size:14,color:'rgba(0,0,0,0)',line:{color:'#000',width:2}},hoverinfo:'skip'});}
+  const is3=document.getElementById('dim').value==='3'&&R.f.z&&R.v.z;
+  if(is3){
+    const zx=+document.getElementById('zx').value, ghu=document.getElementById('gh').value==='u';
+    const gz=i=>{if(ghu)return D.u&&D.u[i]!==null?D.u[i]:null;const p=posAt(D.t[i],R);return p?p[2]:(R.f.z?R.f.z[0]:0);};
+    const p3=(ii,mk,name)=>({type:'scatter3d',mode:'markers',name,x:ii.map(i=>D.e[i]),y:ii.map(i=>D.n[i]),z:ii.map(gz),customdata:ii.map(i=>D.t[i]),
+       text:ii.map(i=>`${D.t[i].toFixed(1)} s · GNSS 높이 ${gz(i)===null?'-':gz(i)+' m'} · ${P[i]?'사용':'거름'}`),hoverinfo:'text',marker:Object.assign({},mk,{size:mk.size/2})});
+    const t3=[{type:'scatter3d',mode:'lines',name:'VIO',x:vX,y:vY,z:vZ,line:{color:'#d32f2f',width:3},hoverinfo:'skip'},
+      p3(iX,{color:'#bbb',size:5},'거름'),p3(iP,{color:'#7b1fa2',size:7},'사용'),
+      {type:'scatter3d',mode:'lines',name:'융합',x:fX,y:fY,z:fZ,line:{color:'#2e7d32',width:6},hoverinfo:'skip'}];
+    if(cur!==null){const p=posAt(cur,R);if(p)t3.push({type:'scatter3d',mode:'markers',name:'선택 시각',x:[p[0]],y:[p[1]],z:[p[2]],marker:{size:6,color:'#000'},hoverinfo:'skip'});}
+    const all=[...R.f.x,...R.v.x,...D.e].filter(v=>v!==null), alln=[...R.f.y,...R.v.y,...D.n].filter(v=>v!==null), allz=[...R.f.z,...R.v.z].concat(ghu&&D.u?D.u:[]).filter(v=>v!==null);
+    const rx=Math.max(...all)-Math.min(...all), ry=Math.max(...alln)-Math.min(...alln), rz=Math.max(1,Math.max(...allz)-Math.min(...allz)), mx=Math.max(rx,ry);
+    Plotly.react('map',t3,{margin:{l:0,r:0,t:0,b:0},showlegend:false,uirevision:'map3',
+      scene:{xaxis:{title:'동쪽 (m)'},yaxis:{title:'북쪽 (m)'},zaxis:{title:'높이 (m)'},aspectmode:'manual',aspectratio:{x:rx/mx,y:ry/mx,z:Math.min(1,rz*zx/mx)}}});
+  } else
+  Plotly.react('map',tr,{margin:{l:45,r:10,t:10,b:40},xaxis:{title:'동쪽 (m)',scaleanchor:'y'},yaxis:{title:'북쪽 (m)'},showlegend:false,hovermode:'closest',uirevision:'map'});
+  // 시간 그래프: 10초 이동 차이 + 기준선
+  const col=i=>P[i]?'#7b1fa2':'#bbb';
+  const im=idx(i=>D.mis[i]!==null);
+  const nf=segsOf(D.sol.map(s=>s===1));
+  Plotly.react('ts',[{type:'scattergl',mode:'markers',x:im.map(i=>D.t[i]),y:im.map(i=>Math.min(D.mis[i],15)),marker:{color:im.map(col),size:5},
+      text:im.map(i=>`${D.t[i].toFixed(1)} s · ${D.mis[i]} m · ${P[i]?'사용':'거름'}`),hoverinfo:'text'},
+    {type:'scatter',mode:'lines',x:[0,D.t[N-1]],y:[th,th],line:{color:'#7b1fa2',dash:'dash'},hoverinfo:'skip'}],
+    {margin:{l:50,r:10,t:30,b:40},title:{text:'10초 동안 GNSS 이동과 VIO 이동의 차이 (점선 = 기준, 15 m 이상은 15로 표시)',font:{size:13}},
+     xaxis:{title:'시간 (s)'},yaxis:{title:'차이 (m)',range:[0,15]},showlegend:false,hovermode:'closest',
+     shapes:nf.map(([a,b])=>({type:'rect',xref:'x',yref:'paper',x0:a,x1:b,y0:0,y1:1,fillcolor:'#000',opacity:.06,line:{width:0}}))
+       .concat(cur!==null?[{type:'line',xref:'x',yref:'paper',x0:cur,x1:cur,y0:0,y1:1,line:{color:'#000',width:1}}]:[])});
+  // 띠 그래프: 어디까지 정보가 들어가는지
+  const rows=[{name:`사용 GNSS (${th} m)`,m:P,c:'#7b1fa2'},{name:'거른 GNSS',m:valid.map((v,i)=>v&&!P[i]),c:'#bbb'}];
+  rows.push({name:'GNSS 없음(NO_FIX)',m:D.sol.map(s=>s===1),c:'#555'});
+  const st=rows.map((r,k)=>{const ii=idx(i=>r.m[i]);return{type:'scattergl',mode:'markers',x:ii.map(i=>D.t[i]),y:ii.map(()=>r.name),marker:{symbol:'line-ns-open',size:14,color:r.c,line:{width:2,color:r.c}},hoverinfo:'x',name:r.name};});
+  Plotly.react('strip',st,{margin:{l:170,r:10,t:30,b:40},title:{text:'시간대별로 융합에 들어간 GNSS',font:{size:13}},xaxis:{title:'시간 (s)',range:[0,D.t[N-1]]},
+    yaxis:{autorange:'reversed'},showlegend:false,shapes:cur!==null?[{type:'line',xref:'x',yref:'paper',x0:cur,x1:cur,y0:0,y1:1,line:{color:'#000',width:1}}]:[]});
+  // 지자계
+  if(D.mag){const M=D.mag,vl=cur!==null?[{type:'line',xref:'x',yref:'paper',x0:cur,x1:cur,y0:0,y1:1,line:{color:'#000',width:1}}]:[];
+    Plotly.react('mag',[
+      {type:'scattergl',mode:'markers',name:'지자계 방향(맞춤)',x:M.t,y:M.fit,marker:{size:3,color:'#1565c0'},xaxis:'x',yaxis:'y'},
+      {type:'scattergl',mode:'markers',name:`융합 진행 방향 (${R.th} m 재생)`,x:R.course.t,y:R.course.c,marker:{size:3,color:'#2e7d32'},xaxis:'x',yaxis:'y'},
+      {type:'scattergl',mode:'markers',name:'GNSS 진행 방향',x:D.gcourse.t,y:D.gcourse.c,marker:{size:4,color:'#7b1fa2'},xaxis:'x',yaxis:'y'},
+      {type:'scattergl',mode:'lines',name:'세기 |B|',x:M.t,y:M.norm,line:{color:'#ef6c00',width:1},xaxis:'x',yaxis:'y2'},
+      {type:'scattergl',mode:'lines',name:'Bx',x:M.t,y:M.bx,line:{color:'#90a4ae',width:1},xaxis:'x',yaxis:'y2',visible:'legendonly'},
+      {type:'scattergl',mode:'lines',name:'By',x:M.t,y:M.by,line:{color:'#78909c',width:1},xaxis:'x',yaxis:'y2',visible:'legendonly'},
+      {type:'scattergl',mode:'lines',name:'Bz',x:M.t,y:M.bz,line:{color:'#455a64',width:1},xaxis:'x',yaxis:'y2',visible:'legendonly'}],
+      {margin:{l:50,r:10,t:30,b:40},title:{text:'지자계: 방향(위, 북=0° 시계방향) · 세기(아래)',font:{size:13}},grid:{rows:2,columns:1,roworder:'top to bottom'},
+       xaxis:{title:'시간 (s)',range:[0,D.t[N-1]]},yaxis:{title:'방향 (°)',range:[-180,180],dtick:90,domain:[0.42,1]},yaxis2:{title:'세기 (원시×10⁶)',domain:[0,0.33]},
+       legend:{orientation:'h',y:1.12},hovermode:'closest',shapes:vl.concat(nf.map(([a,b])=>({type:'rect',xref:'x',yref:'paper',x0:a,x1:b,y0:0,y1:1,fillcolor:'#000',opacity:.06,line:{width:0}})))});
+    document.getElementById('magnote').innerHTML=`ZED 지자계 /zed/zed_node/imu/mag, 0.5초 평균. 방향은 기울기 보정·보정값(캘리브레이션) 없이 원시 x·y로 계산한 뒤 ${M.note}. 진행 방향은 1초에 0.5 m 이상 움직일 때만 표시. 세기 그래프에서 Bx·By·Bz는 범례를 눌러 켤 수 있습니다.`;
+  } else document.getElementById('magcard').style.display='none';
+  // 요약
+  const nv=valid.filter(Boolean).length, nP=P.filter(Boolean).length, nU=U.filter(Boolean).length;
+  const last=(m,before)=>{let b=null;for(let i=0;i<N;i++)if(m[i]&&D.t[i]<before)b=D.t[i];return b;};
+  const first=(m,after)=>{for(let i=0;i<N;i++)if(m[i]&&D.t[i]>after)return D.t[i];return null;};
+  const ft=R.f.t.length?R.f.t[0]:null;
+  const f1=x=>x===null?'-':x.toFixed(0)+' s';
+  document.getElementById('sum').innerHTML=`<tr><th>거르기 기준</th><th>${th} m</th></tr>
+   <tr><td>사용 GNSS (유효 ${nv}개 중)</td><td>${nP}개 (${(100*nP/nv).toFixed(0)}%)</td></tr>
+   <tr><td>건물 들어가기 전 마지막 사용</td><td>${f1(last(P,200))}</td></tr>
+   <tr><td>건물 나온 뒤 처음 사용</td><td>${f1(first(P,380))}</td></tr>`;
+  document.getElementById('segs').innerHTML=`<b>사용 구간 (${th} m)</b>: ${fmt(segsOf(P))} s`;
+}
+function posAt(t,R){const T=R.f.t;if(!T.length||t<T[0]||t>T[T.length-1])return null;let i=T.findIndex(x=>x>=t);return[R.f.x[i],R.f.y[i],R.f.z?R.f.z[i]:0];}
+function show(t){cur=t;document.getElementById('tm').value=t;document.getElementById('tmv').textContent=t.toFixed(1)+' s';const I=D.img.t;let k=0;for(let i=0;i<I.length;i++)if(Math.abs(I[i]-t)<Math.abs(I[k]-t))k=i;
+  if(I.length){document.getElementById('cam').src='data:image/jpeg;base64,'+D.img.d[k];document.getElementById('caminfo').textContent=`사진 ${I[k].toFixed(0)} s (선택 ${t.toFixed(1)} s)`;}
+  draw();}
+document.getElementById('th').addEventListener('input',draw);
+D.runs.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=r.label;document.getElementById('runsel').appendChild(o);});
+const TM=document.getElementById('tm'); TM.max=D.t[N-1];
+TM.addEventListener('input',()=>show(+TM.value));
+['cut','runsel','mode','dim','zx','gh'].forEach(id=>document.getElementById(id).addEventListener('change',draw));
+let timer=null, lastDraw=0;
+document.getElementById('play').onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ 재생';return;}
+  if(cur===null||cur>=D.t[N-1])cur=0;
+  document.getElementById('play').textContent='❚❚ 멈춤';
+  timer=setInterval(()=>{const t=Math.min(D.t[N-1],(cur||0)+0.25*+document.getElementById('spd').value);show(t);
+    if(t>=D.t[N-1]){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ 재생';}},250);};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.id==='th')return;
+  if(e.key===' '){e.preventDefault();document.getElementById('play').click();}
+  else if(e.key==='ArrowRight'&&e.target.id!=='tm')show(Math.min(D.t[N-1],(cur||0)+5));
+  else if(e.key==='ArrowLeft'&&e.target.id!=='tm')show(Math.max(0,(cur||0)-5));});
+draw();
+['ts','strip','mag'].forEach(id=>document.getElementById(id).on('plotly_click',e=>show(e.points[0].x)));
+document.getElementById('map').on('plotly_click',e=>{const p=e.points[0];if(p.customdata!=null)show(p.customdata);});
+</script></body></html>

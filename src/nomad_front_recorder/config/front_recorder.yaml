@@ -1,0 +1,13 @@
+front_recorder:
+  ros__parameters:
+    # OAK color, JPEG-encoded on the camera by the Jetson oak_publisher
+    # (enable_color_jpeg) and sent over the wired link; stored byte-for-byte.
+    # For the old mono path use topic /oak/left/image_rect and compressed false.
+    topic: /oak/color/image/compressed
+    compressed: true
+    # run_dir is given by start_pi_vio_fusion.sh; pointer_file is the fallback.
+    pointer_file: /tmp/nomad_integrated_pi_run_dir
+    segment_s: 60.0      # one file + CSV per minute, so a hard stop loses at most one segment
+    fps: 10.0            # used only by the raw-image AVI path
+    min_free_gb: 5.0     # stop opening new segments below this free space
+    queue_max: 30        # frames waiting for the SD card; more are dropped and counted

@@ -130,3 +130,9 @@ ros2 interface show nomad_interfaces/msg/DriveCommand
 ros2 interface show nomad_interfaces/msg/VehicleState
 ros2 interface show nomad_interfaces/msg/ModuleStatus
 ```
+
+## GnssQuality.msg — GNSS 수신 품질 (2026-12-01 feat/local 추가)
+
+Pi5 운영판(11-11 보드 사본)의 정의를 그대로 가져왔다. `nomad_gnss`·`nomad_localization`이 사용한다. 이 브랜치의 다른 메시지는 바꾸지 않았다.
+
+NavSatFix와 같은 측정 stamp·안테나 frame으로 위치와 연결한다. solution_type은 UNKNOWN/NO_FIX/SINGLE/DGNSS/RTK_FLOAT/RTK_FIXED. satellites_used는 사용 위성 수, pdop는 무차원, correction_age_s는 수신기가 보고한 보정 나이(로컬 RTCM 수신 나이가 아님). valid_fields에 비트가 없는 값은 쓰지 않는다. 제공되지 않은 pdop·보정 나이는 NaN이다.

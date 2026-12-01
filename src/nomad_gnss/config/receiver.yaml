@@ -1,0 +1,17 @@
+nomad_gnss:
+  ros__parameters:
+    use_sim_time: false
+    port: /dev/serial/by-id/usb-u-blox_AG_-_www.u-blox.com_u-blox_GNSS_receiver-if00
+    baud: 115200
+    frame_id: gnss_antenna
+    fix_topic: /gps/fix
+    quality_topic: /gps/quality
+    signal_quality_topic: /gps/signal_quality
+    poll_hz: 1.0
+    # Epoch accepted when host clock - GNSS time is within [-max_future_s, max_age_s].
+    # The Pi 5 clock is set from the laptop before a field test; 0.2 s covers that error.
+    max_age_s: 2.0
+    max_future_s: 0.2
+    poll_nav_sat: true
+    poll_nav_dop: true
+    rtk_control: true

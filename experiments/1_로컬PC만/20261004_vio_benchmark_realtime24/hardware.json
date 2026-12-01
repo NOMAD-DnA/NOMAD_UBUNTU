@@ -1,0 +1,10 @@
+{
+  "system": "Linux-7.0.0-34-generic-x86_64-with-glibc2.39",
+  "logical_cores": 16,
+  "physical_cores": 10,
+  "ram_bytes": 33333178368,
+  "processor": "x86_64",
+  "cpu100percent": "one logical core",
+  "sample_interval_s": 0.1,
+  "rate": 1.0
+}

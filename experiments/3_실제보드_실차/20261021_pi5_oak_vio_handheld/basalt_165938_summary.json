@@ -1,0 +1,18 @@
+{
+  "samples": 38,
+  "error": null,
+  "ground_truth_available": false,
+  "alignment": "none",
+  "scale": 1,
+  "reference_point": "raw IMU",
+  "loop_closure": false,
+  "return_error_valid_only_if_user_returned_to_same_physical_pose": true,
+  "calibration": "provisional nominal camera-IMU geometry; generic noise; time offset assumed zero",
+  "duration_s": 7.07896448,
+  "path_length_m": 2.0543999310969854,
+  "first_last_distance_m": 0.3161174210540232,
+  "final_mapped_stamp_age_s": 7.459059838,
+  "median_mapped_stamp_age_s": 4.9071810135,
+  "output_hz": 5.226753164892275,
+  "last_receive_age_s": 2.394597665999754
+}

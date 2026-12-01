@@ -1,0 +1,70 @@
+{
+  "post_clean": {
+    "frames": 459,
+    "events": [],
+    "injected_per_event": [],
+    "ate_rmse_m": 0.2277189737308874,
+    "max_error_m": 0.4328725363514303,
+    "max_delta_error_m": 0.010534806455260882,
+    "solver_median_ms": 7.071494,
+    "solver_p95_ms": 11.2835796,
+    "rejected_total": 78,
+    "end_elapsed_s": 31.54832071399994
+  },
+  "post_corrupt": {
+    "frames": 459,
+    "events": [
+      20.063325308,
+      25.01498999399996,
+      30.02998798800002
+    ],
+    "injected_per_event": [
+      6.0,
+      6.0,
+      6.0
+    ],
+    "ate_rmse_m": 0.22936471298203445,
+    "max_error_m": 0.4422858130935295,
+    "max_delta_error_m": 0.010534806455260882,
+    "solver_median_ms": 6.884417,
+    "solver_p95_ms": 11.013712599999996,
+    "rejected_total": 96,
+    "end_elapsed_s": 31.54832071399994,
+    "max_difference_from_own_clean_m": 0.022265904983189574,
+    "max_frame_delta_of_difference_m": 0.006046597951682175
+  },
+  "pre_clean": {
+    "frames": 459,
+    "events": [],
+    "injected_per_event": [],
+    "ate_rmse_m": 0.21853961318447243,
+    "max_error_m": 0.4281336665242631,
+    "max_delta_error_m": 0.009559190939192495,
+    "solver_median_ms": 6.733312,
+    "solver_p95_ms": 10.596261699999998,
+    "rejected_total": 85,
+    "end_elapsed_s": 31.54832071399994
+  },
+  "pre_corrupt": {
+    "frames": 459,
+    "events": [
+      20.063325308,
+      25.01498999399996,
+      30.02998798800002
+    ],
+    "injected_per_event": [
+      6.0,
+      6.0,
+      6.0
+    ],
+    "ate_rmse_m": 0.2197149176068083,
+    "max_error_m": 0.43000753324555213,
+    "max_delta_error_m": 0.009559190939192495,
+    "solver_median_ms": 6.667739,
+    "solver_p95_ms": 10.85639199999999,
+    "rejected_total": 103,
+    "end_elapsed_s": 31.54832071399994,
+    "max_difference_from_own_clean_m": 0.005778280576528582,
+    "max_frame_delta_of_difference_m": 0.0005838410830873293
+  }
+}

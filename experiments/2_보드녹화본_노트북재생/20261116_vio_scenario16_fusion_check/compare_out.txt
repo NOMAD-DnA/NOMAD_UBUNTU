@@ -1,0 +1,40 @@
+====================================================================================================
+20261116_205634_vio시나리오16일_1 fusion_replay_20261116_210800
+  모드 drift_correction | 상태 FUSED | 방향출처 vio_seed | global_heading_valid false
+  상태 키(정렬·yaw 관련): {'gnss_fix_used': 'false', 'gnss_rejected_fixes': '80', 'drift_fit_sigma_yaw_deg': '41.588103', 'drift_target_yaw': '0.000000', 'viewer_vio_alignment': 'frozen_first_local_output_per_segment_no_gnss_optimization'}
+  VIO          끝 (  3.56,  2.14) 출발점까지  4.15 m · 방향변화  -179.8° · 0~60 s 진행방향  101.4°
+  융합 odom      끝 (  0.96,  0.94) 출발점까지  1.34 m · 방향변화  -179.7° · 0~60 s 진행방향  104.2°
+  융합 전역 map    끝 (  0.96,  0.94) 출발점까지  1.34 m · 방향변화  -179.7° · 0~60 s 진행방향  104.2°
+  융합 odom − VIO: 최대 2.93 m, 끝 2.86 m · 방향 차 끝 +0.0°
+  GPS 유효 175/175 · 0~60 s GPS 진행방향  132.9°
+  융합 전역 − GPS(σ<10 m, 121개): 중앙 5.10 m, 90% 17.83 m
+====================================================================================================
+20261116_205634_vio시나리오16일_1 fusion_replay_20261116_215625_window
+  모드 window | 상태 FUSED | 방향출처 vio_seed | global_heading_valid true
+  상태 키(정렬·yaw 관련): {'viewer_vio_alignment': 'frozen_first_local_output_per_segment_no_gnss_optimization'}
+  VIO          끝 (  3.49,  1.52) 출발점까지  3.80 m · 방향변화  -179.1° · 0~60 s 진행방향  101.1°
+  융합 odom      끝 ( -2.44, -2.47) 출발점까지  3.47 m · 방향변화  -343.6° · 0~60 s 진행방향  134.9°
+  융합 전역 map    끝 ( -2.44, -2.47) 출발점까지  3.47 m · 방향변화  -343.6° · 0~60 s 진행방향  134.9°
+  융합 odom − VIO: 최대 21.50 m, 끝 7.20 m · 방향 차 끝 -164.5°
+  GPS 유효 177/177 · 0~60 s GPS 진행방향  133.5°
+  융합 전역 − GPS(σ<10 m, 123개): 중앙 0.99 m, 90% 9.31 m
+====================================================================================================
+20261115_210536_gnss실험 fusion_replay_20261116_024717
+  모드 drift_correction | 상태 FUSED | 방향출처 vio_seed | global_heading_valid false
+  상태 키(정렬·yaw 관련): {'gnss_fix_used': 'false', 'gnss_rejected_fixes': '41', 'drift_fit_sigma_yaw_deg': 'nan', 'drift_target_yaw': '0.000000', 'viewer_vio_alignment': 'frozen_first_local_output_per_segment_no_gnss_optimization'}
+  VIO          끝 (  2.85,  0.17) 출발점까지  2.85 m · 방향변화    +4.1° · 0~60 s 진행방향   87.9°
+  융합 odom      끝 (  2.66, -0.35) 출발점까지  2.68 m · 방향변화    +1.1° · 0~60 s 진행방향   90.4°
+  융합 전역 map    끝 (  2.66, -0.35) 출발점까지  2.68 m · 방향변화    +1.1° · 0~60 s 진행방향   90.4°
+  융합 odom − VIO: 최대 1.28 m, 끝 0.55 m · 방향 차 끝 -3.1°
+  GPS 유효 105/105 · 0~60 s GPS 진행방향  115.0°
+  융합 전역 − GPS(σ<10 m, 50개): 중앙 1.01 m, 90% 4.07 m
+====================================================================================================
+20261115_210536_gnss실험 fusion_replay_20261116_220049_window
+  모드 window | 상태 FUSED | 방향출처 vio_seed | global_heading_valid true
+  상태 키(정렬·yaw 관련): {'viewer_vio_alignment': 'frozen_first_local_output_per_segment_no_gnss_optimization'}
+  VIO          끝 (  3.58,  0.23) 출발점까지  3.59 m · 방향변화    +5.7° · 0~60 s 진행방향   88.1°
+  융합 odom      끝 (  7.33,  4.54) 출발점까지  8.62 m · 방향변화  -109.1° · 0~60 s 진행방향  121.6°
+  융합 전역 map    끝 (  7.33,  4.54) 출발점까지  8.62 m · 방향변화  -109.1° · 0~60 s 진행방향  121.6°
+  융합 odom − VIO: 최대 22.22 m, 끝 5.89 m · 방향 차 끝 -114.8°
+  GPS 유효 107/107 · 0~60 s GPS 진행방향  113.5°
+  융합 전역 − GPS(σ<10 m, 52개): 중앙 0.58 m, 90% 2.80 m

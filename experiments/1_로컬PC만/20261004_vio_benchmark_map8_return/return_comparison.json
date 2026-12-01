@@ -1,0 +1,122 @@
+[
+  {
+    "method": "VINS-Fusion",
+    "phase": "return",
+    "matched": 408,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 0.5700570846462621,
+    "ate_initial_rmse_m": 1.073024133962276,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "reverse"
+  },
+  {
+    "method": "ORB (VIO)",
+    "phase": "return",
+    "matched": 0,
+    "coverage_percent": 0.0,
+    "ate_se3_rmse_m": null,
+    "ate_initial_rmse_m": null,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "reverse"
+  },
+  {
+    "method": "OpenVINS",
+    "phase": "return",
+    "matched": 408,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 530.658359525282,
+    "ate_initial_rmse_m": 831.1131867656624,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "reverse"
+  },
+  {
+    "method": "Basalt",
+    "phase": "return",
+    "matched": 408,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 0.33884081802521876,
+    "ate_initial_rmse_m": 0.4552136460766867,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "reverse"
+  },
+  {
+    "method": "ROVIO",
+    "phase": "return",
+    "matched": 408,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 6918.919651776249,
+    "ate_initial_rmse_m": 8355.937918261117,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "reverse"
+  },
+  {
+    "method": "Kimera",
+    "phase": "return",
+    "matched": 404,
+    "coverage_percent": 99.01960784313725,
+    "ate_se3_rmse_m": 1.5369507685941397,
+    "ate_initial_rmse_m": 2.3009781445951916,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "reverse"
+  },
+  {
+    "method": "VINS-Fusion",
+    "phase": "return",
+    "matched": 415,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 0.20913675890724023,
+    "ate_initial_rmse_m": 0.729964455381752,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "uturn"
+  },
+  {
+    "method": "ORB (VIO)",
+    "phase": "return",
+    "matched": 0,
+    "coverage_percent": 0.0,
+    "ate_se3_rmse_m": null,
+    "ate_initial_rmse_m": null,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "uturn"
+  },
+  {
+    "method": "OpenVINS",
+    "phase": "return",
+    "matched": 415,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 0.1583583033515563,
+    "ate_initial_rmse_m": 0.37624421884845904,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "uturn"
+  },
+  {
+    "method": "Basalt",
+    "phase": "return",
+    "matched": 415,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 0.9343435660000855,
+    "ate_initial_rmse_m": 1.7978630379585439,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "uturn"
+  },
+  {
+    "method": "ROVIO",
+    "phase": "return",
+    "matched": 415,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 4.363305559488027,
+    "ate_initial_rmse_m": 10.807489171239764,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "uturn"
+  },
+  {
+    "method": "Kimera",
+    "phase": "return",
+    "matched": 415,
+    "coverage_percent": 100,
+    "ate_se3_rmse_m": 3.1291428655123292,
+    "ate_initial_rmse_m": 5.16199413379452,
+    "alignment": "same full-run/first-pose transform; no phase-specific refitting",
+    "mode": "uturn"
+  }
+]

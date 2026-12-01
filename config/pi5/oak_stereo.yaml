@@ -1,0 +1,26 @@
+/oak:
+  ros__parameters:
+    use_sim_time: false
+    driver:
+      i_enable_ir: false
+    pipeline_gen:
+      i_pipeline_type: DEPTH
+      i_enable_vio: false
+      i_enable_diagnostics: false
+    left:
+      i_width: 640
+      i_height: 480
+      i_fps: 10.0
+    right:
+      i_width: 640
+      i_height: 480
+      i_fps: 10.0
+    stereo:
+      i_publish_topic: false
+      i_left_rect_publish_topic: true
+      i_right_rect_publish_topic: true
+      i_fps: 1.0
+    pointcloud:
+      i_crop_above_horizon: true
+      i_camera_pitch_down_deg: 4.0
+      i_pixel_stride: 8

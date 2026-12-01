@@ -1,0 +1,186 @@
+
+### pi4 BASELINE: 818 samples (20:50:00~21:05:00)
+total CPU avg 4.0% max 43.1%  load ['0.12', '0.14', '0.23']  mem avail 6611 MB  temp {'cpu-thermal': 36.511}
+cores avg/max: cpu0 4/100  cpu1 3/43  cpu2 4/43  cpu3 4/37
+processes (avg over window incl. idle samples / max, %% of one core):
+      9.0 /   11.8  python3 -u -
+      1.2 /  102.1  cc1plus -quiet -imultiarch
+      0.5 /    8.0  NetworkManager --no-daemon
+      0.4 /   10.7  @dbus-daemon --system --address=systemd:
+      0.4 /   13.7  avahi-daemon: running [lpp.local]
+      0.4 /   75.5  polkitd --no-debug
+      0.4 /    1.8  systemd-oomd 
+      0.1 /    2.7  containerd 
+      0.1 /    3.6  142
+      0.1 /    5.4  gnome-shell 
+      0.1 /    1.8  python3 /usr/local/lib/nomad-network/wifi_agent.py --watch
+      0.1 /    0.9  15
+threads (avg/max %%, most-used core):
+      9.0 /   11.8  core3  python3[10165/10165] python3
+      1.2 /  102.1  core0  cc1plus[10739/10739] cc1plus
+      0.4 /   10.7  core3  @dbus-daemon[744/744] dbus-daemon
+      0.4 /   13.7  core3  avahi-daemon:[742/742] avahi-daemon
+      0.4 /    1.8  core2  systemd-oomd[622/622] systemd-oomd
+      0.3 /   64.0  core1  polkitd[757/757] polkitd
+      0.3 /    3.6  core3  NetworkManager[745/745] NetworkManager
+      0.2 /    5.3  core1  NetworkManager[745/855] gdbus
+      0.1 /    3.6  core0  [142/142] kworker/u9:0-brcmf_wq/mmc1:0001:1
+      0.1 /   11.6  core2  polkitd[757/851] gdbus
+      0.1 /    1.8  core2  python3[862/862] python3
+      0.1 /    0.9  core0  [15/15] rcu_preempt
+net (avg rx/tx kB/s, max rx/tx kB/s): wlan0 1/1 (126/40)
+
+### pi4 TEST: 35 samples (21:15:40~21:16:19)
+total CPU avg 22.8% max 42.2%  load ['0.51', '0.33', '0.27']  mem avail 6585 MB  temp {'cpu-thermal': 40.407}
+cores avg/max: cpu0 26/43  cpu1 22/38  cpu2 21/46  cpu3 22/47
+processes (avg over window incl. idle samples / max, %% of one core):
+     18.5 /   43.3  planner_node --stdio --ros-args
+     13.9 /   37.0  controller_node --ros-args --params-file
+     13.1 /   26.2  vesc_driver_node --ros-args -r
+      9.8 /   10.8  python3 -u -
+      3.9 /   17.2  511
+      3.5 /    6.3  module_log_tail --board pi4
+      1.3 /    6.3  12731
+      1.1 /    2.7  12924
+      0.5 /    1.8  11110
+      0.5 /    2.7  NetworkManager --no-daemon
+      0.4 /    1.8  23
+      0.4 /    2.7  @dbus-daemon --system --address=systemd:
+threads (avg/max %%, most-used core):
+     10.4 /   11.7  core2  controller_node[13909/13909] controller_node
+      9.8 /   10.8  core3  python3[12722/12722] python3
+      9.6 /   35.2  core2  planner_node[13910/13944] planner_node
+      4.6 /    6.3  core1  vesc_driver_node[13908/13908] vesc_driver_nod
+      4.3 /    5.4  core0  planner_node[13910/13910] planner_node
+      3.9 /   17.2  core2  [511/511] kworker/u9:1-brcmf_wq/mmc1:0001:1
+      3.5 /    6.3  core1  module_log_tail[13731/13731] module_log_tail
+      2.5 /    2.7  core2  vesc_driver_node[13908/13942] vesc_driver_nod
+      1.7 /    3.6  core2  vesc_driver_node[13908/13940] vesc_driver_nod
+      1.7 /    2.7  core1  vesc_driver_node[13908/13941] vesc_driver_nod
+      1.7 /    2.7  core2  planner_node[13910/13926] planner_node
+      1.6 /    7.2  core2  planner_node[13910/13918] planner_node
+net (avg rx/tx kB/s, max rx/tx kB/s): wlan0 413/75 (1551/1552)
+
+### pi5 BASELINE: 875 samples (20:50:00~21:05:00)
+total CPU avg 2.1% max 7.6%  load ['0.20', '0.15', '0.13']  mem avail 7171 MB  temp {'cpu-thermal': 46.3}
+cores avg/max: cpu0 1/7  cpu1 2/8  cpu2 2/11  cpu3 2/11
+processes (avg over window incl. idle samples / max, %% of one core):
+      3.7 /    4.9  plymouthd --mode=boot --attach-to-session
+      2.7 /    3.9  python3 -u -
+      0.2 /    2.9  NetworkManager --no-daemon
+      0.1 /    1.9  @dbus-daemon --system --address=systemd:
+      0.1 /    7.8  avahi-daemon: running [user-desktop.local]
+      0.1 /    4.9  9104
+      0.1 /    2.9  gnome-shell 
+      0.1 /    3.9  7121
+      0.0 /    3.9  11192
+      0.0 /    1.9  systemd-oomd 
+      0.0 /    1.9  containerd 
+      0.0 /    1.9  python3 /usr/local/lib/nomad-network/wifi_agent.py --watch
+threads (avg/max %%, most-used core):
+      3.7 /    4.9  core2  plymouthd[269/269] plymouthd
+      2.7 /    3.9  core2  python3[9658/9658] python3
+      0.1 /    1.9  core0  @dbus-daemon[992/992] dbus-daemon
+      0.1 /    7.8  core3  avahi-daemon:[990/990] avahi-daemon
+      0.1 /    1.9  core2  NetworkManager[1101/1101] NetworkManager
+      0.1 /    4.9  core3  [9104/9104] kworker/3:0-events
+      0.1 /    1.9  core1  gnome-shell[1815/1815] gnome-shell
+      0.1 /    3.9  core3  [7121/7121] kworker/3:1-events
+      0.1 /    1.9  core2  NetworkManager[1101/1154] gdbus
+      0.0 /    3.9  core3  [11192/11192] kworker/3:2-events
+      0.0 /    1.9  core0  systemd-oomd[799/799] systemd-oomd
+      0.0 /    1.9  core3  python3[1312/1312] python3
+net (avg rx/tx kB/s, max rx/tx kB/s): eth0 0/0 (0/0)  wlan0 1/1 (125/7)
+
+### pi5 TEST: 37 samples (21:15:40~21:16:19)
+total CPU avg 37.4% max 49.3%  load ['1.84', '0.78', '0.45']  mem avail 7026 MB  temp {'cpu-thermal': 52.9}
+cores avg/max: cpu0 39/52  cpu1 36/48  cpu2 37/50  cpu3 36/49
+processes (avg over window incl. idle samples / max, %% of one core):
+     70.2 /  108.6  vio_backend_node --ros-args -r
+     49.1 /   57.9  vio_frontend_node --ros-args -r
+      6.0 /   15.6  fusion_node --ros-args --params-file
+      3.4 /    4.8  python3 -u -
+      3.3 /    3.9  plymouthd --mode=boot --attach-to-session
+      3.3 /    4.8  vio_supervisor --ros-args --params-file
+      3.2 /    5.8  nomad_monitor_probe --mode pi
+      1.6 /    4.9  147
+      1.4 /    3.8  front_recorder --ros-args --params-file
+      1.0 /    1.9  sshd: user@notty
+      0.4 /    1.0  6464
+      0.3 /    1.0  17
+threads (avg/max %%, most-used core):
+     17.7 /   27.2  core1  vio_backend_node[14917/14929] vio_backend_nod
+     16.4 /   26.2  core3  vio_backend_node[14917/14949] vio_backend_nod
+     16.1 /   27.2  core1  vio_backend_node[14917/14948] vio_backend_nod
+     16.0 /   28.6  core1  vio_backend_node[14917/14950] vio_backend_nod
+     12.4 /   14.6  core0  vio_frontend_node[14916/14942] vio_frontend_no
+     10.8 /   12.6  core0  vio_frontend_node[14916/14945] vio_frontend_no
+     10.7 /   13.6  core3  vio_frontend_node[14916/14947] vio_frontend_no
+     10.7 /   12.6  core0  vio_frontend_node[14916/14946] vio_frontend_no
+      4.1 /    4.9  core3  fusion_node[14961/14961] fusion_node
+      3.4 /    4.8  core2  python3[13649/13649] python3
+      3.3 /    3.9  core3  plymouthd[269/269] plymouthd
+      2.1 /    2.9  core0  nomad_monitor_probe[15147/15147] nomad_monitor_p
+net (avg rx/tx kB/s, max rx/tx kB/s): eth0 8059/168 (8576/345)  wlan0 39/328 (230/726)
+
+### jetson BASELINE: 802 samples (20:50:00~21:05:00)
+total CPU avg 3.8% max 31.8%  load ['0.10', '0.21', '0.23']  mem avail 6004 MB  temp {'CPU-therm': 46.5, 'GPU-therm': 46.0, 'AUX-therm': 45.5, 'AO-therm': 45.5, 'PMIC-Die': 50.0, 'thermal_fan_est': 46.0}
+cores avg/max: cpu0 5/51  cpu1 4/98  cpu2 4/100  cpu3 2/37  cpu4 3/36  cpu5 4/36
+processes (avg over window incl. idle samples / max, %% of one core):
+     10.5 /   12.4  python3 -u -
+      1.8 /   99.6  cc1plus -quiet -imultiarch
+      0.9 /   12.5  NetworkManager --no-daemon
+      0.5 /   16.0  dbus-daemon --system --address=systemd:
+      0.5 /    1.8  tegrastats --interval 1000
+      0.4 /   17.8  avahi-daemon: running [ubuntu.local]
+      0.4 /    3.6  python3 /usr/local/lib/nomad-network/wifi_agent.py --watch
+      0.4 /   66.8  polkitd --no-debug
+      0.3 /    5.4  containerd 
+      0.2 /    0.9  1041
+      0.2 /    7.1  gnome-shell 
+      0.2 /    0.9  440
+threads (avg/max %%, most-used core):
+     10.5 /   12.4  core1  python3[7746/7746] python3
+      1.8 /   99.6  core2  cc1plus[8400/8400] cc1plus
+      0.6 /    5.4  core3  NetworkManager[358/358] NetworkManager
+      0.5 /   16.0  core4  dbus-daemon[356/356] dbus-daemon
+      0.5 /    1.8  core1  tegrastats[7923/7923] tegrastats
+      0.4 /   17.8  core1  avahi-daemon:[353/353] avahi-daemon
+      0.4 /    3.6  core1  python3[462/462] python3
+      0.3 /    8.0  core5  NetworkManager[358/444] gdbus
+      0.3 /   49.9  core3  polkitd[375/375] polkitd
+      0.2 /    0.9  core1  [1041/1041] RTW_CMD_THREAD
+      0.2 /    0.9  core2  [440/440] sugov:0
+      0.1 /   16.9  core0  polkitd[375/398] gdbus
+net (avg rx/tx kB/s, max rx/tx kB/s): eth0 0/0 (0/0)  wlan0 2/2 (160/42)
+
+### jetson TEST: 31 samples (21:15:40~21:16:19)
+total CPU avg 59.5% max 79.9%  load ['3.80', '2.57', '1.42']  mem avail 4482 MB  temp {'CPU-therm': 53.5, 'GPU-therm': 52.0, 'AUX-therm': 51.5, 'AO-therm': 50.5, 'PMIC-Die': 50.0, 'thermal_fan_est': 52.1}
+cores avg/max: cpu0 64/84  cpu1 54/87  cpu2 58/83  cpu3 58/87  cpu4 61/83  cpu5 62/94
+processes (avg over window incl. idle samples / max, %% of one core):
+     88.3 /  111.3  nomad_mapper --semantic-config /home/nvidia/nomad_ws/tools/visu
+     44.8 /   50.7  component_container_isolated --use_multi_threaded_executor --ros-args
+     42.7 /   48.5  bash /home/nvidia/nomad_ws/scripts/run_oak_cpp.sh -p
+     16.2 /   33.2  nomad_mapper --mode vio
+     15.8 /   17.9  python3 -u -
+     13.9 /   34.1  nomad_monitor --output /home/nvidia/nomad_ws/log/visual_trial_20
+     13.9 /   32.4  nomad_mapper --mode points
+     11.7 /   17.3  bash /home/nvidia/nomad_ws/tools/visual_trial_20261106/
+      9.8 /   15.7  bash /home/nvidia/nomad_ws/semantic.sh -p
+      9.6 /   13.1  nomad_mapper --mode slope
+      5.6 /   10.9  python3 /home/nvidia/nomad_ws/tools/visual_trial_20261106/
+      5.0 /    9.1  module_log_tail --board jetson
+threads (avg/max %%, most-used core):
+     75.9 /   97.3  core5  nomad_mapper[13070/13070] nomad_mapper
+     17.3 /   19.2  core2  component_container_isolated[12909/12936] Quill_Backend
+     15.8 /   17.9  core2  python3[11611/11611] python3
+     13.4 /   14.8  core5  bash[12806/12806] oak_publisher
+     11.1 /   12.4  core2  nomad_mapper[13098/13098] nomad_mapper
+      9.9 /   10.8  core0  bash[12806/12884] EventRead00Thr
+      9.8 /   11.5  core2  nomad_mapper[13095/13095] nomad_mapper
+      7.6 /    9.8  core2  nomad_mapper[13101/13101] nomad_mapper
+      7.4 /    8.2  core1  bash[12806/12883] Scheduler00Thr
+      6.2 /    8.2  core4  component_container_isolated[12909/13106] component_conta
+      6.2 /    8.3  core4  component_container_isolated[12909/13105] component_conta
+      5.7 /    6.6  core0  component_container_isolated[12909/13049] component_conta
+net (avg rx/tx kB/s, max rx/tx kB/s): eth0 162/8146 (313/8953)  wlan0 164/477 (807/1202)

@@ -1,0 +1,31 @@
+
+Files:             bag_0.db3
+Bag size:          669.8 MiB
+Storage id:        sqlite3
+Duration:          35.879393465s
+Start:             Nov 14 2026 07:58:34.469616486 (1794643114.469616486)
+End:               Nov 14 2026 07:59:10.349009951 (1794643150.349009951)
+Messages:          12942
+Topic information: Topic: /oak/device_depth/image_rect | Type: sensor_msgs/msg/Image | Count: 24 | Serialization Format: cdr
+                   Topic: /oak/publish_rates | Type: std_msgs/msg/Float64MultiArray | Count: 34 | Serialization Format: cdr
+                   Topic: /oak/right/image_rect | Type: sensor_msgs/msg/Image | Count: 343 | Serialization Format: cdr
+                   Topic: /oak/imu/data | Type: sensor_msgs/msg/Imu | Count: 6850 | Serialization Format: cdr
+                   Topic: /point_cloud | Type: sensor_msgs/msg/PointCloud | Count: 168 | Serialization Format: cdr
+                   Topic: /oak/device_depth/camera_info | Type: sensor_msgs/msg/CameraInfo | Count: 1 | Serialization Format: cdr
+                   Topic: /nomad_preview/field12/class_ids | Type: sensor_msgs/msg/Image | Count: 35 | Serialization Format: cdr
+                   Topic: /zed/zed_node/temperature/imu | Type: sensor_msgs/msg/Temperature | Count: 36 | Serialization Format: cdr
+                   Topic: /oak/left/image_rect | Type: sensor_msgs/msg/Image | Count: 343 | Serialization Format: cdr
+                   Topic: /nomad_preview/zed/raw_camera_info | Type: sensor_msgs/msg/CameraInfo | Count: 120 | Serialization Format: cdr
+                   Topic: /scan | Type: sensor_msgs/msg/LaserScan | Count: 169 | Serialization Format: cdr
+                   Topic: /zed/zed_node/imu/data | Type: sensor_msgs/msg/Imu | Count: 1781 | Serialization Format: cdr
+                   Topic: /oak/color/image/compressed | Type: sensor_msgs/msg/CompressedImage | Count: 306 | Serialization Format: cdr
+                   Topic: /perception/semantic/class_ids | Type: sensor_msgs/msg/Image | Count: 33 | Serialization Format: cdr
+                   Topic: /zed/zed_node/imu/mag | Type: sensor_msgs/msg/MagneticField | Count: 1468 | Serialization Format: cdr
+                   Topic: /tf_static | Type: tf2_msgs/msg/TFMessage | Count: 1 | Serialization Format: cdr
+                   Topic: /zed/zed_node/left/image_rect_color | Type: sensor_msgs/msg/Image | Count: 120 | Serialization Format: cdr
+                   Topic: /zed/zed_node/atm_press | Type: sensor_msgs/msg/FluidPressure | Count: 896 | Serialization Format: cdr
+                   Topic: /zed/zed_node/left/camera_info | Type: sensor_msgs/msg/CameraInfo | Count: 113 | Serialization Format: cdr
+                   Topic: /oak/calibration/factory | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /oak/depth/points | Type: sensor_msgs/msg/PointCloud2 | Count: 32 | Serialization Format: cdr
+                   Topic: /oak/cloud/source_status | Type: std_msgs/msg/String | Count: 68 | Serialization Format: cdr
+

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nomad_gnss</name><version>0.2.0</version>
+  <description>Physical ZED-F9P GNSS input (C++): NAV-PVT/DOP/SAT polling, detailed quality, optional NTRIP RTK</description>
+  <maintainer email="user@example.com">NOMAD</maintainer><license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend><depend>sensor_msgs</depend>
+  <depend>nomad_interfaces</depend><depend>nomad_gnss_msgs</depend>
+  <depend>openssl</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

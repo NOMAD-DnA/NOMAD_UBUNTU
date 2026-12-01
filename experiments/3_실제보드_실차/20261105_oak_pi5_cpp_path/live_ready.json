@@ -1,0 +1,18 @@
+{
+    "connected": true,
+    "error": "",
+    "image_hz": 9.99900218,
+    "imu_hz": 198.8092529,
+    "invalid_lines": 0,
+    "last_message_age_ms": 73,
+    "odom_hz": 9.820244544,
+    "pending_request_id": "",
+    "received": 885,
+    "saved_utc": "2026-11-05T10:24:47.169Z",
+    "session_id": "3b561cc640599967281d61303093d2a1",
+    "state": "running",
+    "visible_points": 885,
+    "x": -0.24584554453630483,
+    "y": 0.06679059011188734,
+    "z": 0.060728630306705146
+}

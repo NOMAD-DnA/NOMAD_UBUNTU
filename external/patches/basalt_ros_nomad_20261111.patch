@@ -1,0 +1,981 @@
+diff -ruN a/basalt_ros/CMakeLists.txt b/basalt_ros/CMakeLists.txt
+--- a/basalt_ros/CMakeLists.txt	2026-12-01 13:23:56.686092630 +0900
++++ b/basalt_ros/CMakeLists.txt	2026-12-01 13:23:56.692165750 +0900
+@@ -21,12 +21,14 @@
+ find_package(ament_cmake_ros REQUIRED)
+ 
+ find_package(TBB REQUIRED)
+-find_package(OpenCV REQUIRED core imgproc calib3d highgui)
++find_package(OpenCV REQUIRED core imgproc imgcodecs calib3d highgui)
+ 
+ find_package(cereal REQUIRED)
+ find_package(Sophus REQUIRED)
+ find_package(basalt-headers REQUIRED)
+ find_package(basalt REQUIRED)
++find_package(Python3 REQUIRED COMPONENTS Development)
++set(NOMAD_LZ4_LIBRARY /usr/lib/aarch64-linux-gnu/liblz4.so.1)
+ 
+ find_package(realsense2 QUIET)  # optional
+ 
+@@ -34,6 +36,7 @@
+ # its own version of Eigen and you cannot mix and match Eigen versions.
+ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+ # hopefully insisting on "MODULE" below causes system Eigen to be ignored
++get_target_property(EIGEN_INCLUDE_DIR_HINTS Eigen3::Eigen INTERFACE_INCLUDE_DIRECTORIES)
+ find_package(EIGEN3 MODULE REQUIRED)
+ 
+ 
+@@ -48,7 +51,8 @@
+   "tf2_ros"
+   "basalt_vio_msgs"
+   "cv_bridge"
+-  "std_msgs")
++  "std_msgs"
++  "diagnostic_msgs")
+ 
+ foreach(pkg ${ROS2_DEPENDENCIES})
+   find_package(${pkg} REQUIRED)
+@@ -89,6 +93,10 @@
+ # setup combined compiler flags
+ set(CMAKE_CXX_FLAGS "-std=c++17 ${BASALT_CXX_FLAGS} ${BASALT_PASSED_CXX_FLAGS}")
+ 
++# ROS generated Python type support and Basalt's compression code are
++# transitive dependencies here, but conda's linker does not pull them in.
++link_libraries(Python3::Python ${NOMAD_LZ4_LIBRARY})
++
+ #
+ # utils library
+ #
+@@ -104,11 +112,13 @@
+ add_library(vio_frontend SHARED
+   src/vio_frontend.cpp
+   src/image_subscriber.cpp
+-  src/optical_flow_publisher.cpp)
++  src/optical_flow_publisher.cpp
++  src/tracking_image_publisher.cpp)
+ 
+-target_link_libraries(vio_frontend basalt::basalt Eigen3::Eigen TBB::tbb vio_utils)
++target_link_libraries(vio_frontend basalt::basalt Eigen3::Eigen TBB::tbb vio_utils ${OpenCV_LIBRARIES})
+ ament_target_dependencies(vio_frontend ${ROS2_DEPENDENCIES})
+ target_include_directories(vio_frontend PUBLIC include)
++target_include_directories(vio_frontend PRIVATE ${OpenCV_INCLUDE_DIRS})
+ rclcpp_components_register_nodes(vio_frontend "basalt_ros::VIOFrontEndNode")
+ 
+ #
+diff -ruN a/basalt_ros/include/basalt_ros/imu_subscriber.hpp b/basalt_ros/include/basalt_ros/imu_subscriber.hpp
+--- a/basalt_ros/include/basalt_ros/imu_subscriber.hpp	2026-12-01 13:23:56.686448524 +0900
++++ b/basalt_ros/include/basalt_ros/imu_subscriber.hpp	2026-12-01 13:23:56.689207920 +0900
+@@ -19,12 +19,14 @@
+ #include <tbb/concurrent_queue.h>
+ 
+ #include <memory>
++#include <mutex>
+ #include <rclcpp/rclcpp.hpp>
+ #include <sensor_msgs/msg/imu.hpp>
+ #include <string>
+ #include <vector>
+ 
+ #include "basalt_ros/basalt_types.hpp"
++#include "basalt_ros/imu_timestamp_guard.hpp"
+ 
+ namespace basalt_ros
+ {
+@@ -50,8 +52,10 @@
+   void callback_gyro(const ImuMsgConstPtr msg);
+   void callback_accel(const ImuMsgConstPtr msg);
+   void callback_combined(const ImuMsgConstPtr msg);
++  bool accept_stamp(ImuTimestampGuard & guard, int64_t stamp_ns, const char * source);
++  void queue_data(const BasaltImuData::Ptr & data);
+   // ----- variables --
+-  std::shared_ptr<rclcpp::Node> node_;
++  rclcpp::Node * node_;  // non-owning; the enclosing ROS node owns this subscriber
+   rclcpp::Subscription<ImuMsg>::SharedPtr gyroSub_;
+   rclcpp::Subscription<ImuMsg>::SharedPtr accelSub_;
+   rclcpp::Subscription<ImuMsg>::SharedPtr combinedSub_;
+@@ -61,6 +65,10 @@
+   int64_t max_q_{0};
+   uint64_t combinedFramesReceived_{0};
+   rclcpp::Time lastTime_;
++  // Also protect split gyro/accel interpolation if used in a multithreaded executor.
++  std::mutex input_mutex_;
++  ImuTimestampGuard combined_stamp_, gyro_stamp_, accel_stamp_, output_stamp_;
++  rclcpp::Clock diagnostic_clock_{RCL_STEADY_TIME};
+ };
+ }  // namespace basalt_ros
+ #endif  // BASALT_ROS__IMU_SUBSCRIBER_HPP_
+diff -ruN a/basalt_ros/include/basalt_ros/imu_timestamp_guard.hpp b/basalt_ros/include/basalt_ros/imu_timestamp_guard.hpp
+--- a/basalt_ros/include/basalt_ros/imu_timestamp_guard.hpp	1970-01-01 09:00:00.000000000 +0900
++++ b/basalt_ros/include/basalt_ros/imu_timestamp_guard.hpp	2026-12-01 13:23:56.689310187 +0900
+@@ -0,0 +1,42 @@
++// Copyright 2026 NOMAD contributors
++// SPDX-License-Identifier: Apache-2.0
++#ifndef BASALT_ROS__IMU_TIMESTAMP_GUARD_HPP_
++#define BASALT_ROS__IMU_TIMESTAMP_GUARD_HPP_
++
++#include <cstdint>
++
++namespace basalt_ros
++{
++// Keep sensor nanoseconds exact; an epoch timestamp must not pass through double.
++inline int64_t imu_stamp_ns(int32_t sec, uint32_t nanosec) noexcept
++{
++  return static_cast<int64_t>(sec) * 1000000000LL + nanosec;
++}
++
++class ImuTimestampGuard
++{
++public:
++  bool accept(int64_t stamp_ns) noexcept
++  {
++    delta_ns_ = seen_ ? stamp_ns - last_ns_ : 0;
++    if (seen_ && stamp_ns <= last_ns_) {
++      ++rejected_;
++      return false;
++    }
++    last_ns_ = stamp_ns;
++    seen_ = true;
++    return true;
++  }
++
++  int64_t last_ns() const noexcept { return last_ns_; }
++  int64_t delta_ns() const noexcept { return delta_ns_; }
++  uint64_t rejected() const noexcept { return rejected_; }
++
++private:
++  bool seen_{false};
++  int64_t last_ns_{0};
++  int64_t delta_ns_{0};
++  uint64_t rejected_{0};
++};
++}  // namespace basalt_ros
++#endif  // BASALT_ROS__IMU_TIMESTAMP_GUARD_HPP_
+diff -ruN a/basalt_ros/include/basalt_ros/optical_flow_publisher.hpp b/basalt_ros/include/basalt_ros/optical_flow_publisher.hpp
+--- a/basalt_ros/include/basalt_ros/optical_flow_publisher.hpp	2026-12-01 13:23:56.686469065 +0900
++++ b/basalt_ros/include/basalt_ros/optical_flow_publisher.hpp	2026-12-01 13:23:56.689502593 +0900
+@@ -20,6 +20,7 @@
+ #include <tbb/concurrent_queue.h>
+ 
+ #include <basalt_vio_msgs/msg/optical_flow_result.hpp>
++#include "basalt_ros/tracking_image_publisher.hpp"
+ #include <memory>
+ #include <rclcpp/rclcpp.hpp>
+ #include <thread>
+@@ -31,6 +32,8 @@
+ public:
+   OpticalFlowPublisher(rclcpp::Node * node, const std::string & topic);
+ 
++  ~OpticalFlowPublisher();
++
+   tbb::concurrent_bounded_queue<basalt::OpticalFlowResult::Ptr> *
+   getInputQueue()
+   {
+@@ -47,6 +50,7 @@
+     pub_;
+   tbb::concurrent_bounded_queue<basalt::OpticalFlowResult::Ptr> inputQueue_;
+   std::thread thread_;
++  std::unique_ptr<TrackingImagePublisher> tracking_image_pub_;
+ };
+ }  // namespace basalt_ros
+ #endif  // BASALT_ROS__OPTICAL_FLOW_PUBLISHER_HPP_
+diff -ruN a/basalt_ros/include/basalt_ros/tracking_image_publisher.hpp b/basalt_ros/include/basalt_ros/tracking_image_publisher.hpp
+--- a/basalt_ros/include/basalt_ros/tracking_image_publisher.hpp	1970-01-01 09:00:00.000000000 +0900
++++ b/basalt_ros/include/basalt_ros/tracking_image_publisher.hpp	2026-12-01 13:23:56.689639209 +0900
+@@ -0,0 +1,41 @@
++// Copyright 2026 NOMAD contributors
++// SPDX-License-Identifier: Apache-2.0
++#ifndef BASALT_ROS__TRACKING_IMAGE_PUBLISHER_HPP_
++#define BASALT_ROS__TRACKING_IMAGE_PUBLISHER_HPP_
++
++#include <basalt/optical_flow/optical_flow.h>
++#include <rclcpp/rclcpp.hpp>
++
++#include <cstdint>
++#include <memory>
++
++namespace basalt_ros
++{
++// An optional, lazy preview of the frontend's already-received left image.
++// submit() hands off a shared pointer only; encoding never runs on the caller.
++class TrackingImagePublisher
++{
++public:
++  struct Stats
++  {
++    uint64_t submitted = 0;
++    uint64_t dropped_busy = 0;
++    uint64_t invalid = 0;
++    uint64_t encoded = 0;
++    uint64_t published = 0;
++  };
++
++  explicit TrackingImagePublisher(rclcpp::Node * node);
++  ~TrackingImagePublisher();
++  TrackingImagePublisher(const TrackingImagePublisher &) = delete;
++  TrackingImagePublisher & operator=(const TrackingImagePublisher &) = delete;
++
++  void submit(const basalt::OpticalFlowResult::Ptr & data);
++  Stats stats() const;
++
++private:
++  struct Impl;
++  std::unique_ptr<Impl> impl_;
++};
++}  // namespace basalt_ros
++#endif  // BASALT_ROS__TRACKING_IMAGE_PUBLISHER_HPP_
+diff -ruN a/basalt_ros/include/basalt_ros/vio_backend.hpp b/basalt_ros/include/basalt_ros/vio_backend.hpp
+--- a/basalt_ros/include/basalt_ros/vio_backend.hpp	2026-12-01 13:23:56.686528548 +0900
++++ b/basalt_ros/include/basalt_ros/vio_backend.hpp	2026-12-01 13:23:56.689841792 +0900
+@@ -29,6 +29,8 @@
+ #include "basalt_ros/imu_subscriber.hpp"
+ #include "basalt_ros/optical_flow_subscriber.hpp"
+ #include "basalt_ros/vio_publisher.hpp"
++#include "basalt_ros/vio_health.hpp"
++#include <diagnostic_msgs/msg/diagnostic_array.hpp>
+ 
+ namespace basalt_ros
+ {
+@@ -42,6 +44,8 @@
+   typedef std::shared_ptr<OpticalFlowInputQueue> OpticalFlowInputQueuePtr;
+   explicit VIOBackEnd(rclcpp::Node * node);
+ 
++  ~VIOBackEnd();
++
+   tbb::concurrent_bounded_queue<basalt::OpticalFlowResult::Ptr> *
+   getOpticalFlowQueue()
+   {
+@@ -51,6 +55,7 @@
+ 
+ private:
+   void publishingThread();
++  void publishHealth();
+   // ----- variables --
+   rclcpp::Node * node_{nullptr};
+   std::shared_ptr<IMUSubscriber> imuSub_;
+@@ -59,6 +64,12 @@
+   std::shared_ptr<VIOPublisher> publisher_;
+   tbb::concurrent_bounded_queue<BasaltPoseVelBiasState::Ptr> outputQueue_;
+   std::thread thread_;
++  // NOMAD health reporting (/basalt/health)
++  VioHealthCounters health_;
++  std::streambuf * original_cerr_{nullptr};
++  std::unique_ptr<FailureCountingStreambuf> failure_counter_;
++  rclcpp::Publisher<diagnostic_msgs::msg::DiagnosticArray>::SharedPtr health_pub_;
++  rclcpp::TimerBase::SharedPtr health_timer_;
+ };
+ 
+ class VIOBackEndNode : public rclcpp::Node
+diff -ruN a/basalt_ros/include/basalt_ros/vio_frontend.hpp b/basalt_ros/include/basalt_ros/vio_frontend.hpp
+--- a/basalt_ros/include/basalt_ros/vio_frontend.hpp	2026-12-01 13:23:56.686549344 +0900
++++ b/basalt_ros/include/basalt_ros/vio_frontend.hpp	2026-12-01 13:23:56.690034765 +0900
+@@ -34,6 +34,8 @@
+ {
+ public:
+   explicit VIOFrontEnd(rclcpp::Node * node);
++  ~VIOFrontEnd();
++
+   void setOpticalFlowOutputQueue(
+     tbb::concurrent_bounded_queue<basalt::OpticalFlowResult::Ptr> * q)
+   {
+diff -ruN a/basalt_ros/include/basalt_ros/vio_health.hpp b/basalt_ros/include/basalt_ros/vio_health.hpp
+--- a/basalt_ros/include/basalt_ros/vio_health.hpp	1970-01-01 09:00:00.000000000 +0900
++++ b/basalt_ros/include/basalt_ros/vio_health.hpp	2026-12-01 13:23:56.690375222 +0900
+@@ -0,0 +1,77 @@
++// Copyright 2026 NOMAD contributors
++// SPDX-License-Identifier: Apache-2.0
++#ifndef BASALT_ROS__VIO_HEALTH_HPP_
++#define BASALT_ROS__VIO_HEALTH_HPP_
++
++#include <atomic>
++#include <cstdint>
++#include <iostream>
++#include <mutex>
++#include <streambuf>
++#include <string>
++
++namespace basalt_ros
++{
++// Basalt reports a non-finite landmark update only as a stderr line
++// ("Numerical failure in backsubstitution") and keeps running. This stream
++// buffer forwards every character unchanged to the original stderr and counts
++// complete lines that contain the failure text. Basalt itself is not modified.
++class FailureCountingStreambuf : public std::streambuf
++{
++public:
++  FailureCountingStreambuf(std::streambuf * target, std::string pattern)
++  : target_(target), pattern_(std::move(pattern)) {}
++
++  uint64_t failures() const noexcept {return failures_.load();}
++
++protected:
++  int overflow(int ch) override
++  {
++    if (ch == traits_type::eof()) {return traits_type::not_eof(ch);}
++    const char c = static_cast<char>(ch);
++    std::lock_guard<std::mutex> lock(mutex_);
++    scan(c);
++    return target_->sputc(c) == traits_type::eof() ? traits_type::eof() : ch;
++  }
++
++  std::streamsize xsputn(const char * s, std::streamsize n) override
++  {
++    std::lock_guard<std::mutex> lock(mutex_);
++    for (std::streamsize i = 0; i < n; ++i) {scan(s[i]);}
++    return target_->sputn(s, n);
++  }
++
++  int sync() override
++  {
++    std::lock_guard<std::mutex> lock(mutex_);
++    return target_->pubsync();
++  }
++
++private:
++  void scan(char c)
++  {
++    if (c == '\n') {
++      if (line_.find(pattern_) != std::string::npos) {++failures_;}
++      line_.clear();
++      return;
++    }
++    if (line_.size() < 512) {line_.push_back(c);}
++  }
++
++  std::streambuf * target_;
++  std::string pattern_;
++  std::string line_;
++  std::mutex mutex_;
++  std::atomic<uint64_t> failures_{0};
++};
++
++// Counters shared by the backend and the odometry publisher.
++struct VioHealthCounters
++{
++  std::atomic<uint64_t> nonfinite_outputs{0};
++  std::atomic<uint64_t> published_outputs{0};
++  std::atomic<int64_t> last_output_stamp_ns{0};
++  std::atomic<bool> last_output_finite{true};
++};
++}  // namespace basalt_ros
++#endif  // BASALT_ROS__VIO_HEALTH_HPP_
+diff -ruN a/basalt_ros/include/basalt_ros/vio_publisher.hpp b/basalt_ros/include/basalt_ros/vio_publisher.hpp
+--- a/basalt_ros/include/basalt_ros/vio_publisher.hpp	2026-12-01 13:23:56.686575114 +0900
++++ b/basalt_ros/include/basalt_ros/vio_publisher.hpp	2026-12-01 13:23:56.690199040 +0900
+@@ -22,6 +22,7 @@
+ #include <rclcpp/rclcpp.hpp>
+ 
+ #include "basalt_ros/basalt_types.hpp"
++#include "basalt_ros/vio_health.hpp"
+ 
+ namespace basalt_ros
+ {
+@@ -29,13 +30,14 @@
+ {
+ public:
+   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+-  explicit VIOPublisher(rclcpp::Node * node);
++  explicit VIOPublisher(rclcpp::Node * node, VioHealthCounters * health = nullptr);
+ 
+   void publish(const BasaltPoseVelBiasState::Ptr & data);
+ 
+ private:
+   // ----- variables --
+   rclcpp::Node * node_;
++  VioHealthCounters * health_{nullptr};
+   std::shared_ptr<tf2_ros::TransformBroadcaster> tfBroadCaster_;
+   std::shared_ptr<rclcpp::Publisher<nav_msgs::msg::Odometry>> pub_;
+   std::array<double, 36> cov_;
+diff -ruN a/basalt_ros/package.xml b/basalt_ros/package.xml
+--- a/basalt_ros/package.xml	2026-12-01 13:23:56.686756693 +0900
++++ b/basalt_ros/package.xml	2026-12-01 13:23:56.692374107 +0900
+@@ -18,6 +18,7 @@
+   <depend>tf2</depend>
+   <depend>tf2_ros</depend>
+   <depend>nav_msgs</depend>
++  <depend>diagnostic_msgs</depend>
+   <depend>image_transport</depend>
+   <depend>sensor_msgs</depend>
+   <depend>cv_bridge</depend>
+diff -ruN a/basalt_ros/src/imu_subscriber.cpp b/basalt_ros/src/imu_subscriber.cpp
+--- a/basalt_ros/src/imu_subscriber.cpp	2026-12-01 13:23:56.686892484 +0900
++++ b/basalt_ros/src/imu_subscriber.cpp	2026-12-01 13:23:56.690744970 +0900
+@@ -54,29 +54,34 @@
+ 
+ void IMUSubscriber::callback_gyro(const ImuMsgConstPtr msg)
+ {
++  const std::lock_guard<std::mutex> lock(input_mutex_);
++  const auto t_ns = imu_stamp_ns(msg->header.stamp.sec, msg->header.stamp.nanosec);
++  if (!accept_stamp(gyro_stamp_, t_ns, "gyro")) {
++    return;
++  }
+   // gyro data is stored until acceleration data comes in
+   gyroQueue_.push_back(msg);
+   printFrameRate();
+ }
+ 
+-static rclcpp::Time stamp(const IMUSubscriber::ImuMsgConstPtr & m)
+-{
+-  return (rclcpp::Time(m->header.stamp.sec, m->header.stamp.nanosec));
+-}
+-
+-static double stamp_to_float(const IMUSubscriber::ImuMsgConstPtr & m)
++static int64_t stamp(const IMUSubscriber::ImuMsgConstPtr & m)
+ {
+-  return (m->header.stamp.sec * 1e3 + m->header.stamp.nanosec * 1e-6);
++  return imu_stamp_ns(m->header.stamp.sec, m->header.stamp.nanosec);
+ }
+ 
+ void IMUSubscriber::callback_accel(const ImuMsgConstPtr accel)
+ {
++  const std::lock_guard<std::mutex> lock(input_mutex_);
++  const int64_t t_accel = stamp(accel);
++  if (!accept_stamp(accel_stamp_, t_accel, "accel")) {
++    return;
++  }
+   if (!prevAccel_) {
+     // need previous acceleration for interpolation
+     prevAccel_ = accel;
+     return;
+   }
+-  const rclcpp::Time prevAccelStamp = stamp(prevAccel_);
++  const int64_t prevAccelStamp = stamp(prevAccel_);
+   while (!gyroQueue_.empty() && stamp(gyroQueue_.front()) < prevAccelStamp) {
+     // drain old stuff
+     gyroQueue_.pop_front();
+@@ -88,41 +93,33 @@
+     prevAccel_->linear_acceleration.x, prevAccel_->linear_acceleration.y,
+     prevAccel_->linear_acceleration.z);
+   // time of current accel message
+-  const double t_accel = stamp_to_float(accel);
+-  // time of previous accel message;
+-  const double t_prev_accel = stamp_to_float(prevAccel_);
++  // Subtract integer nanoseconds first, preserving precision at epoch scale.
++  const int64_t t_prev_accel = stamp(prevAccel_);
+   // total time passed since last accel message
+-  const double dt = t_accel - t_prev_accel;
++  const double dt = static_cast<double>(t_accel - t_prev_accel);
+ 
+   while (!gyroQueue_.empty()) {
+     // pull gyro data out of queue (makes copy of pointer)
+     const ImuMsgConstPtr gyroMsg = gyroQueue_.front();
+-    const double t_gyro = stamp_to_float(gyroMsg);
++    const int64_t t_gyro = stamp(gyroMsg);
+     if (t_gyro >= t_accel) {
+       break;  // done
+     }
+     gyroQueue_.pop_front();
+     // interpolate acceleration data to the
+     // same time stamp as the gyro data
+-    const double w0 = (t_accel - t_gyro) / dt;
+-    const double w1 = (t_gyro - t_prev_accel) / dt;
++    const double w0 = static_cast<double>(t_accel - t_gyro) / dt;
++    const double w1 = static_cast<double>(t_gyro - t_prev_accel) / dt;
+ 
+     const Eigen::Vector3d accel_interp = w0 * prev_acc + w1 * curr_acc;
+ 
+     // make data packet in basalt format
+     BasaltImuData::Ptr data(new BasaltImuData());
+-    data->t_ns = t_gyro * 1e6;
++    data->t_ns = t_gyro;
+     data->accel = accel_interp;
+     data->gyro << gyroMsg->angular_velocity.x, gyroMsg->angular_velocity.y,
+       gyroMsg->angular_velocity.z;
+-    if (queue_) {
+-      if (!queue_->try_push(data)) {
+-        RCLCPP_WARN_STREAM(
+-          node_->get_logger(),
+-          "IMU data dropped due to overflow: q_len = " << queue_->size());
+-      }
+-      max_q_ = std::max(queue_->size(), max_q_);
+-    }
++    queue_data(data);
+   }
+   prevAccel_ = accel;
+ }
+@@ -144,15 +141,39 @@
+ 
+ void IMUSubscriber::callback_combined(const ImuMsgConstPtr msg)
+ {
+-  const double t = stamp_to_float(msg);
++  const std::lock_guard<std::mutex> lock(input_mutex_);
++  const int64_t t_ns = stamp(msg);
++  if (!accept_stamp(combined_stamp_, t_ns, "combined")) {
++    return;
++  }
+   // make data packet in basalt format
+   BasaltImuData::Ptr data(new BasaltImuData());
+-  data->t_ns = t * 1e6;
++  data->t_ns = t_ns;
+   data->accel << msg->linear_acceleration.x, msg->linear_acceleration.y,
+     msg->linear_acceleration.z;
+   data->gyro << msg->angular_velocity.x, msg->angular_velocity.y,
+     msg->angular_velocity.z;
+-  if (queue_) {
++  queue_data(data);
++  printFrameRate();
++}
++
++bool IMUSubscriber::accept_stamp(
++  ImuTimestampGuard & guard, int64_t stamp_ns, const char * source)
++{
++  if (guard.accept(stamp_ns)) {
++    return true;
++  }
++  RCLCPP_WARN_STREAM_THROTTLE(
++    node_->get_logger(), diagnostic_clock_, 5000,
++    "IMU non-increasing sensor timestamp rejected: source=" << source <<
++      " rejected=" << guard.rejected() << " stamp_ns=" << stamp_ns <<
++      " last_ns=" << guard.last_ns() << " delta_ns=" << guard.delta_ns());
++  return false;
++}
++
++void IMUSubscriber::queue_data(const BasaltImuData::Ptr & data)
++{
++  if (queue_ && accept_stamp(output_stamp_, data->t_ns, "output")) {
+     if (!queue_->try_push(data)) {
+       RCLCPP_WARN_STREAM(
+         node_->get_logger(),
+@@ -160,6 +181,5 @@
+     }
+     max_q_ = std::max(queue_->size(), max_q_);
+   }
+-  printFrameRate();
+ }
+ }  // namespace basalt_ros
+diff -ruN a/basalt_ros/src/optical_flow_publisher.cpp b/basalt_ros/src/optical_flow_publisher.cpp
+--- a/basalt_ros/src/optical_flow_publisher.cpp	2026-12-01 13:23:56.686947189 +0900
++++ b/basalt_ros/src/optical_flow_publisher.cpp	2026-12-01 13:23:56.690897442 +0900
+@@ -23,6 +23,7 @@
+ {
+   pub_ =
+     node_->create_publisher<basalt_vio_msgs::msg::OpticalFlowResult>(topic, 10);
++  tracking_image_pub_ = std::make_unique<TrackingImagePublisher>(node_);
+ }
+ 
+ void OpticalFlowPublisher::processingThread()
+@@ -58,6 +59,7 @@
+       }
+       pub_->publish(msg);
+     }
++    tracking_image_pub_->submit(data);
+   }
+ }
+ 
+@@ -66,4 +68,13 @@
+   thread_ = std::thread(&OpticalFlowPublisher::processingThread, this);
+ }
+ 
++OpticalFlowPublisher::~OpticalFlowPublisher()
++{
++  inputQueue_.push(nullptr);
++  if (thread_.joinable()) {
++    thread_.join();
++  }
++  tracking_image_pub_.reset();
++}
++
+ }  // namespace basalt_ros
+diff -ruN a/basalt_ros/src/tracking_image_publisher.cpp b/basalt_ros/src/tracking_image_publisher.cpp
+--- a/basalt_ros/src/tracking_image_publisher.cpp	1970-01-01 09:00:00.000000000 +0900
++++ b/basalt_ros/src/tracking_image_publisher.cpp	2026-12-01 13:23:56.691104954 +0900
+@@ -0,0 +1,235 @@
++// Copyright 2026 NOMAD contributors
++// SPDX-License-Identifier: Apache-2.0
++#include "basalt_ros/tracking_image_publisher.hpp"
++
++#include <sensor_msgs/msg/compressed_image.hpp>
++#include <opencv2/imgcodecs.hpp>
++#include <opencv2/imgproc.hpp>
++
++#include <algorithm>
++#include <atomic>
++#include <chrono>
++#include <cmath>
++#include <condition_variable>
++#include <limits>
++#include <mutex>
++#include <thread>
++#include <unordered_map>
++#include <utility>
++
++namespace basalt_ros
++{
++struct TrackingImagePublisher::Impl
++{
++  using Clock = std::chrono::steady_clock;
++  using Flow = basalt::OpticalFlowResult;
++  using Message = sensor_msgs::msg::CompressedImage;
++
++  explicit Impl(rclcpp::Node * n) : node(n)
++  {
++    const bool enabled = node->declare_parameter<bool>("publish_tracking_image", true);
++    double rate = node->declare_parameter<double>("tracking_image_rate_hz", 2.0);
++    const int quality = node->declare_parameter<int>("tracking_image_jpeg_quality", 65);
++    frame_id = node->declare_parameter<std::string>("tracking_image_frame_id", "");
++    if (!std::isfinite(rate) || rate <= 0.0) {
++      RCLCPP_WARN(node->get_logger(), "Invalid tracking_image_rate_hz; using 2 Hz");
++      rate = 2.0;
++    }
++    rate = std::min(rate, 2.0);  // Preview traffic is always capped at 2 Hz.
++    // Avoid an overflowing/zero duration for arbitrary parameter values.
++    rate = std::max(rate, 0.01);
++    period = std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(1.0 / rate));
++    jpeg_quality = std::clamp(quality, 1, 100);
++    if (enabled) {
++      pub = node->create_publisher<Message>(
++        "flow_image/compressed", rclcpp::QoS(rclcpp::KeepLast(1)).best_effort().durability_volatile());
++      worker = std::thread(&Impl::run, this);
++    }
++  }
++
++  ~Impl()
++  {
++    {
++      std::lock_guard<std::mutex> lock(mutex);
++      stopping = true;
++      pending.reset();
++    }
++    condition.notify_one();
++    if (worker.joinable()) {
++      worker.join();
++    }
++  }
++
++  void submit(const Flow::Ptr & data)
++  {
++    if (!pub || !data || pub->get_subscription_count() == 0) {
++      return;
++    }
++    std::unique_lock<std::mutex> lock(mutex, std::try_to_lock);
++    if (!lock.owns_lock()) {
++      ++dropped_busy;
++      return;
++    }
++    if (stopping) {
++      return;
++    }
++    // A single replaceable waiting slot, plus at most one frame being encoded.
++    // No pixels, observations, or ROS messages are copied here.
++    pending = data;
++    ++submitted;
++    lock.unlock();
++    condition.notify_one();
++  }
++
++  bool make_message(const Flow::Ptr & data, Message & message)
++  {
++    constexpr int64_t ns_per_second = 1000000000LL;
++    constexpr size_t max_dimension = 4096;
++    constexpr size_t max_pixels = 16 * 1024 * 1024;
++    constexpr size_t max_features = 20000;
++    if (data->t_ns <= 0 || data->t_ns / ns_per_second > std::numeric_limits<int32_t>::max() ||
++      !data->input_images || data->input_images->t_ns != data->t_ns ||
++      data->input_images->img_data.empty() || !data->input_images->img_data[0].img ||
++      data->observations.empty())
++    {
++      return false;
++    }
++    const auto & image = *data->input_images->img_data[0].img;
++    if (!image.ptr || image.w == 0 || image.h == 0 || image.w > max_dimension ||
++      image.h > max_dimension || image.w * image.h > max_pixels ||
++      image.pitch < image.w * sizeof(uint16_t))
++    {
++      return false;
++    }
++    // Recover the mono8 values image_subscriber shifted into uint16_t. Never
++    // draw into the shared ManagedImage: the estimator can still be using it.
++    cv::Mat gray(static_cast<int>(image.h), static_cast<int>(image.w), CV_8UC1);
++    for (size_t y = 0; y < image.h; ++y) {
++      const uint16_t * source = image.RowPtr(y);
++      uint8_t * dest = gray.ptr<uint8_t>(static_cast<int>(y));
++      for (size_t x = 0; x < image.w; ++x) {
++        dest[x] = static_cast<uint8_t>(source[x] >> 8);
++      }
++    }
++    cv::Mat color;
++    cv::cvtColor(gray, color, cv::COLOR_GRAY2BGR);
++    if (data->t_ns <= previous_stamp || data->t_ns - previous_stamp > 2000000000LL) {
++      previous.clear();
++    }
++    std::unordered_map<basalt::KeypointId, cv::Point2f> current;
++    current.reserve(std::min(data->observations[0].size(), max_features));
++    size_t checked = 0;
++    for (const auto & entry : data->observations[0]) {
++      if (++checked > max_features) {
++        break;
++      }
++      const auto & affine = entry.second;
++      if (!affine.matrix().allFinite()) {
++        continue;
++      }
++      const float x = affine.translation().x();
++      const float y = affine.translation().y();
++      if (x < 0 || y < 0 || x >= static_cast<float>(image.w) ||
++        y >= static_cast<float>(image.h))
++      {
++        continue;
++      }
++      const cv::Point2f point(x, y);
++      const auto old = previous.find(entry.first);
++      if (old != previous.end() && old->second.x < color.cols && old->second.y < color.rows) {
++        cv::line(color, old->second, point, cv::Scalar(255, 255, 0), 1, cv::LINE_AA);
++      }
++      cv::circle(color, point, 2, old == previous.end() ? cv::Scalar(0, 255, 255) :
++        cv::Scalar(0, 255, 0), 1, cv::LINE_AA);
++      current.emplace(entry.first, point);
++    }
++    previous = std::move(current);  // Bounded by one encoded frame's feature IDs.
++    previous_stamp = data->t_ns;
++    message.header.stamp.sec = static_cast<int32_t>(data->t_ns / ns_per_second);
++    message.header.stamp.nanosec = static_cast<uint32_t>(data->t_ns % ns_per_second);
++    message.header.frame_id = frame_id;
++    message.format = "jpeg";
++    ++encoded;
++    return cv::imencode(".jpg", color, message.data, {cv::IMWRITE_JPEG_QUALITY, jpeg_quality});
++  }
++
++  void run()
++  {
++    auto next_allowed = Clock::time_point::min();
++    for (;;) {
++      Flow::Ptr data;
++      {
++        std::unique_lock<std::mutex> lock(mutex);
++        condition.wait(lock, [this] {return stopping || pending;});
++        if (stopping) {
++          return;
++        }
++        // Keep accepting replacements while waiting for the rate limit.
++        condition.wait_until(lock, next_allowed, [this] {return stopping;});
++        if (stopping) {
++          return;
++        }
++        data = std::move(pending);
++      }
++      if (!pub->get_subscription_count()) {
++        previous.clear();
++        continue;
++      }
++      try {
++        Message message;
++        if (!make_message(data, message)) {
++          ++invalid;
++          next_allowed = Clock::now() + period;
++          continue;
++        }
++        // Encoding happens once for the topic; DDS fans the message out to all
++        // GUI readers. No ROS callback or frontend queue waits for this worker.
++        {
++          std::lock_guard<std::mutex> lock(mutex);
++          if (stopping) {
++            return;
++          }
++        }
++        if (pub->get_subscription_count()) {
++          pub->publish(std::move(message));
++          ++published;
++        }
++      } catch (const std::exception & error) {
++        ++invalid;
++        RCLCPP_WARN_THROTTLE(node->get_logger(), *node->get_clock(), 5000,
++          "Tracking preview skipped: %s", error.what());
++      }
++      // Gate after publication/encoding, so even a slow encoder cannot cause a
++      // burst of publications. Capture stamps are never replaced by this clock.
++      next_allowed = Clock::now() + period;
++    }
++  }
++
++  rclcpp::Node * node;
++  rclcpp::Publisher<Message>::SharedPtr pub;
++  std::string frame_id;
++  int jpeg_quality = 65;
++  Clock::duration period;
++  std::mutex mutex;
++  std::condition_variable condition;
++  Flow::Ptr pending;
++  bool stopping = false;
++  std::thread worker;
++  std::unordered_map<basalt::KeypointId, cv::Point2f> previous;
++  int64_t previous_stamp = 0;
++  std::atomic<uint64_t> submitted{0}, dropped_busy{0}, invalid{0}, encoded{0}, published{0};
++};
++
++TrackingImagePublisher::TrackingImagePublisher(rclcpp::Node * node)
++: impl_(std::make_unique<Impl>(node)) {}
++TrackingImagePublisher::~TrackingImagePublisher() = default;
++void TrackingImagePublisher::submit(const basalt::OpticalFlowResult::Ptr & data)
++{
++  impl_->submit(data);
++}
++TrackingImagePublisher::Stats TrackingImagePublisher::stats() const
++{
++  return {impl_->submitted.load(), impl_->dropped_busy.load(), impl_->invalid.load(),
++    impl_->encoded.load(), impl_->published.load()};
++}
++}  // namespace basalt_ros
+diff -ruN a/basalt_ros/src/vio_backend.cpp b/basalt_ros/src/vio_backend.cpp
+--- a/basalt_ros/src/vio_backend.cpp	2026-12-01 13:23:56.687039058 +0900
++++ b/basalt_ros/src/vio_backend.cpp	2026-12-01 13:23:56.691787024 +0900
+@@ -17,6 +17,10 @@
+ 
+ #include <rclcpp_components/register_node_macro.hpp>
+ 
++#include <chrono>
++#include <iostream>
++#include <string>
++
+ #include "basalt_ros/utils.hpp"
+ 
+ namespace basalt_ros
+@@ -24,6 +28,12 @@
+ VIOBackEnd::VIOBackEnd(rclcpp::Node * node) : node_(node)
+ {
+   const auto logger = node_->get_logger();
++  // NOMAD: count Basalt's stderr-only numerical failure reports before the
++  // estimator starts. Output to stderr is forwarded unchanged.
++  original_cerr_ = std::cerr.rdbuf();
++  failure_counter_ = std::make_unique<FailureCountingStreambuf>(
++    original_cerr_, "Numerical failure in backsubstitution");
++  std::cerr.rdbuf(failure_counter_.get());
+   basalt::Calibration<double> calib;
+   basalt::VioConfig config;
+   basalt_ros::load_calib_and_config(node_, &calib, &config);
+@@ -53,7 +63,12 @@
+   imuSub_->setQueue(&(vio_->imu_data_queue));
+ 
+   // create publisher for odom
+-  publisher_ = std::make_shared<VIOPublisher>(node_);
++  publisher_ = std::make_shared<VIOPublisher>(node_, &health_);
++
++  health_pub_ = node_->create_publisher<diagnostic_msgs::msg::DiagnosticArray>(
++    "/basalt/health", rclcpp::QoS(10).reliable());
++  health_timer_ = node_->create_wall_timer(
++    std::chrono::milliseconds(100), [this]() {publishHealth();});
+ 
+   // connect the VIO output to our own queue for publishing
+   vio_->out_state_queue = &outputQueue_;
+@@ -74,6 +89,46 @@
+   }
+ }
+ 
++void VIOBackEnd::publishHealth()
++{
++  diagnostic_msgs::msg::DiagnosticArray array;
++  array.header.stamp = node_->now();
++  diagnostic_msgs::msg::DiagnosticStatus status;
++  status.name = "basalt_vio";
++  status.hardware_id = "pi5";
++  const bool finite = health_.last_output_finite.load();
++  status.level = finite ? diagnostic_msgs::msg::DiagnosticStatus::OK :
++    diagnostic_msgs::msg::DiagnosticStatus::ERROR;
++  status.message = finite ? "running" : "non-finite estimate";
++  auto add = [&status](const std::string & key, const std::string & value) {
++      diagnostic_msgs::msg::KeyValue item;
++      item.key = key;
++      item.value = value;
++      status.values.push_back(item);
++    };
++  add("numerical_failures_total", std::to_string(failure_counter_ ? failure_counter_->failures() : 0));
++  add("nonfinite_outputs_total", std::to_string(health_.nonfinite_outputs.load()));
++  add("published_outputs_total", std::to_string(health_.published_outputs.load()));
++  add("last_output_finite", finite ? "true" : "false");
++  add("last_output_stamp_ns", std::to_string(health_.last_output_stamp_ns.load()));
++  array.status.push_back(status);
++  health_pub_->publish(array);
++}
++
++VIOBackEnd::~VIOBackEnd()
++{
++  health_timer_.reset();
++  imuSub_.reset();
++  flowSub_.reset();
++  vio_->imu_data_queue.push(nullptr);
++  vio_->vision_data_queue.push(nullptr);
++  vio_->maybe_join();
++  if (thread_.joinable()) {
++    thread_.join();
++  }
++  if (original_cerr_) {std::cerr.rdbuf(original_cerr_);}
++}
++
+ }  // namespace basalt_ros
+ 
+ RCLCPP_COMPONENTS_REGISTER_NODE(basalt_ros::VIOBackEndNode)
+diff -ruN a/basalt_ros/src/vio_frontend.cpp b/basalt_ros/src/vio_frontend.cpp
+--- a/basalt_ros/src/vio_frontend.cpp	2026-12-01 13:23:56.687085737 +0900
++++ b/basalt_ros/src/vio_frontend.cpp	2026-12-01 13:23:56.691270684 +0900
+@@ -46,6 +46,14 @@
+   }
+ }
+ 
++VIOFrontEnd::~VIOFrontEnd()
++{
++  imageSub_.reset();
++  opticalFlow_->input_queue.push(nullptr);
++  opticalFlow_.reset();
++  opticalFlowPub_.reset();
++}
++
+ }  // namespace basalt_ros
+ 
+ RCLCPP_COMPONENTS_REGISTER_NODE(basalt_ros::VIOFrontEndNode)
+diff -ruN a/basalt_ros/src/vio_publisher.cpp b/basalt_ros/src/vio_publisher.cpp
+--- a/basalt_ros/src/vio_publisher.cpp	2026-12-01 13:23:56.687127936 +0900
++++ b/basalt_ros/src/vio_publisher.cpp	2026-12-01 13:23:56.692110327 +0900
+@@ -15,6 +15,7 @@
+ 
+ #include "basalt_ros/vio_publisher.hpp"
+ 
++#include <cmath>
+ #include <fstream>
+ #include <ios>
+ #include <stdexcept>
+@@ -64,7 +65,8 @@
+ 
+ namespace basalt_ros
+ {
+-VIOPublisher::VIOPublisher(rclcpp::Node * node) : node_(node)
++VIOPublisher::VIOPublisher(rclcpp::Node * node, VioHealthCounters * health)
++: node_(node), health_(health)
+ {
+   RCLCPP_INFO(node_->get_logger(), "starting publisher");
+ 
+@@ -125,6 +127,23 @@
+   const Eigen::Vector3d T = extraTF_ ? (q_extra_ * T_orig + T_extra_) : T_orig;
+   const Eigen::Quaterniond q = extraTF_ ? (q_extra_ * q_orig) : q_orig;
+ 
++  // NOMAD: never forward a non-finite estimate as odometry. Downstream fusion
++  // learns about it through /basalt/health instead.
++  const bool finite = T.allFinite() && q.coeffs().allFinite() && ang_vel.allFinite() &&
++    std::abs(q.norm() - 1.0) < 1e-3;
++  if (health_) {
++    health_->last_output_finite.store(finite);
++    health_->last_output_stamp_ns.store(data->t_ns);
++  }
++  if (!finite) {
++    if (health_) {++health_->nonfinite_outputs;}
++    RCLCPP_ERROR_THROTTLE(
++      node_->get_logger(), *node_->get_clock(), 1000,
++      "VIO estimate is non-finite; odometry not published");
++    return;
++  }
++  if (health_) {++health_->published_outputs;}
++
+   // make odometry message
+   msg_.header.stamp.sec = data->t_ns / 1000000000LL;
+   msg_.header.stamp.nanosec = data->t_ns % 1000000000LL;
+diff -ruN a/basalt_ros/src/viz_flow_node.cpp b/basalt_ros/src/viz_flow_node.cpp
+--- a/basalt_ros/src/viz_flow_node.cpp	2026-12-01 13:23:56.687152381 +0900
++++ b/basalt_ros/src/viz_flow_node.cpp	2026-12-01 13:23:56.691933265 +0900
+@@ -13,7 +13,11 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
++#if __has_include(<cv_bridge/cv_bridge.hpp>)
++#include <cv_bridge/cv_bridge.hpp>
++#else
+ #include <cv_bridge/cv_bridge.h>
++#endif
+ #include <message_filters/subscriber.h>
+ #include <message_filters/sync_policies/exact_time.h>
+ #include <message_filters/synchronizer.h>

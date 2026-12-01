@@ -1,0 +1,24 @@
+# Synthetic VIO-only check of /basalt/health handling. Not a physical calibration.
+/**:
+  ros__parameters:
+    use_sim_time: false
+    vio_topic: /basalt/odom
+    gps_topic: /synthetic/vio_failure/fix
+    quality_topic: /synthetic/vio_failure/quality
+    mag_topic: /synthetic/vio_failure/mag
+    imu_topic: /synthetic/vio_failure/imu
+    frame_id: fusion_map
+    local_frame_id: fusion_odom
+    raw_local_frame_id: fusion_vio_odom
+    body_frame_id: oak_imu_frame
+    base_to_imu_translation_m: [0.0, 0.0, 0.0]
+    base_to_imu_quaternion: [1.0, 0.0, 0.0, 0.0]
+    base_to_imu_extrinsics_confirmed: true
+    publish_hz: 20.0
+    vio_stale_s: 0.5
+    auto_restart: false
+    vio_health_required: true
+    vio_failure_threshold: 3
+    vio_failure_window_s: 1.0
+    vio_health_timeout_s: 1.0
+    vio_recovery_hold_s: 1.0

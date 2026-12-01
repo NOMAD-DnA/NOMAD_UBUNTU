@@ -1,0 +1,24 @@
+{
+  "unit_test_command": "python3 -m unittest -v test_imu_integrate.py",
+  "unit_tests_passed": 6,
+  "synthetic_numerical_checks": [
+    {
+      "case": "stationary",
+      "samples": 801,
+      "max_position_error_m": 0.0
+    },
+    {
+      "case": "constant_velocity_known_initial_velocity",
+      "samples": 801,
+      "max_position_error_m": 4.369260109715201e-14
+    },
+    {
+      "case": "yaw_rotation_IMU_lever_compensation",
+      "samples": 3001,
+      "max_position_error_m": 3.1212526795013435e-08,
+      "max_rotation_error_rad": 8.326672684688674e-15
+    }
+  ],
+  "simulation_started": false,
+  "original_project_modified": false
+}

@@ -1,0 +1,19 @@
+{
+  "sample_count": 26,
+  "first_KST": "2026-11-10T17:49:08.249188+09:00",
+  "last_KST": "2026-11-10T17:55:08.351399+09:00",
+  "planning_reasons": {
+    "LOCALIZATION_NOT_READY": 5,
+    "ODOMETRY_STALE": 1,
+    "observed corridor: start_blocked_or_outside_map | retry pending": 6,
+    "observed corridor: start_blocked_or_outside_map": 4,
+    "FOOTPRINT_KNOWN_OBSTACLE": 2,
+    "observed corridor: no forward kinematic path | retry pending": 3,
+    "observed corridor: no forward kinematic path": 2,
+    "observation boundary": 2,
+    "no collision-free RPP motion; recovery disabled": 1
+  },
+  "public_receive_age_min": 0.03625310500501655,
+  "public_receive_age_max": 0.6718408029992133,
+  "note": "Two separate 13-sample windows; interval during DDS configuration reads was not sampled. Source saved_wall_s and file mtime retained in original JSONL."
+}

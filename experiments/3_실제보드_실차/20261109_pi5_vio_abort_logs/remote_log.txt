@@ -1,0 +1,25 @@
+RUN=/home/user/nomad_ws/log/visual_trial_20261109_221429_7279
+gnss.log 1559 bytes
+ros/python3.10_7283_1794230070802.log 0 bytes
+gnss.pid 5 bytes
+
+FILE=/home/user/nomad_ws/log/visual_trial_20261109_221429_7279/gnss.log
+Traceback (most recent call last):
+  File "/home/user/nomad_native_tools/mamba/envs/nomad_humble/lib/python3.10/site-packages/serial/serialposix.py", line 322, in open
+    self.fd = os.open(self.portstr, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+FileNotFoundError: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-u-blox_AG_-_www.u-blox.com_u-blox_GNSS_receiver-if00'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/nomad_ws/install/nomad_gnss/lib/nomad_gnss/receiver", line 33, in <module>
+    sys.exit(load_entry_point('nomad-gnss', 'console_scripts', 'receiver')())
+  File "/home/user/nomad_ws/build/nomad_gnss/nomad_gnss/node.py", line 95, in main
+    node = Gnss()
+  File "/home/user/nomad_ws/build/nomad_gnss/nomad_gnss/node.py", line 27, in __init__
+    self.serial = serial.Serial(self.values['port'], self.values['baud'], timeout=0,
+  File "/home/user/nomad_native_tools/mamba/envs/nomad_humble/lib/python3.10/site-packages/serial/serialutil.py", line 244, in __init__
+    self.open()
+  File "/home/user/nomad_native_tools/mamba/envs/nomad_humble/lib/python3.10/site-packages/serial/serialposix.py", line 325, in open
+    raise SerialException(msg.errno, "could not open port {}: {}".format(self._port, msg))
+serial.serialutil.SerialException: [Errno 2] could not open port /dev/serial/by-id/usb-u-blox_AG_-_www.u-blox.com_u-blox_GNSS_receiver-if00: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-u-blox_AG_-_www.u-blox.com_u-blox_GNSS_receiver-if00'

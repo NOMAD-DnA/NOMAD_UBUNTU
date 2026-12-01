@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nomad_front_recorder</name><version>0.1.0</version>
+  <description>Pi5 front video recorder: saves the OAK left image Pi5 already receives as MJPEG AVI segments with a stamp CSV and a status file.</description>
+  <maintainer email="nomad@example.invalid">NOMAD</maintainer><license>BSD-3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend><depend>sensor_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

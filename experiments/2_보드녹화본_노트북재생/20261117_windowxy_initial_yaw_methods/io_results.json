@@ -1,0 +1,109 @@
+[
+ {
+  "name": "야지 경사2",
+  "m1": {
+   "t": 2.3386952877044678,
+   "yaw": -159.712315,
+   "sig": NaN,
+   "d": 0.006261129010089442,
+   "rmse": 0.3142365170210685,
+   "vend": 4.744330794681774
+  },
+  "m2a": {
+   "t": 95.23858284950256,
+   "yaw": -165.788701,
+   "sig": 4.884681,
+   "d": 19.70829986502425,
+   "rmse": 0.26452124236845015,
+   "vend": 0.7452234345686495
+  },
+  "png": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/녹화/initial_yaw_compare_20261117/io/result_야지_경사2.png"
+ },
+ {
+  "name": "야지 직진",
+  "m1": {
+   "t": 3.4881069660186768,
+   "yaw": -130.794971,
+   "sig": NaN,
+   "d": 0.008476489397151813,
+   "rmse": 0.38996860869253647,
+   "vend": 0.9533549366852798
+  },
+  "m2": {
+   "aligned": false,
+   "gnss_yaw": -136.930182,
+   "gnss_sig": 14.889669,
+   "comb_yaw": -132.159306,
+   "comb_sig": 7.047226,
+   "mag": -130.782072,
+   "prior": "combined",
+   "resets": "0",
+   "pairs": "14",
+   "span": 8.509951
+  },
+  "png": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/녹화/initial_yaw_compare_20261117/io/result_야지_직진.png"
+ },
+ {
+  "name": "야지 오르막",
+  "m1": null,
+  "m2": {
+   "aligned": false,
+   "gnss_yaw": 82.961685,
+   "gnss_sig": 18.677795,
+   "comb_yaw": 82.961685,
+   "comb_sig": 18.677795,
+   "mag": NaN,
+   "prior": "-",
+   "resets": "0",
+   "pairs": "18",
+   "span": 6.721106
+  },
+  "png": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/녹화/initial_yaw_compare_20261117/io/result_야지_오르막.png"
+ },
+ {
+  "name": "야지 양갈래",
+  "m1": {
+   "t": 1.7611634731292725,
+   "yaw": -148.206205,
+   "sig": NaN,
+   "d": 0.009326118485554008
+  },
+  "m2": {
+   "aligned": false,
+   "gnss_yaw": NaN,
+   "gnss_sig": NaN,
+   "comb_yaw": NaN,
+   "comb_sig": NaN,
+   "mag": -148.229316,
+   "prior": "taken",
+   "resets": "0",
+   "pairs": "0",
+   "span": 0.0
+  },
+  "png": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/녹화/initial_yaw_compare_20261117/io/result_야지_양갈래.png"
+ },
+ {
+  "name": "건물 테라스",
+  "m1": {
+   "t": 1.746772289276123,
+   "yaw": -14.90324,
+   "sig": NaN,
+   "d": 0.012342002122327465,
+   "rmse": 1.0097327397939855,
+   "vend": 15.284953698435963
+  },
+  "m2": {
+   "aligned": false,
+   "gnss_yaw": 14.205322,
+   "gnss_sig": 13.892717,
+   "comb_yaw": -7.51274,
+   "comb_sig": 6.932729,
+   "mag": -14.714301,
+   "prior": "combined",
+   "resets": "15",
+   "pairs": "1",
+   "span": 3.748951
+  },
+  "png": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/녹화/initial_yaw_compare_20261117/io/result_건물_테라스.png"
+ }
+]

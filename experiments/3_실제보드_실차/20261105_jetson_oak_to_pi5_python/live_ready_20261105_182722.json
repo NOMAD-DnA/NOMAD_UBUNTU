@@ -1,0 +1,26 @@
+{
+  "session_id": "ac8c2b730d91484698238c0436adbc09",
+  "positions": 38,
+  "cloud_points": 0,
+  "counts": {
+    "odom": 38,
+    "cloud": 0
+  },
+  "hz": {
+    "odom": 6.43,
+    "cloud": 0.0
+  },
+  "age": {
+    "odom": 0.13870010999933585,
+    "cloud": null
+  },
+  "elapsed": 62.626,
+  "control": {
+    "state": "succeeded",
+    "request_id": "ed934058-fa18-461e-a46f-d49ad51f024c",
+    "error": ""
+  },
+  "stream_closed": false,
+  "pending_request": null,
+  "error": ""
+}

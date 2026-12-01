@@ -1,0 +1,65 @@
+{
+  "date": "2026-10-25",
+  "scope": "Offline independent check of saved IMU baseline; no ROS/simulator execution and no changes to trajectories, plots, sensor data or estimator settings",
+  "inputs": {
+    "directory": "results/basalt",
+    "files": ["imu_origin.tum", "imu_samples.npz", "imu_diagnostics.csv", "imu_integration.json", "gt_base.tum"],
+    "original_bag_current_location": "/home/user/samba/shared/local/GNSS_VIO_융합/GPS_소실_구간/rosbag"
+  },
+  "frame_and_gravity_check": {
+    "IMU_mount_translation_in_base_m": [0.46, 0.0, 0.29],
+    "IMU_mount_rpy_deg": [0.0, 0.0, 0.0],
+    "world_gravity_mps2": [0.0, 0.0, -9.81],
+    "stationary_specific_force_sensor_mps2": [0.0, 0.0, 9.81],
+    "initial_stationary_world_acceleration_residual_mps2": [-2.1508097715186754e-09, 2.087828214509161e-09, 3.730349362740526e-14],
+    "conclusion": "No evidence of a gross coordinate-axis, initial attitude or gravity-sign error. This does not establish perfect dynamic sensor timing or calibration."
+  },
+  "integrated_attitude_vs_GT": {
+    "method": "SLERP GT base attitude to the integrated IMU sample timestamps; IMU mount rotation is identity. GT attitude is used for diagnosis only.",
+    "rotation_angle_error_deg": {
+      "median": 0.09785429932857037,
+      "p95": 0.2466032409540822,
+      "max": 0.2756271035260764,
+      "end": 0.24008592364432238
+    },
+    "relative_rotation_1s_error_deg": {
+      "median": 0.008184268946425818,
+      "p95": 0.022544572691678758,
+      "max": 0.07094923857460546
+    },
+    "attitude_induced_world_acceleration_difference_mps2": {
+      "mean_xyz": [-0.015130103012166315, -0.004608592360815676, -0.00003724239702448801],
+      "rms_xyz": [0.018499031927721888, 0.00603223277275018, 0.0014876735751050746],
+      "method": "Compare R_integrated*f+g with R_GT*f+g using the same recorded specific force."
+    }
+  },
+  "counterfactual_diagnostic_only": {
+    "method": "Integrate the same recorded accelerometer samples, initial position and zero initial velocity, replacing only the attitude in gravity compensation by GT SLERP at each integration midpoint. No counterfactual TUM was saved or substituted in the report.",
+    "original_estimated_attitude": {
+      "end_position_error_xyz_m": [-299.81893334363866, -111.8908899690766, 106.99931482106098],
+      "end_horizontal_error_m": 320.017130868629,
+      "end_3d_error_m": 337.4312039832205
+    },
+    "GT_midpoint_attitude": {
+      "end_position_error_xyz_m": [-51.09709044853607, -23.31220388841304, 107.4441478497515],
+      "end_horizontal_error_m": 56.163791738457405,
+      "end_3d_error_m": 121.23785056491259,
+      "end_velocity_world_mps": [-0.7238359660340635, -0.44506237599237813, 0.9348044426393312]
+    },
+    "interpretation": "Accumulated attitude error contributes strongly to horizontal drift, but accelerometer/sample/integration inconsistencies remain even with diagnostic GT attitude. The roughly 320m native-sample endpoint is slightly later than the report's 319.535m 5Hz-grid endpoint."
+  },
+  "accelerometer_vs_GT_second_derivative": {
+    "method": "Transform IMU force using diagnostic GT attitude; compare against the second derivative of GT IMU-origin position (base position plus rotated lever arm). Interpolate to 200Hz and use the same 0.605s Savitzky-Golay smoothing window on both signals; exclude boundaries.",
+    "mean_residual_xyz_mps2": [-0.0017919948921795237, -0.002438380196363548, 0.004186546102465693],
+    "rms_residual_xyz_mps2": [0.06662953046854925, 0.064048553834383, 0.1514085542119207],
+    "limitation": "GT is sampled more slowly than the IMU, and differentiation/smoothing changes high-frequency contact motion. These residuals are not identified physical sensor biases."
+  },
+  "conclusion": "The plotted IMU-only result is the requested uncorrected numerical integration, with exact initial GT pose and stationary initial velocity. It is not evidence that sensor random noise alone caused 319m drift. Small accumulated attitude errors affect gravity removal, and residual acceleration/sampling/numerical integration errors are double-integrated without any corrections.",
+  "not_established": [
+    "The exact proportion attributable to gyro sampling, coning/sculling approximation, Gazebo contact dynamics, accelerometer sampling and dynamic timestamp alignment.",
+    "Real hardware IMU-only performance.",
+    "A calibrated or constrained INS performance baseline."
+  ],
+  "main_result_files_modified": false,
+  "new_ROS_or_simulation_run": false
+}

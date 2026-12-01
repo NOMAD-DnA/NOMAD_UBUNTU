@@ -1,0 +1,10 @@
+nomad_gnss:
+  ros__parameters:
+    use_sim_time: false
+    port: /dev/serial/by-id/usb-u-blox_AG_-_www.u-blox.com_u-blox_GNSS_receiver-if00
+    baud: 115200
+    frame_id: gnss_antenna
+    fix_topic: /gps/fix
+    quality_topic: /gps/quality
+    poll_hz: 1.0
+    max_age_s: 2.0

@@ -7,3 +7,11 @@
 **/__pycache__/
 *.py[cod]
 .DS_Store
+
+# 위치추정 업로드(2026-12): 하위 폴더의 빌드 산출물·캐시·백업도 제외
+build/
+install/
+log/
+__pycache__/
+*.pyc
+*.bak*

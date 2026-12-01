@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nomad_vio_supervisor</name><version>0.1.0</version>
+  <description>Pi5 supervisor: restarts the tracked Basalt group after fusion reports VIO_FAILED (rate limited).</description>
+  <maintainer email="nomad@example.invalid">NOMAD</maintainer><license>BSD-3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend><depend>diagnostic_msgs</depend><depend>sensor_msgs</depend><depend>std_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

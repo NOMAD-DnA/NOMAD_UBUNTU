@@ -1,0 +1,4 @@
+ros2/rosbag2 f4873d0c75e08e0114496cb8dec080afe009ffc9 2026-11-05
+ros-tooling/keyboard_handler a80cbfc93be6a545bb0892d1b5a408d2b5ef29b1 2022-11-08
+ros2/pybind11_vendor 06dff083cdef3381c1d1d16159ac19227f646ad9 2022-12-06
+patch: rosbag2_transport/include/rosbag2_transport/qos.hpp default depth 10->200 (orig kept as qos.hpp.orig)

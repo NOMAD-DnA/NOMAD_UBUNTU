@@ -1,0 +1,197 @@
+{
+  "schema": "nomad_laptop_monitor_v1",
+  "real_data_only": true,
+  "started_wall_s": 1793943625.3907723,
+  "saved_wall_s": 1793944785.5099576,
+  "accepted_events": 65924,
+  "invalid_events": 0,
+  "max_poses_per_source": 20000,
+  "ui_hz": 5.0,
+  "heading_display": {
+    "forward_axis_in_pose_frame": [
+      -0.004534012967847002,
+      -0.024429518328383356,
+      -0.9996912730241525
+    ],
+    "note": "OAK camera front (IMU=base preview)"
+  },
+  "ssh": {
+    "pi": {
+      "phase": "receiving",
+      "bytes": 17134557,
+      "lines": 60191,
+      "json_events": 60191,
+      "invalid_lines": 0,
+      "exit_code": null,
+      "error_code": null,
+      "last_event_wall_s": 1793944785.3474486
+    },
+    "jetson": {
+      "phase": "receiving",
+      "bytes": 35795232,
+      "lines": 5728,
+      "json_events": 5728,
+      "invalid_lines": 0,
+      "exit_code": null,
+      "error_code": null,
+      "last_event_wall_s": 1793944785.2975693
+    }
+  },
+  "poses": {
+    "vio": {
+      "count": 11582,
+      "latest": {
+        "t": 1793944785.3308723,
+        "x": 0.29300063968586804,
+        "y": 0.4615880160170536,
+        "z": 0.011161570980767544,
+        "qx": 0.6791940790529892,
+        "qy": -0.036177774806966885,
+        "qz": 0.006444515949643035,
+        "qw": 0.7330382253358643,
+        "frame_id": "world",
+        "child_frame_id": "odom"
+      },
+      "receive_age_s": 0.06644296599552035
+    },
+    "fusion": {
+      "count": 20000,
+      "latest": {
+        "t": 1793944785.4159603,
+        "x": -2.020798092265403,
+        "y": 0.9665205545505202,
+        "z": -0.004951458045847041,
+        "qx": 0.6780464887729671,
+        "qy": -0.016925438407342796,
+        "qz": 0.025878972039365605,
+        "qw": 0.7343682777759096,
+        "frame_id": "fusion_odom",
+        "child_frame_id": "oak_imu_frame"
+      },
+      "receive_age_s": 0.08343331099604256
+    },
+    "public": {
+      "count": 20000,
+      "latest": {
+        "t": 1793944785.4159603,
+        "x": -2.020798092265403,
+        "y": 0.9665205545505202,
+        "z": -0.004951458045847041,
+        "qx": 0.6780464887729671,
+        "qy": -0.016925438407342796,
+        "qz": 0.025878972039365605,
+        "qw": 0.7343682777759096,
+        "frame_id": "odom",
+        "child_frame_id": "base_link"
+      },
+      "receive_age_s": 0.08340223800041713
+    }
+  },
+  "images": {
+    "rgb": {
+      "t": 1793944784.5836918,
+      "encoding": "jpeg",
+      "width": 640,
+      "height": 360,
+      "grid": null,
+      "georeferenced": null,
+      "georeference_reason": null,
+      "decoded_width": 640,
+      "decoded_height": 360,
+      "receive_age_s": 0.680117751006037
+    },
+    "semantic": {
+      "t": 1793944784.0502238,
+      "encoding": "jpeg",
+      "width": 640,
+      "height": 360,
+      "grid": null,
+      "georeferenced": null,
+      "georeference_reason": null,
+      "decoded_width": 640,
+      "decoded_height": 360,
+      "receive_age_s": 0.34944373900361825
+    },
+    "slope": {
+      "t": 1793944784.0502238,
+      "encoding": "png",
+      "width": 73,
+      "height": 40,
+      "grid": {
+        "frame_id": "odom",
+        "resolution": 0.11999999731779099,
+        "width": 73,
+        "height": 40,
+        "origin": {
+          "x": -6.24,
+          "y": -0.36,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 1
+        },
+        "image_y": "high_to_low"
+      },
+      "georeferenced": true,
+      "georeference_reason": null,
+      "decoded_width": 73,
+      "decoded_height": 40,
+      "receive_age_s": 0.1829593740112614
+    },
+    "costmap": {
+      "t": 1793944784.0502238,
+      "encoding": "png",
+      "width": 73,
+      "height": 40,
+      "grid": {
+        "frame_id": "odom",
+        "resolution": 0.11999999731779099,
+        "width": 73,
+        "height": 40,
+        "origin": {
+          "x": -6.24,
+          "y": -0.36,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 1
+        },
+        "image_y": "high_to_low"
+      },
+      "georeferenced": true,
+      "georeference_reason": null,
+      "decoded_width": 73,
+      "decoded_height": 40,
+      "receive_age_s": 0.18296481099969242
+    }
+  },
+  "statuses": {
+    "localization": {
+      "state": "READY",
+      "t": 1793944784.7159567,
+      "receive_age_s": 0.7471671230014181
+    },
+    "perception": {
+      "state": "READY",
+      "t": 1793944784.8912258,
+      "receive_age_s": 0.5490203439985635
+    }
+  },
+  "rates": {
+    "pi": {
+      "fusion": 19.999598068077628,
+      "localization": 19.999598068077628,
+      "public": 19.999598068077628,
+      "vio": 9.999799034038814
+    },
+    "jetson": {
+      "costmap": 1.001044597044328,
+      "perception": 16.01671355270925,
+      "rgb": 2.002089194088656,
+      "semantic": 1.001044597044328,
+      "slope": 7.007312179310295
+    }
+  }
+}

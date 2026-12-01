@@ -1,0 +1,8 @@
+﻿phase,analysis_begin_epoch_s,analysis_end_epoch_s,timestamped_log_lines,imu_overflow_log_events,image_rate_reports,image_rate_mean_hz,image_rate_min_hz,image_rate_max_hz,imu_rate_reports,imu_rate_mean_hz,imu_rate_min_hz,imu_rate_max_hz,other_warning_error_events,reset_reanchor_log_events,filter_setup_log_events
+00_baseline,1794037063.160719,1794037088.1608658,8,0,0,,,,5,199.246,198.563,200.051,0,0,0
+01_pose_status,1794037093.1611364,1794037120.650696,8,0,0,,,,5,199.85,198.696,200.778,0,0,0
+02_feature_coordinates,1794037125.6508718,1794037152.1378899,9,0,0,,,,6,199.66416666666666,198.177,200.616,0,0,0
+03_jetson_preview,1794037157.1380594,1794037183.8958528,7,0,0,,,,5,199.9298,199.09,201.285,0,0,0
+04_single_full,1794037188.896063,1794037215.28852,7,0,0,,,,5,199.3834,196.034,201.093,0,0,0
+05_double_full,1794037220.288725,1794037247.5966442,259,251,0,,,,6,194.74666666666667,181.461,214.661,0,0,0
+06_recovery,1794037252.5969083,1794037277.5969846,7,0,0,,,,5,199.72,199.11,200.857,0,0,0

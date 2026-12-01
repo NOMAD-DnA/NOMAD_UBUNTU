@@ -1,0 +1,80 @@
+# 추정 재구성: 보드 최종본(sha256 928ed33a…)과 대조 전
+# - 바탕: Pi5 ~/nomad_ws/config/fusion_independent.yaml 11-11 사본(sha256 c444ef44…, 로컬에 있음)
+# - 그 위에 작업 기록(로그기록.md 11-13)에 적힌 변경만 다시 넣었다. 줄 위치·주석·공백은 보드 원본과 다를 수 있다.
+# - 근거와 줄 목록은 같은 폴더 README.md 참고. 보드를 켜면 원본을 읽어 와서 대조해야 한다.
+fusion:
+  ros__parameters:
+    use_sim_time: false
+    vio_topic: /basalt/odom
+    gps_topic: /gps/fix
+    quality_topic: /gps/quality
+    mag_topic: /zed/zed_node/imu/mag
+    imu_topic: /zed/zed_node/imu/data_raw
+    gnss_velocity_topic: ''
+    frame_id: fusion_map
+    local_frame_id: fusion_odom
+    raw_local_frame_id: fusion_vio_odom
+    body_frame_id: oak_imu_frame
+    # Final consumer interface: odom/base_link. These mounting values are
+    # placeholders until measured; do not mark confirmed before calibration.
+    base_to_imu_translation_m: [0.0, 0.0, 0.0]
+    base_to_imu_quaternion: [1.0, 0.0, 0.0, 0.0]
+    base_to_imu_extrinsics_confirmed: false
+    publish_hz: 20.0
+    solve_hz: 2.0
+    keyframe_hz: 5.0
+    window_s: 10.0
+    max_iterations: 10
+    solver_time_s: 0.05
+    auto_restart: false
+    clear_gps_on_failure: true
+    # The first valid real fix establishes ENU. No simulated datum is reused.
+    datum_mode: first_fix
+    # Calibration is deliberately pending; these are identity placeholders.
+    # [재구성 11-13] 팀원 CAD + 줄자 대략 확인(±3 cm). 보드 원본의 주석 문구는 미확인.
+    antenna_in_imu: [0.003, 0.11, 0.274]
+    antenna_offset_confirmed: true
+    # Approximate axes only: parallel camera fronts; OAK factory optical rotation.
+    # ZED camera/IMU residual mounting rotation remains unmeasured.
+    reference_from_zed_quaternion: [0.4925670533552407, -0.5050848359087927, 0.5070529485186471, 0.49514070109663755]
+    zed_to_reference_rotation_confirmed: false
+    mag_hard_iron_tesla: [0.0, 0.0, 0.0]
+    mag_soft_iron: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    gyro_bias_rad_s: [0.0, 0.0, 0.0]
+    magnetic_declination_rad: 0.0
+    mag_calibration_confirmed: false
+    # One-time provisional MAG initialization; confirmed flags stay false.
+    allow_uncalibrated_heading: true
+    gps_max_age_s: 2.5
+    quality_max_age_s: 2.5
+    vio_stale_s: 0.5
+    gps_horizontal_sigma_m: 0.5
+    gps_vertical_sigma_m: 1.0
+    gps_nonfixed_sigma_m: 1.5
+    use_reported_gps_covariance: true
+    gps_max_speed_mps: 5.0
+    gps_jump_margin_m: 0.5
+    gps_reacquire_s: 2.0
+    gps_reacquire_agreement_m: 0.5
+    vio_max_speed_mps: 5.0
+    vio_max_rotation_rate_rps: 3.0
+    vio_jump_margin_m: 0.15
+    vio_translation_sigma_per_sqrt_s: 0.08
+    vio_rotation_sigma_per_sqrt_s: 0.02
+    alignment_require_rtk_fixed: false
+    alignment_min_span_m: 2.0
+    alignment_max_rmse_m: 1.5
+    path_max_points: 2000
+    # Basalt health (/basalt/health): treat VIO as failed and stop (no GNSS
+    # substitution) on repeated numerical failures, non-finite output or a
+    # missing health report. Return to READY only after a clear hold.
+    vio_health_required: true
+    vio_failure_threshold: 3
+    vio_failure_window_s: 1.0
+    vio_health_timeout_s: 1.0
+    vio_recovery_hold_s: 1.0
+    # [재구성 11-13] GNSS를 느린 드리프트 보정으로 사용(되돌리기: gnss_fusion_mode: window,
+    # gnss_position_fallback: true).
+    gnss_fusion_mode: drift_correction
+    signal_quality_topic: /gps/signal_quality
+    gnss_position_fallback: false

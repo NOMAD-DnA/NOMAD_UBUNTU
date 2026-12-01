@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-10",
+  "native_install": {
+    "pi5": true,
+    "pi4": true,
+    "jetson": true
+  },
+  "imu_target_hz": 100,
+  "live_imu_hz_measured": false,
+  "perception_status_lease_s": 1.0,
+  "clock_bound_s": 0.15,
+  "modules_restarted": 0,
+  "motor_commands": 0,
+  "real_clock_changes": 0,
+  "gui_backup_commit": "3993509eef98f0ee529af60837760ab72fdbd282",
+  "gui_backup_verified": true,
+  "recording_baseline_bug_changed": false,
+  "activation": "next user GUI launch, trial start and planner connect"
+}

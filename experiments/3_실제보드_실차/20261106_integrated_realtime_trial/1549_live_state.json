@@ -1,0 +1,219 @@
+{
+  "schema": "nomad_laptop_monitor_v1",
+  "real_data_only": true,
+  "started_wall_s": 1793947772.9009275,
+  "saved_wall_s": 1793948159.469138,
+  "accepted_events": 12251,
+  "invalid_events": 0,
+  "max_poses_per_source": 20000,
+  "ui_hz": 5.0,
+  "heading_display": {
+    "forward_axis_in_pose_frame": [
+      -0.004534012967847002,
+      -0.024429518328383356,
+      -0.9996912730241525
+    ],
+    "note": "OAK camera front (IMU=base preview)"
+  },
+  "trial_control": {
+    "enabled": true,
+    "stop_result": {
+      "ok": true,
+      "state": "STOPPED",
+      "boards": {
+        "pi5": {
+          "ok": true,
+          "stdout": "NOMAD_STOP_RESULT={\"state\":\"STOPPED\",\"reason\":\"trial_modules_stopped_board_power_on\",\"targets\":5,\"remaining\":0,\"rejected\":0}\n",
+          "reason": "ok",
+          "returncode": 0,
+          "state": "STOPPED",
+          "remote": {
+            "state": "STOPPED",
+            "reason": "trial_modules_stopped_board_power_on",
+            "targets": 5,
+            "remaining": 0,
+            "rejected": 0
+          }
+        },
+        "jetson": {
+          "ok": true,
+          "stdout": "NOMAD_STOP_RESULT={\"state\":\"STOPPED\",\"reason\":\"trial_modules_stopped_board_power_on\",\"targets\":15,\"remaining\":0,\"rejected\":0}\n",
+          "reason": "ok",
+          "returncode": 0,
+          "state": "STOPPED",
+          "remote": {
+            "state": "STOPPED",
+            "reason": "trial_modules_stopped_board_power_on",
+            "targets": 15,
+            "remaining": 0,
+            "rejected": 0
+          }
+        }
+      }
+    }
+  },
+  "ssh": {
+    "pi": {
+      "phase": "closed",
+      "bytes": 3018775,
+      "lines": 10715,
+      "json_events": 10715,
+      "invalid_lines": 0,
+      "exit_code": 0,
+      "error_code": null,
+      "last_event_wall_s": 1793947989.1355846
+    },
+    "jetson": {
+      "phase": "closed",
+      "bytes": 17382604,
+      "lines": 1536,
+      "json_events": 1536,
+      "invalid_lines": 0,
+      "exit_code": 0,
+      "error_code": null,
+      "last_event_wall_s": 1793947988.8274963
+    }
+  },
+  "poses": {
+    "vio": {
+      "count": 2061,
+      "latest": {
+        "t": 1793947980.7514455,
+        "x": -2.450606618009736,
+        "y": -0.24454638502504822,
+        "z": 0.8156799228633356,
+        "qx": 0.7744355233749151,
+        "qy": 0.0019068679809544997,
+        "qz": -0.007519297221521832,
+        "qw": 0.6326052830626844,
+        "frame_id": "world",
+        "child_frame_id": "odom"
+      },
+      "receive_age_s": 178.5615049219923
+    },
+    "fusion": {
+      "count": 4112,
+      "latest": {
+        "t": 1793947980.9556952,
+        "x": -2.4247804920013576,
+        "y": -0.2594471612404983,
+        "z": 0.8106346935984334,
+        "qx": 0.774418355230745,
+        "qy": 0.005497917076547685,
+        "qz": -0.004585815820736351,
+        "qw": 0.632633349012511,
+        "frame_id": "fusion_odom",
+        "child_frame_id": "oak_imu_frame"
+      },
+      "receive_age_s": 178.50246070799767
+    },
+    "public": {
+      "count": 4112,
+      "latest": {
+        "t": 1793947980.9556952,
+        "x": -2.4247804920013576,
+        "y": -0.2594471612404983,
+        "z": 0.8106346935984334,
+        "qx": 0.774418355230745,
+        "qy": 0.005497917076547685,
+        "qz": -0.004585815820736351,
+        "qw": 0.632633349012511,
+        "frame_id": "odom",
+        "child_frame_id": "base_link"
+      },
+      "receive_age_s": 178.50244525499875
+    }
+  },
+  "images": {
+    "rgb": {
+      "t": 1793947984.5834086,
+      "encoding": "jpeg",
+      "width": 640,
+      "height": 360,
+      "grid": null,
+      "georeferenced": null,
+      "georeference_reason": null,
+      "decoded_width": 640,
+      "decoded_height": 360,
+      "receive_age_s": 174.62426436398528
+    },
+    "semantic": {
+      "t": 1793947983.0499866,
+      "encoding": "jpeg",
+      "width": 640,
+      "height": 360,
+      "grid": null,
+      "georeferenced": null,
+      "georeference_reason": null,
+      "decoded_width": 640,
+      "decoded_height": 360,
+      "receive_age_s": 175.55172971900902
+    },
+    "slope": {
+      "t": 1793947977.0495524,
+      "encoding": "png",
+      "width": 72,
+      "height": 261,
+      "grid": null,
+      "georeferenced": false,
+      "georeference_reason": "No OccupancyGrid with identical frame_id, capture stamp, width and height",
+      "decoded_width": 72,
+      "decoded_height": 261,
+      "receive_age_s": 178.6419589210127
+    },
+    "costmap": {
+      "t": 1793947979.1830864,
+      "encoding": "png",
+      "width": 77,
+      "height": 261,
+      "grid": {
+        "frame_id": "odom",
+        "resolution": 0.11999999731779099,
+        "width": 77,
+        "height": 261,
+        "origin": {
+          "x": -5.3999999999999995,
+          "y": -5.76,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 1
+        },
+        "image_y": "high_to_low"
+      },
+      "georeferenced": true,
+      "georeference_reason": null,
+      "decoded_width": 77,
+      "decoded_height": 261,
+      "receive_age_s": 178.16852786802338
+    }
+  },
+  "statuses": {
+    "localization": {
+      "state": "WAITING",
+      "t": 1793947980.9556952,
+      "receive_age_s": 170.33353125597932
+    },
+    "perception": {
+      "state": "WAITING",
+      "t": 1793947984.5265012,
+      "receive_age_s": 170.6415516870038
+    }
+  },
+  "rates": {
+    "pi": {
+      "fusion": 0,
+      "localization": 0,
+      "public": 0,
+      "vio": 0
+    },
+    "jetson": {
+      "costmap": 0,
+      "perception": 0,
+      "rgb": 0,
+      "semantic": 0,
+      "slope": 0
+    }
+  }
+}

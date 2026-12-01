@@ -1,0 +1,2877 @@
+{
+ "snapshot": "위치추정(VIO·GNSS·융합) feat/local 업로드",
+ "created": "2026-12-01",
+ "base_commit": "54d0d77 (origin/feat/local)",
+ "board_check": "로컬 사본 기준. 보드(Pi5·Jetson)가 꺼져 있어 보드 파일과 대조하지 않음",
+ "origin_note": "origin은 작성자 노트북 경로(이 저장소에 없음). sha256이 같은 원본이 여러 곳이면 하나만 적음",
+ "files": [
+  {
+   "path": "README_위치추정.md",
+   "sha256": "d143101def36aa79ef142c93a50f4704dccb5363e2676cbc45507725551975c6",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "config/pi5/README.md",
+   "sha256": "8e65c1659b95f0ea2eedc4ce1f3088ae0fdb2fcb4d68446e4fc1232877a3c4fc",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "config/pi5/basalt_oak.launch.py",
+   "sha256": "56e49c0fd8a013b60f58e5f785b46f2c85a3cbb6cbe0084611cfd9c07557a4bb",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/config/basalt_oak.launch.py",
+   "note": ""
+  },
+  {
+   "path": "config/pi5/basalt_vio_config.json",
+   "sha256": "8ff299cf8e30d29991ff4ce13470be65cc8e901b6e590139e280efb8f52b2a29",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/config/basalt_vio_config.json",
+   "note": ""
+  },
+  {
+   "path": "config/pi5/fusion_independent.yaml",
+   "sha256": "15e5ae6621e71ed68ecb96ee143a966fd1da63bb909510394c7bb365b5553d0c",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/config/fusion_independent.yaml",
+   "note": "추정 재구성: c444ef44 판에 로그 3201·3229행 근거 줄을 더함. 보드 최종본 928ed33a와 대조 전"
+  },
+  {
+   "path": "config/pi5/gnss_receiver.yaml",
+   "sha256": "bda57c6aa8b70722a01667b2f2df2bbe8940caa53e47293c714ce53f709f1e38",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/config/gnss_receiver.yaml",
+   "note": ""
+  },
+  {
+   "path": "config/pi5/oak_basalt_calib.json",
+   "sha256": "48564fc428257508ac9b78f2ebf035cc04b86956b448dc1d96e2b66903b0417a",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261116/133030_오르막/rosbag/20261116_133022_오르막/vio_pitch_check_20261116/case_p249/calib/oak_basalt_calib.json",
+   "note": ""
+  },
+  {
+   "path": "config/pi5/oak_fastdds_wired.xml",
+   "sha256": "067c83a2e0be4da37a067bff93bdb2d9451b92215cacaa4c9c9ad13e4405f984",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/config/oak_fastdds_wired.xml",
+   "note": "내부 IP를 자리표시자로 바꿈"
+  },
+  {
+   "path": "config/pi5/oak_stereo.yaml",
+   "sha256": "be65d763e9348345d687113216e82a0363d15671d29ee2a7e014527afdf73303",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/config/oak_stereo.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/COLCON_IGNORE",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/COLCON_IGNORE",
+   "note": ""
+  },
+  {
+   "path": "dev/README.md",
+   "sha256": "b73c6fcc19af0b02b140c844291a9fdbd363cf8f316c7cdf26ba9126c83f7c10",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/COLCON_IGNORE",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/COLCON_IGNORE",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/README.md",
+   "sha256": "be07e545fd8c6e698fbe08ea0daedb765365ea8324645fd807943e781fa00291",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/fusion_candidate_20261120_args.txt",
+   "sha256": "5fb4bc7daff2028ea4bd7c72eb8dc142c15b71005b29ac4b2b97ccec9922d07d",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/fusion_candidate_20261120_args.txt",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/CMakeLists.txt",
+   "sha256": "7334fb31e66dfae3d93a620d492609fbd3ed3e926d6c78683d9aa7eef0b9d1c4",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/README.md",
+   "sha256": "af5c3b0ebffb31d73c18cc11f67a500173453e978a1d1524e87e27099b11abcc",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/README.md",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/config/fusion.yaml",
+   "sha256": "ac62972342668fced81d89bf1d51b65315130066d39c20b84316546e3c6990dd",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/config/fusion.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/config/fusion_independent.yaml",
+   "sha256": "117b4ff69f5033b7ff48b842c87cbc5516b7d097749e82499d357c4441243dc6",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/config/fusion_independent.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/include/nomad_localization/gnss_drift.hpp",
+   "sha256": "3bf09ceb7ed3695ccbabedc4f60943418e5ec828c34a960fdd6cde05f93e5f3c",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/include/nomad_localization/gnss_drift.hpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/include/nomad_localization/heading_estimator.hpp",
+   "sha256": "882269dff3797a716ba997cd174f8d395aab3e35605f8b983b58a7e4386041a7",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/include/nomad_localization/heading_estimator.hpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/include/nomad_localization/localization_viewer.hpp",
+   "sha256": "d0ef6c738e2fb031e033ea546fffc8d428ad90e28bceb2be9a6dd428e9362755",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/include/nomad_localization/localization_viewer.hpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/include/nomad_localization/public_output.hpp",
+   "sha256": "32c93ccfa8f435d72dc2d678306ee42ef822e7fa049951197056a390e96a581a",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/include/nomad_localization/public_output.hpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/launch/basalt.launch.py",
+   "sha256": "fe0a2cdb78b5345e1c1e489c7a45def5d02d41495e5b6f974828a37e51a25f5c",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/launch/basalt.launch.py",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/package.xml",
+   "sha256": "859578ad808ecf1bf377cc3cc0e3b9af33d4cd20f1106576aa78109656f56b79",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/package.xml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/scripts/vio_supervisor.py",
+   "sha256": "6b6d75aedccfafbd705e2e63addb4cc996ebf7a7c562e29c7b30aaa6e97eae16",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/scripts/vio_supervisor.py",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/src/fusion_node.cpp",
+   "sha256": "e19a1ad3ed08335803ebf3323d70158f6524e6b9444d26bb56483eaf6054e7a9",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/src/nomad_localization/src/fusion_node.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/corrected_fallback.yaml",
+   "sha256": "64a2108a58eaecb9e875d0e4aa4cc8d9aba964d583c155cdd93823de1536ce80",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/corrected_fallback.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/gnss_correction.yaml",
+   "sha256": "f240284f60c66fc24d2548f00dd6e3425ad245ab2f861d135ea7d3cae1d3a672",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/gnss_correction.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/gnss_drift.yaml",
+   "sha256": "61cc5809b0cbc3e811657a579747678bc956a6d8e1ea52a979d33c20ae5926e7",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/gnss_drift.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/gnss_only.yaml",
+   "sha256": "04241d93f482f4dfc10a92317fc9297aa3e8f0baf1dbcf5dd9a214bca5d91f6e",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/gnss_only.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/heading_reset_viewer.yaml",
+   "sha256": "51f43924bbac9f3f6f1808d809232c89397748c4565c4ac4d851c670f1446e9e",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/heading_reset_viewer.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/initial_mag.yaml",
+   "sha256": "89b10ab4c8c256452817b6c334b3450e083004e8209188afdff8f20f644b47e0",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/initial_mag.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/initial_raw_yaw.yaml",
+   "sha256": "6702f2decc0288085bb83dd0794611a4760ef1315bca630cb8c0a9db4614dbc7",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/initial_raw_yaw.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/initial_zero.yaml",
+   "sha256": "bd36c091751122c73bcabb973ca4c4457b3aa2add463af9579b7b7a9ff2e8381",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/initial_zero.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/late_gnss.yaml",
+   "sha256": "b4452a11fcd4b66c7c5e76c24d4e029257cdd1bb59789714168abf3ad5b235e6",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/late_gnss.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/lifecycle.yaml",
+   "sha256": "36e208c4f9b49ceab24c04dbe6c3240ead00e07326f7228d59044ccb9df0f93e",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/lifecycle.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/low_rate_vio.yaml",
+   "sha256": "9bba80e2c6c4ec1b4bb11918fcbd5367a337f0cf54ec67aac602d50e587ad957",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/low_rate_vio.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/public_calibrated.yaml",
+   "sha256": "016359a1856c14c3f2d6ec999a39609b72c0fe93b0c8e61b84b7ddc1071f2dea",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/public_calibrated.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/public_uncalibrated.yaml",
+   "sha256": "be0cfc3cc2e2b9e9033fe64d265bfe41ba3e2eba179ee24a1bdb738ef19139df",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/public_uncalibrated.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/rejection.yaml",
+   "sha256": "396a185a8c70f3c048530b400cc58834b99a2a9af8b4db6a7a53a770457ebb3b",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/rejection.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/vio_failure.yaml",
+   "sha256": "58c4c91b11a05368420b40a9008365acf36d31751f8a26f0d9b639662a43cd6f",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/vio_failure.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/config/vio_only.yaml",
+   "sha256": "eb49b5f5389ee16a224e59b455d591c0914ce2523d98a5c35b3060c9944d7d18",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/config/vio_only.yaml",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/drift_scenario.cpp",
+   "sha256": "9db1fd56f438528e447c30d69d8b86b400c86c44a46d95063c5cc56224ad5815",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/drift_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/fusion_scenario.cpp",
+   "sha256": "ea7836e148f5fc3133ebfe7c55d9086f6f12cf931554daf08ee42c1dbd658168",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/fusion_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/gnss_drift_test.cpp",
+   "sha256": "28ab6de0da10fa352f3422008bfa6e7fc849a5de277a798ef43c5b8bd46e244c",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/gnss_drift_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/heading_estimator_test.cpp",
+   "sha256": "1b4e598686b23eb6227d3214deb90e8ad1a6ea777749cc6ff835f3f759e33e94",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/heading_estimator_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/heading_reset_scenario.cpp",
+   "sha256": "bebd3e8233b605dc034f9107a607edaaf1741b311865c8ba0aee2f7f750a2ecd",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/heading_reset_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/localization_viewer_test.cpp",
+   "sha256": "40295a32cff82d1c74d34d17e86e97624c48d97e5cd60e9465388ec87fb30766",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/localization_viewer_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/public_output_scenario.cpp",
+   "sha256": "96c8b71732d2f26d0accbffae34fd479cddea627e5bcb7b0566db06e7ba3bfa0",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/public_output_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/public_output_test.cpp",
+   "sha256": "c29005b619b7cfa114bf5d0b47b6fa371010bd4898ebed64b2d67aa8c8bfd303",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/public_output_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/recording_replay.cpp",
+   "sha256": "5465ac5075eff83b4784fab12d8a1ab35b6a6090d205a34dc7b6a4de5611f10f",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/recording_replay.cpp",
+   "note": ""
+  },
+  {
+   "path": "dev/fusion_windowxy_laptop/nomad_localization/test/vio_failure_scenario.cpp",
+   "sha256": "188892bacdc8c00a54674ebed377d83f2fb1036f431155cfafa68ad0d8a24e35",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/pi5_kit/nomad_localization/test/vio_failure_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261003_vio_sim_autonomy_link/README.md",
+   "sha256": "d8ef07f91f06bc638a1f28cc492dd4b8ae9e901e96b74ca48455a03bdc7f024d",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_map8_return/05_후진복귀_전체_비교표.csv",
+   "sha256": "e32f472b2041614ff5c038d1e7c9fd5ba80a950a4268c123c28dc58548f2af3e",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/results/benchmark_map8_viewpoint_20261004/05_8번_후진복귀/전체_비교표.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_map8_return/06_유턴복귀_전체_비교표.csv",
+   "sha256": "337c1914db42416aed04d45c55eef3cd560face7af70e98b34c56914299e7810",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/results/benchmark_map8_viewpoint_20261004/06_8번_유턴복귀/전체_비교표.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_map8_return/README.md",
+   "sha256": "4b1276dd3266db7c1065197481bdd5bf5abe4c423175c3ebaa6d838acf7c28c0",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_map8_return/return_comparison.json",
+   "sha256": "efd5600de2fc1797daa60017f6b32f9bea29e7d4b0a5e7dff3bd1c9257f51a81",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/results/benchmark_map8_viewpoint_20261004/return_comparison.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_realtime24/01_편도_전체_비교표.csv",
+   "sha256": "d963a1ab4e111c52bc343360e9c52e2dabb69c9506f4efa2e137e67d12d60ca5",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/results/benchmark_20261004_realtime/01_편도_58.9m/전체_비교표.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_realtime24/02_전진후진왕복_전체_비교표.csv",
+   "sha256": "0000870a10d0360bcaa5a338d7e059ae928e0bcccd2649cc08dc8e27361a45b6",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/results/benchmark_20261004_realtime/02_전진후진_왕복_122.1m/전체_비교표.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_realtime24/03_빠른왕복_전체_비교표.csv",
+   "sha256": "489c6dac4b98e9eb88212784c44f07fa42ca8043712b43bb12795cbe858e0072",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/results/benchmark_20261004_realtime/03_빠른_왕복_119.5m/전체_비교표.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_realtime24/04_순환2바퀴_전체_비교표.csv",
+   "sha256": "9bf1ec42f834e758414f3523d068c4e70d3b2f6a85222c72c520932b712550bd",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/results/benchmark_20261004_realtime/04_순환_2바퀴_200.5m/전체_비교표.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_realtime24/README.md",
+   "sha256": "6de8756e088cb6ab4979061fdf199d9dc5378a44cc34e34b2399d7fef1e87f2b",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_realtime24/hardware.json",
+   "sha256": "8629de713d11c89a48027030d985ac3b215950c7614b2307e1243a85a1d951d7",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/results/benchmark_20261004_realtime/hardware.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261004_vio_benchmark_realtime24/source_versions.json",
+   "sha256": "9a595aecec9e199f8054811379824d58f32437bec4f3354518a035e88e346326",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/benchmark_vio/source_versions.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261010_gnss_vio_fusion_sim_exp1to5/README.md",
+   "sha256": "f8d17d86bf651395e8576c986c0de0fc4c4f158aaa97972b01aeeb5fd04b0681",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261010_gnss_vio_fusion_sim_exp1to5/실험1_summary.json",
+   "sha256": "2a48b6254f8fc4ce788ea71d84b052ff4360f9a79224be0da444ce3739d0a400",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/localization_dev/results/experiment_1/summary.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261018_vins_outlier_order_check/README.md",
+   "sha256": "6db4efb8c8550a1ff550fe612b86d8b10261a33f261d703cf2034d2f509d3fdf",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261018_vins_outlier_order_check/comparison.png",
+   "sha256": "d9d59c905033e23248a41b5103b7eb0665109e6472ffe9e71b3ca655169921d5",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/log/VINS_Fusion/시험_20261018/comparison.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261018_vins_outlier_order_check/metrics.json",
+   "sha256": "7c5635101bb7f76279edf3ceaa688876f5fb98e1f950389df711e9baf62ac50e",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/log/VINS_Fusion/시험_20261018/metrics.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261018_vins_outlier_order_check/시험조건.md",
+   "sha256": "193eba347af74a06fbd71807dc00c908c131c541732fa318545e440223800d02",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/log/VINS_Fusion/시험_20261018/시험조건.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261019_oak_vio_lidar_laptop_live/README.md",
+   "sha256": "da72b31bc653b7b62ad7702ce8c9deec55d214427e56abc71158f45d625fa86c",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261022_basalt_live_vs_replay_fusion_load/README.md",
+   "sha256": "4af65898115f7e424bcacd28343de816e8cf77fb0ae2e9bdad153a2202fb844c",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261022_basalt_live_vs_replay_fusion_load/failure_diagnosis_README.md",
+   "sha256": "e80aba1e1e4d6855c16ed01f46dcf4576f2692fdce042efd30dd614b375d6967",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/localization_dev/failure_diagnosis/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261022_basalt_live_vs_replay_fusion_load/live_replay_check_README.md",
+   "sha256": "27b0e495406f2e5d72a79ce2418d90cc38a7241358671a20450d0935edd004d1",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/localization_dev/live_replay_check/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261025_gnss_outage_sim_opti_ekf/README.md",
+   "sha256": "bf78d65f5e16aa2e4cd35858e77a63a628ec843b67a6d96e63ceeeef506e24b4",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261025_gnss_outage_sim_opti_ekf/gnss_outage_README.md",
+   "sha256": "ea3e637aa8f973463875d534dc8a91aca3972891c8b8b9fdc5fb9cc5f9bea3ce",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/localization_dev/gnss_outage_20261025/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261025_gnss_outage_sim_opti_ekf/imu_independent_check.json",
+   "sha256": "4292303cc7f1e70c2ecbd03bfc8928428454c64faab299e3bbf22f1ec68c43ab",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/localization_dev/gnss_outage_20261025/imu_independent_check.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261025_gnss_outage_sim_opti_ekf/imu_validation.json",
+   "sha256": "c14e5e5f82812f52a1ff9fe5815238f8a6a2ec58315eb40019f9f051271e8919",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/localization_dev/gnss_outage_20261025/imu_validation.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261029_f9p_rtk_float_static_laptop/README.md",
+   "sha256": "8680b7edbc6af88b0e1378dd5154e3a6660e0232917143db0ec68982050e5eca",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/README.md",
+   "sha256": "ba633f544cc82b65501c97d5e552f9b02fe545237e99cc439adf4e9130d526e1",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/corrected_fallback.json",
+   "sha256": "df65c3f1ab070e98cf44af84bf9e855a7f01fd2f08a9fde82f10abd85d5670db",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/corrected_fallback.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/gnss_correction.json",
+   "sha256": "ef582701c022614f2a15b9a11e27ff3bf8cd2cb4b81ed343c04796ddf59e390a",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/gnss_correction.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/gnss_only.json",
+   "sha256": "9399b66de4dc379a58a7e93ccfecbab90d13610054cf3ab55bc92e7f6c65c539",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/gnss_only.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/initial_mag.json",
+   "sha256": "18172e884800370f7ab0ba0d7fc835249be18abc711744297bd548d3800fddb3",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/initial_mag.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/initial_raw_yaw.json",
+   "sha256": "21dffbfa962571afee8ab0e9ee2aea2d805d695ab04b91afb20ab644167a4df6",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/initial_raw_yaw.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/initial_zero.json",
+   "sha256": "6dba796113b7e2e64e3dca8dab45dd412874e4aa12f19e079c9deba890069712",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/initial_zero.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/late_gnss.json",
+   "sha256": "660fb29df8a1cb303a632416f1b14bf31875fe0dd81691279e9dab58b9a05824",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/late_gnss.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/lifecycle.json",
+   "sha256": "299665bdaded4d77f34c07fcc70b33e81eb6017ec3a97d00ba8dfd233f7026c7",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/lifecycle.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/low_rate_vio.json",
+   "sha256": "9d1d36abb4614fc1a8a865895301dc12aeb0b3e14c5c545f2ac960c7b86ca3f0",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/low_rate_vio.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/rejection.json",
+   "sha256": "3133baaaff091826361886b516f2decdda8536eb50e996efa9fd8078fff25c4a",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/test_results/rejection.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261106_fusion_node_synthetic/당시_README.md",
+   "sha256": "af5c3b0ebffb31d73c18cc11f67a500173453e978a1d1524e87e27099b11abcc",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261111_vio_supervisor_scenarios/README.md",
+   "sha256": "758409f48b45d20e3c681b0e6d07006a39abf5fffda6cab73204ca22d36dcb66",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261111_vio_supervisor_scenarios/VIO_자동복구_변경안.md",
+   "sha256": "31234f2d7b1a5a1a598f2796ea5dbaf270dd0336a074123abfe254d724cb5bd9",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/VIO_자동복구_변경안.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261111_vio_supervisor_scenarios/수정본_VIO감지_README.md",
+   "sha256": "362d31386d159d1aed0a051b8259350e40947c9dbe365aa132160da62d4e44a4",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261112_gnss_cpp_unit_tests/GNSS융합_설계_조사.md",
+   "sha256": "73a152ad7fd7fc00dfef7fdb249c7ff1e654a6d4ab44763abc3a6e0ca60f6dbf",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/GNSS융합_설계_20261112/조사.md",
+   "note": "위치추정 주기 표기를 문서 규칙(위치 출력·최적화 10 Hz)으로 고침"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261112_gnss_cpp_unit_tests/README.md",
+   "sha256": "6a0e9673f7f5d0726c6320b66e0365e3197e8dc9373eb910403ee235c3bb79d6",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261112_gnss_cpp_unit_tests/수정본_GNSS_README.md",
+   "sha256": "4fb951b66a88d37e9f2cb2ee7bab1ea937dbbf7b16a47c8b0d08f649c9b9a9eb",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/1_로컬PC만/20261113_drift_correction_synthetic/README.md",
+   "sha256": "431ae67ad063bf4af386bc5378c30005e144d5f64619ec74dca22e0ed5b53979",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/1_로컬PC만/README.md",
+   "sha256": "1057fc199ec752e7bafb6acfebe7f44efc17f7a980bc9a706228c321096b1ecf",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261021_oak_camera_calibration/180622_README.md",
+   "sha256": "384fd678f77a6c6217bf18a238276a869eb934a022b179dffdea076d11f0db6b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/calibration/20261021_180622/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261021_oak_camera_calibration/README.md",
+   "sha256": "0f6289afd5596e85e0ff9a512b43a0454d1f96adc73fe3b7e3962f9dae3cca9b",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261021_oak_camera_calibration/five_camera_comparison_README.md",
+   "sha256": "6adb7bcbfd7d26d9593028832625fa7cda30753c0feb91517972d69fdea17579",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/calibration/five_camera_comparison/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261021_oak_camera_calibration/intrinsics.json",
+   "sha256": "a594b77aff4e9a97eacdb9c116199f7556fdf86d36009f150db4fcfea47e122c",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/calibration/20261021_180622/intrinsics.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261021_oak_camera_calibration/quality_audit.json",
+   "sha256": "18ead7d1d18b5c373b56a09f09b6780ff513d87db7baad14901dd04577de15c6",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/calibration/20261021_180622/quality_audit.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261021_oak_camera_calibration/source_versions.json",
+   "sha256": "bf3e6fd9350c4853c2ad7454d424ef6a911e7a025a8e42028be1d104ebaeea36",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/source_versions.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261111_fused_pose_drift_map_stall/README.md",
+   "sha256": "7371c43e01f194df83a46af3207049264bcccb3cf283845b78385a89c19d7832",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261113_drift_correction_replay_1111/README.md",
+   "sha256": "2d08b2f7f3ae6980f2fc1c6434b310849d111319bd4ba2a3aea6e67620c33d53",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261114_laptop_vio_replay_first/README.md",
+   "sha256": "722212e46c884090151e9291f45fd6f976f8046c214ee546e296b767ddbe5d9e",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261114_laptop_vio_replay_first/trajectory.png",
+   "sha256": "063c82329767bc4b0fed76eb6d8a66bde969a7a546f85f26538f13d8d1a1efa1",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261114/171022_수업공간_주행1/rosbag/20261114_171015_수업공간_주행1/vio_A_20261114_173235/trajectory.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261114_laptop_vio_replay_first/trajectory_tum.txt",
+   "sha256": "fd0fa9d7025b0718a600c36d5cab85ad8f657b632d71f28baf24be03e2af63e2",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261114/171022_수업공간_주행1/rosbag/20261114_171015_수업공간_주행1/vio_A_20261114_173235/trajectory_tum.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261114_vio_tilt_z_drop_analysis/README.md",
+   "sha256": "8622b9343cfb57d377ae53aee35b2213f490c4eab242ed0c8e474dff7d231922",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261114_vio_tilt_z_drop_analysis/analyze_out.txt",
+   "sha256": "fabe84d75bbd8e2d337ef42b6cff44b8418c73844bd84e8db53291830334cf0f",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261114/171022_수업공간_주행1/rosbag/20261114_171015_수업공간_주행1/vio_tilt_check/estimator_env/analyze_out.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261114_vio_tilt_z_drop_analysis/basalt_tilt_vs_accel_tilt.txt",
+   "sha256": "9b6e2dcb5674497f6e38e35f8d081a8fecbde2dc94815c7e66ed8029ed6da864",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261114/171022_수업공간_주행1/rosbag/20261114_171015_수업공간_주행1/vio_tilt_check/calib_config/basalt_tilt_vs_accel_tilt.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261114_vio_tilt_z_drop_analysis/floor_vs_imu_gravity.csv",
+   "sha256": "b52c9cc8d51b221bb4690727382d6b28494837e884e3140ba1729dadc503f06f",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261114/171022_수업공간_주행1/rosbag/20261114_171015_수업공간_주행1/vio_tilt_check/calib_config/floor_vs_imu_gravity.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261115_vio_pitch_sweep/README.md",
+   "sha256": "f50a5611497c19edf0da76c70e3a1bb082c1e62774a6ecc0c8736148aa20633d",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261115_vio_pitch_sweep/fig_slope_vs_pitch.png",
+   "sha256": "d73bb5c87da1f2024229479c9740b64415199223cc799c767c80bc44b17809f2",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/174745_실내_플래닝_시나리오/rosbag/20261115_174737_실내_플래닝_시나리오/vio_sweep_20261115/fig_slope_vs_pitch.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261115_vio_pitch_sweep/fig_xy.png",
+   "sha256": "2d6fff2bd6a3b6af6805d5cf48f9288bec6a3ce3c5db1dc63cf1576076cb4351",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/174745_실내_플래닝_시나리오/rosbag/20261115_174737_실내_플래닝_시나리오/vio_sweep_20261115/fig_xy.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261115_vio_pitch_sweep/fig_z_vs_distance.png",
+   "sha256": "a248f408cbc01f7644edc6b70fa01b398bc15fe0fdee42612f3ab58c238e8ebe",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/174745_실내_플래닝_시나리오/rosbag/20261115_174737_실내_플래닝_시나리오/vio_sweep_20261115/fig_z_vs_distance.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261115_vio_pitch_sweep/summary.json",
+   "sha256": "587134d344440d2470d8ec23e8ae35bd54e8cf0c170311e9ce0573106b933348",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/174745_실내_플래닝_시나리오/rosbag/20261115_174737_실내_플래닝_시나리오/vio_sweep_20261115/summary.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261115_vio_pitch_sweep/summary.md",
+   "sha256": "150b85a536ba532ca4b7eb2852a90dc96f41f576afe1cf75fa48c034664b7244",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/174745_실내_플래닝_시나리오/rosbag/20261115_174737_실내_플래닝_시나리오/vio_sweep_20261115/summary.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_dark_vio_divergence/README.md",
+   "sha256": "58b814d273541093c5e1ab7d51028be2965a2df28e658fdc67e9ab1eddfba199",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_field_nomad_vio_check/README.md",
+   "sha256": "5284a195d68a7226a5d87a440bdaab8aaadafa32d6d15537be6c3a08291bee0e",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_gnss_exp_drift_replay/021045_INVALID.txt",
+   "sha256": "6ae83ffed593f83855ff541819aaa09e7ec2265c154da1f4aacaf9b53f089d72",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/fusion_replay_20261116_021045/INVALID.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_gnss_exp_drift_replay/README.md",
+   "sha256": "2e2e4646a530247ebc1973208b68d1113254b05d5ecc3c1e5f0dd917214d383a",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_gnss_exp_drift_replay/video_README.md",
+   "sha256": "c9ed2af8e19d8709498d8f4f4e2315eefe44c6fc300f14b3e42822e353b5751a",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/fusion_replay_20261116_024717/video/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_mag_heading_check/README.md",
+   "sha256": "2e76b9841db71daeacfbb1db587659e8df354dd735c66f75e8b7ed36b0b2d5ca",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_mag_heading_check/summary.md",
+   "sha256": "be3e78b68cc1c494cf18e27c734f20a75e487b5fd54ade87c44b6ccc41121c49",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/mag_check_20261116/summary.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_mag_heading_check/tilt_check.md",
+   "sha256": "7fd1c83a8dddf4e770f171c59a43e989b5ab2f261a914bc16e641e1ed471930f",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/mag_check_20261116/tilt_check.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_mag_heading_check/timeseries.png",
+   "sha256": "56730a8f52a89394cd02497593b61505f61a68834ec80eb415d36f04df0c2ace",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/mag_check_20261116/timeseries.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_pitch249_verify_3rec/README.md",
+   "sha256": "84bf40d4a15a5226979ebd18a8da0c822006c18b0f8827238f229639c615eeff",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_pitch249_verify_3rec/compare.json",
+   "sha256": "c91e70cb996e702e3933f8990a5eea47145729c35d3117f1da47552768c8331b",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/vio_pitch_check_20261116/compare.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_pitch249_verify_3rec/compare.md",
+   "sha256": "d63049ece88f35fe240990fcac6586adff5a4d88eba0319ed5a752a55243e288",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/vio_pitch_check_20261116/compare.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_pitch249_verify_3rec/static.md",
+   "sha256": "04a5f41f95ab22d138fee2871e484642705cc8ab1931dae4f242fdc7a850368d",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/vio_pitch_check_20261116/static.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_pitch249_verify_3rec/summary.md",
+   "sha256": "156787de0f5dc2f71451962b26aac8441b6a2ca78fe14f331ba2c8189d7fbfa5",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261115/210543_gnss실험/rosbag/20261115_210536_gnss실험/vio_pitch_check_20261116/summary.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_vio_scenario16_fusion_check/README.md",
+   "sha256": "29c943f9e85bf75c7e221a50083f69acc386a914bbeb48533c5e701115d7fd7a",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_vio_scenario16_fusion_check/compare_out.txt",
+   "sha256": "00aa8f0bf950417a3f5b725c2e026650870776e41a915c335a4fd129e85c4c6a",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261116/205641_vio시나리오16일_1/rosbag/20261116_205634_vio시나리오16일_1/fusion_compare_20261116/compare_out.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_vio_scenario16_fusion_check/compare_traj.png",
+   "sha256": "b0c69b91e25b4e482f288f54c91553942c574d251a070f40eeca3a798e292810",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261116/205641_vio시나리오16일_1/rosbag/20261116_205634_vio시나리오16일_1/fusion_compare_20261116/compare_traj.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261116_vio_scenario16_fusion_check/windowxy_enu.png",
+   "sha256": "94c0e8ecbb04e14745d0a49841b1ee5b77b103bcc1174f85e9e8e61854b07cf1",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261116/205641_vio시나리오16일_1/rosbag/20261116_205634_vio시나리오16일_1/fusion_compare_20261116/windowxy_enu.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_vio_camcut/README.md",
+   "sha256": "cb6a685977e6570bfefa9654689976fd26c1f09a230d0fd367bab7b631ce09e8",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_vio_camcut/camcut_방법1_40_60.png",
+   "sha256": "f892b5fc7083cde37ebbe96664389e6b477be1e19e5549f911e3e93751d8e761",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/camcut/camcut_방법1_40_60.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_vio_camcut/camcut_방법2_98_106.png",
+   "sha256": "12089c31f03ca71320e963f61f65f2b57914712d23f3cc08e19b30044d69860e",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/camcut/camcut_방법2_98_106.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_vio_fail_criteria_guard/README.md",
+   "sha256": "fe491d4be0474919a8e7c7485c0098e4260a933c07a17347341b21ad83e5323c",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_vio_fail_criteria_guard/VIO_실패판정_조건안.md",
+   "sha256": "732d05696f338c6de534750a187164eca9b2109c41ae1bf74ec091be76000141",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/vio_health_stats/VIO_실패판정_조건안.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_windowxy_initial_yaw_methods/README.md",
+   "sha256": "69f0a80e4a38b41278f72ac9eb889a2a6f3c9312a8f72108c9ca9d0551a87fbf",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_windowxy_initial_yaw_methods/compare.md",
+   "sha256": "9f88afd5b4fb33140a25b64b316358946863acc47f601b5ff9897831c01d07d7",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/compare.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_windowxy_initial_yaw_methods/compare.png",
+   "sha256": "6a85f8e6ca559299ce8256e84d0d203d399eae4d8ac1d23e901ce8db3e760bc8",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/compare.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_windowxy_initial_yaw_methods/gnss_align_long3.md",
+   "sha256": "d69268186c41dde993ff110ea91d48188a093aa8410676b4a87178dfca697cf4",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/gnss_align_long3.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_windowxy_initial_yaw_methods/gnss_align_long3.png",
+   "sha256": "89051f4aff7eaa0f57177d9e2d20512126db816ff45eb601cc96414f28f9a1b7",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/gnss_align_long3.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_windowxy_initial_yaw_methods/io_compare3.md",
+   "sha256": "5e7a994fd439adadf42bdc1cd0aad5abbde64549bef297defaf1c22dce190c47",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/io/compare3.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_windowxy_initial_yaw_methods/io_gnss_status.json",
+   "sha256": "f0e21ab4fd08a4b4371352100a123f6c3e959dd50e1ab8d00fcb83bcbeb9ef0e",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/io/gnss_status.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261117_windowxy_initial_yaw_methods/io_results.json",
+   "sha256": "6f918bceb843873dd8458541b6cfafb13ae4efe0aba09f2290f27fad2e670ab5",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/initial_yaw_compare_20261117/io/results.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261118_vio18_gate_loop/GNSS_거르기_조건안.md",
+   "sha256": "c09cc38999e61720e39944af4666dc8cf8acb428d44c235750e1364c33019d8a",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261118/094919_vio실험18일/rosbag/20261118_094912_vio실험18일/sensor_check_20261118/GNSS_거르기_조건안.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261118_vio18_gate_loop/README.md",
+   "sha256": "0490957235b114868054ddf2f7f8def9fe93eb374e76d024e2b309a2a2eddf29",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261118_vio18_gate_loop/VIO_GNSS_해결방법_조사.md",
+   "sha256": "efafea439c1c78b5a1ecdd8c09d57f2dded5e0e4046875d917503e42a7058fb0",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261118/094919_vio실험18일/rosbag/20261118_094912_vio실험18일/sensor_check_20261118/VIO_GNSS_해결방법_조사.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261118_vio18_gate_loop/last30_gnss_vio.png",
+   "sha256": "607a16d72b77cb9b8eb639ced97515ac481c54d61b4b754b891182e45f89face",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261118/094919_vio실험18일/rosbag/20261118_094912_vio실험18일/sensor_check_20261118/last30_gnss_vio.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261118_vio18_gate_loop/loop_from300_gate10_anchor.png",
+   "sha256": "5ebcac780c7be3febdc13f2058b506540e7797fdf7b869d52734690947084a06",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261118/094919_vio실험18일/rosbag/20261118_094912_vio실험18일/sensor_check_20261118/loop_from300_gate10_anchor.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261118_vio18_gate_loop/loop_from300_still1m.png",
+   "sha256": "01d8087595c4fc203661ec473d4651613034b91f1cc010776acefd33a880583b",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261118/094919_vio실험18일/rosbag/20261118_094912_vio실험18일/sensor_check_20261118/loop_from300_still1m.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261118_vio18_gate_loop/vio_vs_gnss.png",
+   "sha256": "658afe34a509d450ae80437fc0ea4dd221c45dc86333a1c0b21a65eb8cc078a0",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261118/094919_vio실험18일/rosbag/20261118_094912_vio실험18일/sensor_check_20261118/vio_vs_gnss.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261119_vio10_vio11_tuning/README.md",
+   "sha256": "37a6fbd0599c6c1ea877af7423e3098784ff449b4d17b80388711f558c66d159",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261119_vio10_vio11_tuning/vio10_속도기준만_궤적.png",
+   "sha256": "e8fd1d3e040d811db8ee4c26eecd9f1ec021b45c6ee0735a9d1198c2fc0b7b2d",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261119/152511_vio10/rosbag/20261119_152504_vio10/analysis_20261119/vio10_속도기준만_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261119_vio10_vio11_tuning/vio11_RTK_궤적.png",
+   "sha256": "f22beac962ac487f3070c74cf6b68e3085fcaf1856aa42adcdd470af3990c20f",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261119/154003_vio11/rosbag/20261119_153956_vio11/analysis_20261119/vio11_RTK_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261119_vio10_vio11_tuning/vio11_잔차정렬_15m_궤적.png",
+   "sha256": "15771f9fcc7038716ed32bcc90b3d7277364a9d85e0aded0d0f4d22404d22012",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261119/154003_vio11/rosbag/20261119_153956_vio11/analysis_20261119/vio11_잔차정렬_15m_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261119_vio10_vio11_tuning/vio11_최종3_궤적.png",
+   "sha256": "a84bf54036fc6dab783e112714a4b914301ad86504fc2f00d5a8cc9737ef4467",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261119/154003_vio11/rosbag/20261119_153956_vio11/analysis_20261119/vio11_최종3_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261119_vio10_vio11_tuning/vio11_회전손실수정_D3_궤적.png",
+   "sha256": "3804490bae787f43fa2ee38f42d803178918d4834a837a0139a481fc442a73cf",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261119/154003_vio11/rosbag/20261119_153956_vio11/analysis_20261119/vio11_회전손실수정_D3_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio11_z_options/README.md",
+   "sha256": "b6bb57ebe63390660893be7702b26eba63deab73ee49a4b05ea947b13bca32f8",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio11_z_options/vio11_z고정_yaw고정_거르기2m_궤적.png",
+   "sha256": "21c7c70ec191da1bb049e6b28fc3c0e0c4eab434a40b2d1879cd934ecc1ee1c5",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261119/154003_vio11/rosbag/20261119_153956_vio11/analysis_20261119/vio11_z고정_yaw고정_거르기2m_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio11_z_options/vio11_z고정_yaw고정끔_궤적.png",
+   "sha256": "a43db395278a878c5401cb6354b43b2cf5ecbf4e942abb89b14c018c59e17d59",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261119/154003_vio11/rosbag/20261119_153956_vio11/analysis_20261119/vio11_z고정_yaw고정끔_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio12_vio13_rtkfix_only/README.md",
+   "sha256": "6795787a1eabf2349ea5fb69682d543c5c4eb08917d0d4bc705920473b63e5ff",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio12_vio13_rtkfix_only/vio13_RTKFIX만_궤적.png",
+   "sha256": "8fc5263732bd2f220d1a37529fd8dff2b005e049379653e17c34a636f19b0ab1",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_RTKFIX만_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio13_candidate_rule/README.md",
+   "sha256": "11b7b04aa1b553c6580682ba5c12c4f1e3fa8f48ec646165f5a399612c6c1798",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio13_candidate_rule/SW_G_win20_info.txt",
+   "sha256": "94cea091f216f0b7a6b066e2a64c9135df76ead650f5b74c00873e7b113581e2",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/fusion_only_20261120_175248_SW_G_win20/info.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio13_candidate_rule/fusion_candidate_20261120_args.txt",
+   "sha256": "5fb4bc7daff2028ea4bd7c72eb8dc142c15b71005b29ac4b2b97ccec9922d07d",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/fusion_candidate_20261120_args.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio13_candidate_rule/vio13_VIO_융합_시작끝.png",
+   "sha256": "85954adb79dcc0e42b52b2a69ed34e6cca6eaafb1854a87ecdc93dbf875539e5",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO_융합_시작끝.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio13_candidate_rule/vio13_VIO_융합_시작끝_창20초.png",
+   "sha256": "a095b1e033f0f56269bf1a28a558126e902913431aa9b4084fc1b30528d4012b",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO_융합_시작끝_창20초.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio13_candidate_rule/vio13_새방식_yaw고정_1m_궤적.png",
+   "sha256": "8b181dcfa2fbf0a4d0a737d0ee2e204bd00b3c3626814a9ca099fc2c66dc7858",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_새방식_yaw고정_1m_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261120_vio13_candidate_rule/vio13_조절값_궤적.png",
+   "sha256": "19a306c9a6a532ea50b617c6d593551118239e0754da18b7a5375c628fc1cab3",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_조절값_궤적.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_gpscostxyz_keyframe_rate/README.md",
+   "sha256": "5db4e9adb856fe6e877a7a89038e3f59b00e1ead54c9a6e8587fe46b1aa1bef1",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_gpscostxyz_keyframe_rate/vio13_GPSCostXYZ_비교.png",
+   "sha256": "add4bc5e62d9dc82146038434cce36080a07a23d8b632d11af69bc47033f765c",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_GPSCostXYZ_비교.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_gpscostxyz_keyframe_rate/vio13_창프레임_5vs10Hz.png",
+   "sha256": "f5ad1455e942ad29a9ef0289f185e70606f9b9ca53d1ab3df92728723d265b5b",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_창프레임_5vs10Hz.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/README.md",
+   "sha256": "6bda7a54e83536d1142e88949657e8c6c13d0654bab612def67136343044ddda",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/VIOCUT_200_230_README.txt",
+   "sha256": "bb3e4407c35a479bcf36438a137e2da9ddaef06f5e3d1ef53a41a8c2396728c6",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/fusion_replay_20261121_VIOCUT_200_230/README.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/vio13_VIO끊김_18판전체.json",
+   "sha256": "9a901091f60a3e65888cc9a5fb3109c4825f63dc32ba0b32fcd7f75ab89f8630",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO끊김_18판전체.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/vio13_VIO끊김_200_230_ZEDvsOAK자이로.json",
+   "sha256": "dc3727d9616d5a8bb2ef8f2440dc100d461f0c0e03cb096f6b71bdc595162e1b",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO끊김_200_230_ZEDvsOAK자이로.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/vio13_VIO끊김_200_230_ZEDvsOAK자이로.png",
+   "sha256": "472623e01b950e281fc8912641d0581e0ccaaaba9126c27cf14ae91d1211cb85",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO끊김_200_230_ZEDvsOAK자이로.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/vio13_VIO끊김_200_230_브리지vs스위치.json",
+   "sha256": "dc3727d9616d5a8bb2ef8f2440dc100d461f0c0e03cb096f6b71bdc595162e1b",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO끊김_200_230_브리지vs스위치.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/vio13_VIO끊김_200_230_사전적분.png",
+   "sha256": "10c9ca5be93a4da70919e9a196605f63fe7e1db166bddc715ba3296bb3175a85",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO끊김_200_230_사전적분.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/vio13_VIO끊김_200_230_사전적분_수정후.json",
+   "sha256": "dc3727d9616d5a8bb2ef8f2440dc100d461f0c0e03cb096f6b71bdc595162e1b",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO끊김_200_230_사전적분_수정후.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/vio13_VIO끊김_시그마비교.png",
+   "sha256": "0501b502ad312552d0ecf81accc86f0b0648d2b35e329f6de65ae8f643633145",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO끊김_시그마비교.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261121_vio_cut_imu_preint/vio13_VIO끊김_후보전체.json",
+   "sha256": "68e2501bdca3de84998c5db9344187c4cf113a4a3cd5acd2acb150a94e50192a",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_VIO끊김_후보전체.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261122_vio13_full_compare_closure/FULLCMP_A_all_README.txt",
+   "sha256": "5cd92b0d88b06b646b9a532424d6ab289292d0b1b0cd10e4842fab226c0a53ac",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/fusion_replay_20261122_FULLCMP_A_all/README.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261122_vio13_full_compare_closure/README.md",
+   "sha256": "964251bf91cc4700688fd79ee07aefb98f12506f9ad3d5fec872f301e2a589f1",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261122_vio13_full_compare_closure/res_final_1_vio_gnss.png",
+   "sha256": "9c94df258bd7f53ae6498c9f896ef6e0093159d4473b4452260fb824c514086b",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/res_final_1_vio_gnss.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261122_vio13_full_compare_closure/res_final_2_cut_imu_gnss.png",
+   "sha256": "d8772ee3aab558e6591db9be0bcda7b9a5dc4b6c5f9eaa5fd737061c51fea1a3",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/res_final_2_cut_imu_gnss.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261122_vio13_full_compare_closure/vio13_끝점시작점_xy_전체후보.json",
+   "sha256": "ddce30bbfbdb3dbd511306135ce35aeb3bd6814f2b183b0fe67ce1b82246e697",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_끝점시작점_xy_전체후보.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261122_vio13_full_compare_closure/vio13_끝점시작점_xy_전체후보.png",
+   "sha256": "7f393859c5921c86c4cd9af8e3421824cd7ed93cafecd0cbc425befe315853e4",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_끝점시작점_xy_전체후보.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261122_vio13_full_compare_closure/vio13_전체비교_VIOvsIMU사전적분.json",
+   "sha256": "4672e6b5ae9321d0c8ddbd294d770bef82fad24d0b641c3b83e7e597fe2c4aa2",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_전체비교_VIOvsIMU사전적분.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261122_vio13_full_compare_closure/vio13_전체비교_VIOvsIMU사전적분.png",
+   "sha256": "93768ac8a68283ff7682981ef875d378d623a89f41b5bdfc249ab2d71c1cb4e4",
+   "origin": "/home/user/samba/shared/NOMAD_센서녹화/20261120/131757_vio13/rosbag/20261120_131750_vio13/analysis_20261120/vio13_전체비교_VIOvsIMU사전적분.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/20261124_vio13_scenario_visual/README.md",
+   "sha256": "fe99c23340f4efa8c0afce046cc504765b50f830b8c01034d6d486577fd81cc6",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/2_보드녹화본_노트북재생/README.md",
+   "sha256": "99fabcd53e09a224b95174c5f8c4dd707dd61f62e2f35b984fb5d8835a5c55bf",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261021_pi5_oak_vio_handheld/README.md",
+   "sha256": "98b5b41ef1c7b9a737c2ef85a7479574dad587d59d81b053da44c80aa38b7bec",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261021_pi5_oak_vio_handheld/basalt_165938_summary.json",
+   "sha256": "2befdd79ff6e26f125f6ecea53e7ece3376f7848a91eb1bcace327946138202f",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/verification/results/20261021_165938_setup_basalt_basalt/summary.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261021_pi5_oak_vio_handheld/manual_walk_172030_summary.json",
+   "sha256": "ae06a02cd6f44a57796357e3df6922ce3e12ece1907147f36f57e612482a3893",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/verification/results/20261021_172030_manual_walk_openvins/summary.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261021_pi5_oak_vio_handheld/manual_walk_172030_trajectory.png",
+   "sha256": "9b152fa785bc491208c8b4220dce23145d5f729063c1fe5d56e932db1597ad43",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/verification/results/20261021_172030_manual_walk_openvins/trajectory.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261021_pi5_oak_vio_handheld/openvins_171138_summary.json",
+   "sha256": "372fcba92ae19445f64e2aa888f046d35d44bdd4dd07797d745e21c33a46bd04",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/rpi_vio_setup/verification/results/20261021_171138_reconnect_openvins_openvins/summary.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_jetson_oak_to_pi5_python/README.md",
+   "sha256": "50d3d73dafdbd5774f63846380ae36f9a36a31e8ca6a2c533570274116fa7d9d",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_jetson_oak_to_pi5_python/live_ready_20261105_182722.json",
+   "sha256": "53e2f197a749b8fc3ff2424c399692cd5f19b1318f47cd5826246d71c2be32db",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Jetson_OAK_to_Pi5_20261105/확인결과/jetson_oak_vio_20261105_182500/live_ready_20261105_182722.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_jetson_oak_to_pi5_python/live_ready_20261105_182722.png",
+   "sha256": "519eb006e03f667c5981ff631b8802014332e495f594b21923845429baa84d58",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Jetson_OAK_to_Pi5_20261105/확인결과/jetson_oak_vio_20261105_182500/live_ready_20261105_182722.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_jetson_oak_to_pi5_python/stop_summary.json",
+   "sha256": "59af4029e44c487e18ec407ee0a4bc0812f14d7586d3f17f914334f247809569",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Jetson_OAK_to_Pi5_20261105/확인결과/jetson_oak_vio_20261105_182500/pi5/stop_summary.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_oak_pi5_cpp_path/README.md",
+   "sha256": "9e927e77842341fc71e7a076899ea2b153360e5b5377db90258bd4555ecc75ea",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_oak_pi5_cpp_path/button_stopped_confirmed.json",
+   "sha256": "86d69b127bbcd0938f495ed7ae02a3d53c8e6b55642d675d6c9ef0138fbc252c",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/OAK_CPP_20261105/확인결과/20261106_cpp/button_stopped_confirmed.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_oak_pi5_cpp_path/live_ready.json",
+   "sha256": "c8c5b6cf1b026d6e01142a78a95adc4e246d5a389e0da5dc42dceadafeec772a",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/OAK_CPP_20261105/확인결과/20261105_cpp/live_ready.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_oak_pi5_cpp_path/live_ready.png",
+   "sha256": "e574b345ca10fc13393c83e281993c1b740874b05bb85b12d0e4f74c09164d81",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/OAK_CPP_20261105/확인결과/20261105_cpp/live_ready.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_oak_pi5_cpp_path/session_state.json",
+   "sha256": "a5ba57ab4edc0136a3be186e13501d0130c74983f92cafdbb22cc47fca6c9cda",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/OAK_CPP_20261105/확인결과/20261105_cpp/cpp_integration_20261105_192225/session_state.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_pi5_vio_only_handheld/174238_metrics.json",
+   "sha256": "41e4327d1bfc8f286c489eb1bcf6755ad059b45268998195abf4206760ebd360",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Pi5_노트북_확인_20261105/확인결과/vio_only_20261105_174238/metrics.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_pi5_vio_only_handheld/174238_trajectory.png",
+   "sha256": "b8f8b6fad978a0c8fc9c4bc703d8eed2d8916ed4c88d1c82f5197b344615b8e1",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Pi5_노트북_확인_20261105/확인결과/vio_only_20261105_174238/trajectory.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_pi5_vio_only_handheld/174744_metrics.json",
+   "sha256": "075bb0d9f7a879835a577638a08e15818871c338d74b5e2fe5124d287702d459",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Pi5_노트북_확인_20261105/확인결과/vio_only_20261105_174744/metrics.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_pi5_vio_only_handheld/174744_trajectory.csv",
+   "sha256": "92a9becdfbec04a884a810967d268a0ed87752360cf84b0af3642c3df9325912",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Pi5_노트북_확인_20261105/확인결과/vio_only_20261105_174744/trajectory.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_pi5_vio_only_handheld/README.md",
+   "sha256": "75293a76e2b8ea53197c883d301dbffe3130056f6a3064fd50eea7da410ff523",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_pi5_vio_with_pointcloud/README.md",
+   "sha256": "d6d864c794b6d245c957307a7612a14235f05726557d7c322892dea8c6bdb426",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_pi5_vio_with_pointcloud/cloud_stats.json",
+   "sha256": "7a79be3e3272250bb5bfc0ff4bd55ef8079c590068d0f7e5cec624496a764357",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Pi5_노트북_확인_20261105/확인결과/vio_cloud_20261105_175256/cloud_stats.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261105_pi5_vio_with_pointcloud/metrics.json",
+   "sha256": "dfb1e8d0a26bb555ab8819fdb1cc3ad688045897907c8b15da2fc82c842b1cf4",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Pi5_노트북_확인_20261105/확인결과/vio_cloud_20261105_175256/metrics.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261106_integrated_realtime_trial/1549_live_state.json",
+   "sha256": "b0f7ee94db3df5619424ab3b9fe4c156b52a06272e9dcc24c67fe757eea0e55e",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/results/실주행_20261106_1549_기록확인/live_state.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261106_integrated_realtime_trial/1549_기록목록.json",
+   "sha256": "fc0dca47f7551a95cccf0e18e59e2053ccf7656c0ed6c59f97f9532bfe4a7e65",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/results/실주행_20261106_1549_기록확인/기록목록.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261106_integrated_realtime_trial/README.md",
+   "sha256": "1c08e93e1d374c9e5d79da350c05c758f38eeb9205232acf1ed152d52c84eef4",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261106_integrated_realtime_trial/live_state.json",
+   "sha256": "316739f2a48242f71d3b516f2a60ebf2b19e34a315032a284658d8affa96300b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/results/live_state.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261106_integrated_realtime_trial/reported_divergence_1213.json",
+   "sha256": "eeb8812348ce7d64ddd18625c2c7a5c56f8efde9acc19c01497b9ff5eddf0895",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/results/reported_divergence_1213.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261106_integrated_realtime_trial/현재상태.md",
+   "sha256": "bf73abd7465eeb5e9112538c4ab54709b319ea968a3766add2ac32d83ff1bf12",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/현재상태.md",
+   "note": "내부 IP 2곳 치환; 위치추정 주기 표기를 문서 규칙(위치 출력·최적화 10 Hz)으로 고침"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_duplicate_receive_fix_vio/README.md",
+   "sha256": "289777a029ce5a06478d65d456c4f22b6903d2b08f5cd815c2545cfb135410a9",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_duplicate_receive_fix_vio/heading_distribution.json",
+   "sha256": "b0c48784569164e045c7986488eb7f9b94d4838fd0b5c81695413c6d58281dbd",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_추적영상_중복수신수정_20261107/results/heading_20261107/distribution.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_duplicate_receive_fix_vio/heading_완료.md",
+   "sha256": "11610c64b3cd49410842d869e36eb52d9bbe823462087e733870755f8aa7ed64",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_추적영상_중복수신수정_20261107/results/heading_20261107/완료.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_duplicate_receive_fix_vio/완료결과.md",
+   "sha256": "f89740942abd21ccdeb02c617a62ab888c85c1d748666e5b854b8404d3177aff",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_추적영상_중복수신수정_20261107/완료결과.md",
+   "note": "내부 IP 1곳 치환"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_gui_receive_load_vio_latency/README.md",
+   "sha256": "56266b01cf8665713f687cacd85fecb659281f2937b826d3a789206ba82aa6b4",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_gui_receive_load_vio_latency/basalt_log_summary.csv",
+   "sha256": "ccbf96fa7632072358e13487d5958a814a9e464820916ccab255251739d1ae72",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_수신부하_실험_20261107/results/20261107_163734/basalt_log_summary.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_gui_receive_load_vio_latency/jetson_summary.json",
+   "sha256": "d6fc1eef8941ba1a1f14a37d861798c638122e4167efc7ce29f62daf3ce9bc09",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_수신부하_실험_20261107/results/20261107_163734/jetson_analysis/jetson_summary.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_gui_receive_load_vio_latency/observer_load_timeline.png",
+   "sha256": "e3ee8da220a615c9faff10aaa7ed7c0a0b3f360ddf10283c0295ddbcc285559b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_수신부하_실험_20261107/results/20261107_163734/observer_load_timeline.png",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_gui_receive_load_vio_latency/pi_summary.csv",
+   "sha256": "4c654e8dd89a0340e336dbb017231f6b59e76cc31ff98b9a5bf085d2a1346255",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_수신부하_실험_20261107/results/20261107_163734/pi_summary.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_gui_receive_load_vio_latency/당시_README.md",
+   "sha256": "54a01c29e7152466809f5cb1257ca15626f06318dbb6ed43be4001f985d227f2",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_수신부하_실험_20261107/README.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_gui_receive_load_vio_latency/시험결과.md",
+   "sha256": "cbd02bede2612fbdd23fe658c362bde47799a2794f3f9c2e93f23ea292332029",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GUI_수신부하_실험_20261107/results/20261107_163734/시험결과.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_zed_mag_jump_calib/README.md",
+   "sha256": "ee6c9f4fe4c9eb7036d13f8fe9ecd661b2e053bb0bb07c2ba2631249650afdf6",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261107_zed_mag_jump_calib/확인결과.md",
+   "sha256": "5d97e0c8e9ad206c022bc9ff70d69728f3a6dfae811e9dc7ad201d5359756c04",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/results/지자계_GUI_20261107/180도점프_실측/확인결과.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261109_pi5_vio_abort_logs/README.md",
+   "sha256": "fdbfb7e2e038754926c1305636544436a3a7cc88d90034e8a24dd85d9540c7a7",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261109_pi5_vio_abort_logs/remote_log.txt",
+   "sha256": "e3476f0291bb400cff9b0d2a404f624eb03c2f927c3b09420aecc809c58aad82",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/Pi5_기동실패_읽기_20261109/remote_log.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/IMU수정_completion.json",
+   "sha256": "eb1021146fe9e61588154c425ed418021571235eb161f7b1adbe0323cc6fd54e",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/IMU_지연_복구_수정_20261110/completion.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/IMU수정_완료.md",
+   "sha256": "9958db1e7fb8dc6438f9179e45dcf88ca9774162c2d0e164d5087b589ff33950",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/IMU_지연_복구_수정_20261110/완료.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/README.md",
+   "sha256": "4e7fae879ae3a3dba5de0874a0208310b534f69772e01ddc3825af7e641a7997",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/VIO발산_진단.md",
+   "sha256": "fd6d2cc2291073a077cd2cdaaf4767e679859d262e5c89946785673ccb3026dc",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/VIO_발산_읽기_20261110/진단.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/VIO제어복구_진단.md",
+   "sha256": "8123586b67f644f2b11709f44148ce4091d01e5f328eca6116659432416bbb91",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/VIO_제어복구_읽기_20261110/진단.md",
+   "note": "내부 IP 2곳 치환"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/오후2회_분석.md",
+   "sha256": "a446a9e7c1048d2ee88b9f29e691259bae57258233d98784253e6145fefdeb65",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/오후2회_실험로그_20261110/분석.md",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/위치지연_gui_analysis.json",
+   "sha256": "1536aa7363d1ad9ec7473d6713087cc0f62c8d9f92dedf7267d958675875902b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/실시간_위치지연_추적_20261110/gui_analysis.json",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/위치지연_진단.md",
+   "sha256": "c5a81bf45b74e9fa4500ee7786d6609ba3f1e94487ddf1c26804ee5354f6ec9f",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/실시간_위치지연_추적_20261110/진단.md",
+   "note": "내부 IP 5곳 치환; 위치추정 주기 표기를 문서 규칙(위치 출력·최적화 10 Hz)으로 고침"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261110_vio_failure_imu_fix/위치추정중간실패_진단.md",
+   "sha256": "db8558ff0f866ee9644f130d8bbd2e764cbee4963f3e9ed2f66407185435fc9b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/위치추정_중간실패_읽기_20261110/진단.md",
+   "note": "위치추정 주기 표기를 문서 규칙(위치 출력·최적화 10 Hz)으로 고침"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261111_board_time_sync_chrony/README.md",
+   "sha256": "7073e5a78461e6d7f7e6f771179dc7a24e013af5d60ae216fa9062a464e2d11c",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261111_board_time_sync_chrony/시간동기화_결과.md",
+   "sha256": "98a2bbaa21c6d843f6422055168487ccfa38a47aec3b8a0407f784b43249861b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/시간동기화_조회_20261111/결과.md",
+   "note": "내부 IP 2곳 치환"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261111_vio_supervisor_live_observation/README.md",
+   "sha256": "f31d571f368395ec5d9895826d32c92e2e1b984acaaa4d5f1b1c127bb66e7b68",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261111_wired_dds_link_watch/README.md",
+   "sha256": "da2e141695615fc6f09b4be20d6de799310a7782663c7c00fe8c204bf879aeb4",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261111_wired_dds_link_watch/link_watch_jetson.csv",
+   "sha256": "5eb063889280bb873e8a500bbaac3696621a431bb88deb49d7acac57f5216305",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_전방녹화_20261111/link_watch_20261111_2108/jetson.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261111_wired_dds_link_watch/link_watch_pi5.csv",
+   "sha256": "a15326ea736b4c7b2f26ce2084a58a816b427d2c56b8996e750825c159c8112d",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_전방녹화_20261111/link_watch_20261111_2108/pi5.csv",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261111_wired_dds_link_watch/유선전용_변경안.md",
+   "sha256": "30570772aac2fed1c3d0aabf57ecf03d37d9da256892fadd3f4e74799ad757c2",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/유선전용_변경안.md",
+   "note": "내부 IP 14곳 치환; 위치추정 주기 표기를 문서 규칙(위치 출력·최적화 10 Hz)으로 고침"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261112_pi5_cpu_test2/README.md",
+   "sha256": "2207decfa5136a238827da2c1ba220f48b0849ec8293aaae6a24632c0290c44f",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261112_pi5_cpu_test2/analysis_test2.txt",
+   "sha256": "2bf7eb2e562ecac31134f30e0f4091aac7d9dcee4cd83cfbe3285a606b317552",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/CPU사용량_20261112/analysis_test2.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261112_pi5_real_f9p_poll_deploy/README.md",
+   "sha256": "9e70752c105a1971f9e3e5429a196d5cae0ef316bfd61d47d5e55015c0e719be",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261114_jetson_sensor_recording/README.md",
+   "sha256": "7e53855e3ba53db4a17b3219f554f00afef00f9dfee1e265a2c992c8bd12a4ac",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261114_jetson_sensor_recording/bag_info.txt",
+   "sha256": "14540206a39e9c35b9498658b73363560e611c9c3ed78246564bc8379e2556df",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/시험녹화/20261114_165826_시험30초/bag_info.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261114_jetson_sensor_recording/info.txt",
+   "sha256": "6f4f02bac9185479f5c8d7208fb025b7083f78fbb9deffa359956ae98a0c505d",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/시험녹화/20261114_165826_시험30초/info.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261114_jetson_sensor_recording/topics.txt",
+   "sha256": "8eb893da9dd9a023daa8b9f0ae424c4d52371c145aca8c185a996bd2da897117",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/시험녹화/20261114_165826_시험30초/topics.txt",
+   "note": ""
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261116_pi5_calib249_deploy_field/README.md",
+   "sha256": "4dec17e649eab9938820045a1cf9c99d313ef74755c883345dd66495b9be8283",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261117_19_gui_vio_trial_records/README.md",
+   "sha256": "4f6628ea11f1019c029d4cf85943d20dc820a76e6396d4ca15185d8b1756f2d4",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261117_pi5_windowxy_testkit/README.md",
+   "sha256": "7d6f805e643236e87f983476efb85d905672f97925d2c548abc2a6e792c588c2",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/20261117_terrace_outdoor_rtk/README.md",
+   "sha256": "3816fc83c28a9851cbd5aa02465669b752baa7fb741ebc09ac1fb1f3ab2ab6f8",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/3_실제보드_실차/README.md",
+   "sha256": "8de64a6709bb166c3847fc8eb35afaf1ab1b4bfc391715a9add27ef00da74b84",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/README.md",
+   "sha256": "aadfada551a7e8f7f155eeb16dbbe81bbb0cb70c204c62b0212786a4aeed8446",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "experiments/기록_대조표.md",
+   "sha256": "32344b79aeba9ee1d5c5d9d1a0ab726f029285ac4d484951301660d83ca28f3e",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "external/README.md",
+   "sha256": "e22dcf6b7d5cc6c53aa4f0abbc5c4d779bd47a9fab9138c0609a0436e86efbb7",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "external/SOURCES.md",
+   "sha256": "a582521b112fa150575f61a6be15842e1442fe1476852dd067fd5d09c6d05cee",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "external/patches/README.md",
+   "sha256": "135a3253eb713f431165ea4ff93cdf404756029500131e98cb0bd52fb20f3b59",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "external/patches/basalt_core_pi_humble.patch",
+   "sha256": "2be726c64c32f85493c45c0155481dc4d48aea6eeb92459dfb595f109b23b338",
+   "origin": null,
+   "note": "생성: Basalt f4686556 대비 Pi5 사본 diff(thirdparty 제외)"
+  },
+  {
+   "path": "external/patches/basalt_ros_nomad_20261111.patch",
+   "sha256": "432fabeef33db1808fba97a0cc20f12a961b9b40fa0c596333ef2ef432b84e2a",
+   "origin": null,
+   "note": "생성: basalt_ros 1264f86 대비 Pi5 반영본 diff"
+  },
+  {
+   "path": "external/patches/rosbag2/build.sh",
+   "sha256": "74c5a224d2c73bb81db2d36d992893b3401da5fb34b2b80b01de9c28ac9a1f2f",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_20261114/jetson/ssd_ws_rosbag2_meta/build.sh",
+   "note": ""
+  },
+  {
+   "path": "external/patches/rosbag2/source_versions.txt",
+   "sha256": "3193fb82cd74c469cd5c367f89e8935fe9d808ba997a02070a48b7eb010e0ac2",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_20261114/jetson/ssd_ws_rosbag2_meta/source_versions.txt",
+   "note": ""
+  },
+  {
+   "path": "legacy/COLCON_IGNORE",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/src/nomad_gnss/resource/nomad_gnss",
+   "note": ""
+  },
+  {
+   "path": "legacy/README.md",
+   "sha256": "2270929e8ed1a1a040e61851ab9caee8b717a0befa3089d1a8f32c6c9148c0a1",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "legacy/nomad_vio_session/CMakeLists.txt",
+   "sha256": "06fd56476256cabc341e8e7c2b4a9031aaae150b3cb061bd4e87dd6fffd00ce1",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/src/nomad_vio_session/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "legacy/nomad_vio_session/COLCON_IGNORE",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/src/nomad_gnss/resource/nomad_gnss",
+   "note": ""
+  },
+  {
+   "path": "legacy/nomad_vio_session/README.md",
+   "sha256": "57991373b1f7a64e7eb4c1be6e86b4a4a5404749b9a62df141182fe5f5fadcb0",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "legacy/nomad_vio_session/package.xml",
+   "sha256": "c491db3947d1b8e8d99a7baea113935041c474ede468ba6e1a42752253e575ca",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/src/nomad_vio_session/package.xml",
+   "note": ""
+  },
+  {
+   "path": "legacy/nomad_vio_session/src/vio_session.cpp",
+   "sha256": "9fbfe46ba4e7a1e7f5723448ba43bb092d455722bb8abe32559d2442b0fe140c",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/src/nomad_vio_session/src/vio_session.cpp",
+   "note": ""
+  },
+  {
+   "path": "scripts/pi5/README.md",
+   "sha256": "b36143352061ec48b5987130fb7aa250426816cf77fbb62027879f8463183766",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "scripts/pi5/nomad_ros.sh",
+   "sha256": "e76cde41cc7ec1cd5d41732da63ce08b810d3c727c3ebc03bbb43ef14152b0ba",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/_home/nomad_ros.sh",
+   "note": ""
+  },
+  {
+   "path": "scripts/pi5/run_basalt_cpp.sh",
+   "sha256": "3c040afd0acefa19b84951bbd6e7a4abc6da340dddb7763252aa0ac900b0c3e7",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드패치_20261116/pi5/basalt/patched/run_basalt_cpp.sh",
+   "note": ""
+  },
+  {
+   "path": "scripts/pi5/run_fusion.sh",
+   "sha256": "024ebd2273cd0bc9eece3c9dc0a74f0137c79eff775dc230881a02a8426e7d41",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/scripts/run_fusion.sh",
+   "note": ""
+  },
+  {
+   "path": "scripts/pi5/run_gnss.sh",
+   "sha256": "4dbdf6418655e046ea7dc219f67a5c5f64bb68e84da6591959f40ebcf16af3dc",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/GNSS_VIO_융합_20261106/scripts/run_gnss.sh",
+   "note": ""
+  },
+  {
+   "path": "scripts/pi5/run_vio_cpp.sh",
+   "sha256": "8859fd6393786837cb31004eb2208babf4ea75521866468fd96239b9cee67f15",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/OAK_CPP_20261105/run_vio_cpp.sh",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_front_recorder/CMakeLists.txt",
+   "sha256": "87dbbff3d2d1fbbb93316fa3de7751e1e5e1321093a1e22f2624da2adc6f8d23",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_전방녹화_20261111/nomad_front_recorder/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_front_recorder/README.md",
+   "sha256": "6dc1d644ba3f45893ac33c847898bef75e72c66199805239a428bdbc445abcba",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/nomad_front_recorder/config/front_recorder.yaml",
+   "sha256": "ea7e7a7e85e940144ad83600158bf73b19938e64fe035fd71cee8163f05afdf3",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_전방녹화_20261111/nomad_front_recorder/config/front_recorder.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_front_recorder/package.xml",
+   "sha256": "d9843e275915c2820f798197d32dd6cd8daf65b249731e325b6659ad32ffbed2",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_전방녹화_20261111/nomad_front_recorder/package.xml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_front_recorder/src/front_recorder.cpp",
+   "sha256": "165e918158ef1cfffeae17da56976423faedd36ba7dbc6ac9c887931f560c8eb",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_전방녹화_20261111/nomad_front_recorder/src/front_recorder.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_front_recorder/test/recorder_scenario.cpp",
+   "sha256": "c30f389d1436f3e51c78541f6f016f1e7b7c49e0fec1c928cee0d8f99639643c",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_전방녹화_20261111/nomad_front_recorder/test/recorder_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_front_recorder/test/run_recorder_scenario.sh",
+   "sha256": "62daf39de6f80cebd3a7f09bfee46c4f3d238692453a469e6525d9dfc1a5e866",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_전방녹화_20261111/nomad_front_recorder/test/run_recorder_scenario.sh",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/CMakeLists.txt",
+   "sha256": "f73fefa8128e184d82bf4910cca8ef29dac14a33ff7c6416cb26197701b3643b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/README.md",
+   "sha256": "f06f00ac3c9a4c76997172fc99dbe82b80971c8427912334acdc053f68b2e5e9",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/nomad_gnss/config/receiver.yaml",
+   "sha256": "8c3c2ad8a3689f0cb519473945ba79e4a147d7e643a594676af8d93116add907",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/config/receiver.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/include/nomad_gnss/json.hpp",
+   "sha256": "7ea0c68826f6a6c9c6825385e378bfa1f3534769d8ffaebc28492aa72476d25b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/include/nomad_gnss/json.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/include/nomad_gnss/rtk.hpp",
+   "sha256": "cc58c3d88b3432de56314a8e99530bac6706ae82900501dc894fa1900c433470",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/include/nomad_gnss/rtk.hpp",
+   "note": "NTRIP 기본 username/password를 \"\"로 비움(원본 sha256 9bf48734…)"
+  },
+  {
+   "path": "src/nomad_gnss/include/nomad_gnss/ubx.hpp",
+   "sha256": "a2c0e48c187bcaaa41145138f106335b4df34238bc0352b255dd13a69f832087",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/include/nomad_gnss/ubx.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/package.xml",
+   "sha256": "f47a599c4799fe863785a73ce9ccc6e789ce3d6faae342740f1f416221d213bd",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/package.xml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/src/receiver_node.cpp",
+   "sha256": "92a7f24604ab6af84048a21c9f2d389ae1e0f99a8839b7c70b8e823f3be9dace",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/src/receiver_node.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/src/rtk.cpp",
+   "sha256": "b1dd65d79a80341a4530e9103adf47e09fb0b872929ec3603215e0d8a6d99886",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/src/rtk.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/src/rtk_bridge.cpp",
+   "sha256": "77867d6c447a9ad1568de20e239797c93eb4a0b278c6730a3539ed67582fba3a",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/src/rtk_bridge.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/src/rtk_control.cpp",
+   "sha256": "c626a030a35c8ba331f20ab4a2ed1b787455cc6780e14c6b78ebbbda83911862",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/src/rtk_control.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/test/fake_f9p.hpp",
+   "sha256": "6f59ed8d772f606c91e426d1eb4cc1bfa1e9a7057f94b0871d9982ee9c54a9a2",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/test/fake_f9p.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/test/receiver_scenario.cpp",
+   "sha256": "13015c6a3ac87a1396f28ab0a94e6aea2ecb4265d70500a51af2cca09f05ae70",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/test/receiver_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/test/test_rtk.cpp",
+   "sha256": "570a818954ac1fbf74fec6bd5299fff673ce24ba30c4e33b2ccedf45499e54f6",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/test/test_rtk.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss/test/test_ubx.cpp",
+   "sha256": "fa8929920e04c5d6b2bb54b1066fd314b8dfadf13a4e2c49caec43c8155fac1e",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss/test/test_ubx.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss_msgs/CMakeLists.txt",
+   "sha256": "7801caa1e64c02a2294a65bfa9f74d43ef20e5e8669b6fe6548278f0835b0c90",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss_msgs/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss_msgs/README.md",
+   "sha256": "cd727245f56d7836c83f6e074619ff80c7c43906e6dd797b424157129e9b543e",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/nomad_gnss_msgs/msg/GnssSignalQuality.msg",
+   "sha256": "430a2bdc03f3f9ee8bbc89acc6bd7b42fe4713ce76b9df8bddf3422eea2520f5",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss_msgs/msg/GnssSignalQuality.msg",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_gnss_msgs/package.xml",
+   "sha256": "52929a0c49f384f00a82f53d4cc6a896071463cbf8044e242188c6c26ca1766f",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_gnss_msgs/package.xml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/CMakeLists.txt",
+   "sha256": "7334fb31e66dfae3d93a620d492609fbd3ed3e926d6c78683d9aa7eef0b9d1c4",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/README.md",
+   "sha256": "af5c3b0ebffb31d73c18cc11f67a500173453e978a1d1524e87e27099b11abcc",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/README.md",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/README_업로드.md",
+   "sha256": "4a74bb56a70dd2cb4814ac96bf6dd54c6e830c2da66eaffa657d05cf25d5f4ae",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/nomad_localization/config/fusion.yaml",
+   "sha256": "ac62972342668fced81d89bf1d51b65315130066d39c20b84316546e3c6990dd",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/config/fusion.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/config/fusion_independent.yaml",
+   "sha256": "117b4ff69f5033b7ff48b842c87cbc5516b7d097749e82499d357c4441243dc6",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/config/fusion_independent.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/include/nomad_localization/gnss_drift.hpp",
+   "sha256": "3bf09ceb7ed3695ccbabedc4f60943418e5ec828c34a960fdd6cde05f93e5f3c",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/include/nomad_localization/gnss_drift.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/include/nomad_localization/heading_estimator.hpp",
+   "sha256": "882269dff3797a716ba997cd174f8d395aab3e35605f8b983b58a7e4386041a7",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/include/nomad_localization/heading_estimator.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/include/nomad_localization/localization_viewer.hpp",
+   "sha256": "d0ef6c738e2fb031e033ea546fffc8d428ad90e28bceb2be9a6dd428e9362755",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/include/nomad_localization/localization_viewer.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/include/nomad_localization/public_output.hpp",
+   "sha256": "32c93ccfa8f435d72dc2d678306ee42ef822e7fa049951197056a390e96a581a",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/include/nomad_localization/public_output.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/launch/basalt.launch.py",
+   "sha256": "fe0a2cdb78b5345e1c1e489c7a45def5d02d41495e5b6f974828a37e51a25f5c",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/launch/basalt.launch.py",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/package.xml",
+   "sha256": "859578ad808ecf1bf377cc3cc0e3b9af33d4cd20f1106576aa78109656f56b79",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/package.xml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/scripts/vio_supervisor.py",
+   "sha256": "6b6d75aedccfafbd705e2e63addb4cc996ebf7a7c562e29c7b30aaa6e97eae16",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/scripts/vio_supervisor.py",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/src/fusion_node.cpp",
+   "sha256": "5dcc17911cad9a8b9fb88e1bf47d4756d49c31fb27c7a8ade0450b9ee23fcb56",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/src/fusion_node.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/corrected_fallback.yaml",
+   "sha256": "64a2108a58eaecb9e875d0e4aa4cc8d9aba964d583c155cdd93823de1536ce80",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/corrected_fallback.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/gnss_correction.yaml",
+   "sha256": "f240284f60c66fc24d2548f00dd6e3425ad245ab2f861d135ea7d3cae1d3a672",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/gnss_correction.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/gnss_drift.yaml",
+   "sha256": "61cc5809b0cbc3e811657a579747678bc956a6d8e1ea52a979d33c20ae5926e7",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/gnss_drift.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/gnss_only.yaml",
+   "sha256": "04241d93f482f4dfc10a92317fc9297aa3e8f0baf1dbcf5dd9a214bca5d91f6e",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/gnss_only.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/heading_reset_viewer.yaml",
+   "sha256": "51f43924bbac9f3f6f1808d809232c89397748c4565c4ac4d851c670f1446e9e",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/heading_reset_viewer.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/initial_mag.yaml",
+   "sha256": "89b10ab4c8c256452817b6c334b3450e083004e8209188afdff8f20f644b47e0",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/initial_mag.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/initial_raw_yaw.yaml",
+   "sha256": "6702f2decc0288085bb83dd0794611a4760ef1315bca630cb8c0a9db4614dbc7",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/initial_raw_yaw.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/initial_zero.yaml",
+   "sha256": "bd36c091751122c73bcabb973ca4c4457b3aa2add463af9579b7b7a9ff2e8381",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/initial_zero.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/late_gnss.yaml",
+   "sha256": "b4452a11fcd4b66c7c5e76c24d4e029257cdd1bb59789714168abf3ad5b235e6",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/late_gnss.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/lifecycle.yaml",
+   "sha256": "36e208c4f9b49ceab24c04dbe6c3240ead00e07326f7228d59044ccb9df0f93e",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/lifecycle.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/low_rate_vio.yaml",
+   "sha256": "9bba80e2c6c4ec1b4bb11918fcbd5367a337f0cf54ec67aac602d50e587ad957",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/low_rate_vio.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/public_calibrated.yaml",
+   "sha256": "016359a1856c14c3f2d6ec999a39609b72c0fe93b0c8e61b84b7ddc1071f2dea",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/public_calibrated.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/public_uncalibrated.yaml",
+   "sha256": "be0cfc3cc2e2b9e9033fe64d265bfe41ba3e2eba179ee24a1bdb738ef19139df",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/public_uncalibrated.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/rejection.yaml",
+   "sha256": "396a185a8c70f3c048530b400cc58834b99a2a9af8b4db6a7a53a770457ebb3b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/rejection.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/vio_failure.yaml",
+   "sha256": "58c4c91b11a05368420b40a9008365acf36d31751f8a26f0d9b639662a43cd6f",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/vio_failure.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/config/vio_only.yaml",
+   "sha256": "eb49b5f5389ee16a224e59b455d591c0914ce2523d98a5c35b3060c9944d7d18",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/config/vio_only.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/drift_scenario.cpp",
+   "sha256": "9db1fd56f438528e447c30d69d8b86b400c86c44a46d95063c5cc56224ad5815",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/drift_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/fusion_scenario.cpp",
+   "sha256": "ea7836e148f5fc3133ebfe7c55d9086f6f12cf931554daf08ee42c1dbd658168",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/fusion_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/gnss_drift_test.cpp",
+   "sha256": "28ab6de0da10fa352f3422008bfa6e7fc849a5de277a798ef43c5b8bd46e244c",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/gnss_drift_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/heading_estimator_test.cpp",
+   "sha256": "1b4e598686b23eb6227d3214deb90e8ad1a6ea777749cc6ff835f3f759e33e94",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/heading_estimator_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/heading_reset_scenario.cpp",
+   "sha256": "bebd3e8233b605dc034f9107a607edaaf1741b311865c8ba0aee2f7f750a2ecd",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/heading_reset_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/localization_viewer_test.cpp",
+   "sha256": "40295a32cff82d1c74d34d17e86e97624c48d97e5cd60e9465388ec87fb30766",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/localization_viewer_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/public_output_scenario.cpp",
+   "sha256": "96c8b71732d2f26d0accbffae34fd479cddea627e5bcb7b0566db06e7ba3bfa0",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/public_output_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/public_output_test.cpp",
+   "sha256": "c29005b619b7cfa114bf5d0b47b6fa371010bd4898ebed64b2d67aa8c8bfd303",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/public_output_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/recording_replay.cpp",
+   "sha256": "5465ac5075eff83b4784fab12d8a1ab35b6a6090d205a34dc7b6a4de5611f10f",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/recording_replay.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_localization/test/vio_failure_scenario.cpp",
+   "sha256": "188892bacdc8c00a54674ebed377d83f2fb1036f431155cfafa68ad0d8a24e35",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_GNSS_20261112/nomad_localization/test/vio_failure_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_oak_cpp/CMakeLists.txt",
+   "sha256": "e71de93ee95f751e272e5a3a126505bacc9b90ea132b0b33c5dcd9a957d9f53b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_20261114/jetson/nomad_ws/src/nomad_oak_cpp/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_oak_cpp/README.md",
+   "sha256": "fe25b5a1392033235304af3cddd337f4627047aae163fad9bed43a77ebef6b2c",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/nomad_oak_cpp/package.xml",
+   "sha256": "6aa4ae2eb0734a4de7335f3f6fa91effc15e2e522ed0d8a137f0ae5b3d91e7bd",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_20261114/jetson/nomad_ws/src/nomad_oak_cpp/package.xml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_oak_cpp/src/imu_sync.hpp",
+   "sha256": "b8cce1fe4e1af937ecf6e66ccee942a96c86f6dd40554f3f372a9649e52e3bac",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_20261114/jetson/nomad_ws/src/nomad_oak_cpp/src/imu_sync.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_oak_cpp/src/oak_publisher.cpp",
+   "sha256": "331c1187a7f81e72eab14baa8453574b62a3d0855faa02e890432fd1b1ebd2a2",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_20261114/jetson/nomad_ws/src/nomad_oak_cpp/src/oak_publisher.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_oak_cpp/test/imu_sync_test.cpp",
+   "sha256": "6491726fb03a3fcef38d5ff86e4b039b349624575dfedcd1bd5d39c67fcc6df9",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_20261114/jetson/nomad_ws/src/nomad_oak_cpp/test/imu_sync_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_vio_supervisor/CMakeLists.txt",
+   "sha256": "c7866ec9523f3479f4a60f9ce3cf7f4fea74ec6503db0ea36db53008fd89f555",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/nomad_vio_supervisor/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_vio_supervisor/README.md",
+   "sha256": "d8eb82f4ec73bdf4e41d5969f668fafd5be2cd1c63883bd4ca3f108b2b35e64d",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/nomad_vio_supervisor/config/vio_supervisor.yaml",
+   "sha256": "707f3a7383238cdbd65c8cadd186427352a27b3feff12132bf2b5d24bed7c740",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/nomad_vio_supervisor/config/vio_supervisor.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_vio_supervisor/package.xml",
+   "sha256": "32bd1693dab8c2394fdc7a3d4808b992ece4b8478eedfee0549095ff247c708a",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/nomad_vio_supervisor/package.xml",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_vio_supervisor/src/vio_supervisor.cpp",
+   "sha256": "86fe95d07c9737cce388d0f13d99b348e0a8caf3864333f05be52b32920cbbe0",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/nomad_vio_supervisor/src/vio_supervisor.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_vio_supervisor/test/fake_basalt.sh",
+   "sha256": "56fdd69dd8a821af5aeb8bb52c382c1958f28f33ab0890f2e8394a0a9cc603d1",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/nomad_vio_supervisor/test/fake_basalt.sh",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_vio_supervisor/test/run_supervisor_scenario.sh",
+   "sha256": "a6ae7ce15c915f48a97cdb08b7c0043bf8c7c23b78d67faa657c0fabf5e79109",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/nomad_vio_supervisor/test/run_supervisor_scenario.sh",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_vio_supervisor/test/supervisor_scenario.cpp",
+   "sha256": "f0a54ce797b5b000a1ac195f909cc5499a9504d906d3ff1ebc7ec8b6ee21e3d2",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/수정본_VIO감지_20261111/nomad_vio_supervisor/test/supervisor_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_board_tools/COLCON_IGNORE",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origin": "/home/user/nomad_laptop_test_ws/logs/COLCON_IGNORE",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_board_tools/README.md",
+   "sha256": "c2bafcd2f8d9ff15537b17d0b43e5687aad54045de9212ffb0342272fb316ade",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/pi5_board_tools/monitor_probe/CMakeLists.txt",
+   "sha256": "c6f3498c9d5ba797e7699dd331605d3be90a5a0efcb75087cbc59dd3c368a02f",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/monitor_probe/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_board_tools/monitor_probe/jpeg_metadata.hpp",
+   "sha256": "b887f2cf1682892dd9c8e2fb3fb506b482770aa7cc8d36f7c68c4ecd50843096",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/monitor_probe/jpeg_metadata.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_board_tools/monitor_probe/monitor_probe.cpp",
+   "sha256": "6e9fd91ff79fb1c487383be06a26525c7af74fcf6d47417ea72e6f6353fa2258",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드패치_20261116/pi5/monitor_probe/patched/monitor_probe.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_board_tools/monitor_probe/monitor_probe.diff",
+   "sha256": "3753c6542ef9729ee369d5041f4acfb06ce0c6f7f76c21cee6c75a9de12213f1",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드패치_20261116/pi5/monitor_probe/monitor_probe.diff",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_board_tools/monitor_probe/test_passthrough.cpp",
+   "sha256": "c109e47d620dd60f7627e7069c1f08a396935cafdabfecea8ec93aea4ae9fd81",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/통합_실시간시험_20261106/monitor_probe/test_passthrough.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_board_tools/run_monitor.sh",
+   "sha256": "1f9c15125786afa7f03f786a69848e1cd2fa6a93183652d88832a691889e915d",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/보드코드_읽기_20261111/pi5/tools/visual_trial_20261106/run_monitor.sh",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/COLCON_IGNORE",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origin": "/home/user/nomad_laptop_test_ws/logs/COLCON_IGNORE",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/README.md",
+   "sha256": "2412a860f5bae6d95eadbc74583359a2f3e42becfa131ab12997a30b854974b3",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/README_업로드.md",
+   "sha256": "787b60f22117f4e99090c23da60c08f2e50fa2df1a3162c31475a596167c507d",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/build_on_pi5.sh",
+   "sha256": "4d49952d4fa9ff6db56280378abe3479c9f76c1cab85a75e6b506323c67adb2f",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/build_on_pi5.sh",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/fusion_test_swap.sh",
+   "sha256": "adc2b2734e3569cbf2f164de4e08bfa735987b3d9f3af974ebef51cb40c8057c",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/fusion_test_swap.sh",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/CMakeLists.txt",
+   "sha256": "7334fb31e66dfae3d93a620d492609fbd3ed3e926d6c78683d9aa7eef0b9d1c4",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/README.md",
+   "sha256": "af5c3b0ebffb31d73c18cc11f67a500173453e978a1d1524e87e27099b11abcc",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/README.md",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/config/fusion.yaml",
+   "sha256": "ac62972342668fced81d89bf1d51b65315130066d39c20b84316546e3c6990dd",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/config/fusion.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/config/fusion_independent.yaml",
+   "sha256": "117b4ff69f5033b7ff48b842c87cbc5516b7d097749e82499d357c4441243dc6",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/config/fusion_independent.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/include/nomad_localization/gnss_drift.hpp",
+   "sha256": "3bf09ceb7ed3695ccbabedc4f60943418e5ec828c34a960fdd6cde05f93e5f3c",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/include/nomad_localization/gnss_drift.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/include/nomad_localization/heading_estimator.hpp",
+   "sha256": "882269dff3797a716ba997cd174f8d395aab3e35605f8b983b58a7e4386041a7",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/include/nomad_localization/heading_estimator.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/include/nomad_localization/localization_viewer.hpp",
+   "sha256": "d0ef6c738e2fb031e033ea546fffc8d428ad90e28bceb2be9a6dd428e9362755",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/include/nomad_localization/localization_viewer.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/include/nomad_localization/public_output.hpp",
+   "sha256": "32c93ccfa8f435d72dc2d678306ee42ef822e7fa049951197056a390e96a581a",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/include/nomad_localization/public_output.hpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/launch/basalt.launch.py",
+   "sha256": "fe0a2cdb78b5345e1c1e489c7a45def5d02d41495e5b6f974828a37e51a25f5c",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/launch/basalt.launch.py",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/package.xml",
+   "sha256": "859578ad808ecf1bf377cc3cc0e3b9af33d4cd20f1106576aa78109656f56b79",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/package.xml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/scripts/vio_supervisor.py",
+   "sha256": "6b6d75aedccfafbd705e2e63addb4cc996ebf7a7c562e29c7b30aaa6e97eae16",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/scripts/vio_supervisor.py",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/src/fusion_node.cpp",
+   "sha256": "844ef2c5ae47fff2d26c7aaf743d2b7d07f657dea5333d4c052e11a96f5ff1ae",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/src/fusion_node.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/corrected_fallback.yaml",
+   "sha256": "64a2108a58eaecb9e875d0e4aa4cc8d9aba964d583c155cdd93823de1536ce80",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/corrected_fallback.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/gnss_correction.yaml",
+   "sha256": "f240284f60c66fc24d2548f00dd6e3425ad245ab2f861d135ea7d3cae1d3a672",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/gnss_correction.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/gnss_drift.yaml",
+   "sha256": "61cc5809b0cbc3e811657a579747678bc956a6d8e1ea52a979d33c20ae5926e7",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/gnss_drift.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/gnss_only.yaml",
+   "sha256": "04241d93f482f4dfc10a92317fc9297aa3e8f0baf1dbcf5dd9a214bca5d91f6e",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/gnss_only.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/heading_reset_viewer.yaml",
+   "sha256": "51f43924bbac9f3f6f1808d809232c89397748c4565c4ac4d851c670f1446e9e",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/heading_reset_viewer.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/initial_mag.yaml",
+   "sha256": "89b10ab4c8c256452817b6c334b3450e083004e8209188afdff8f20f644b47e0",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/initial_mag.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/initial_raw_yaw.yaml",
+   "sha256": "6702f2decc0288085bb83dd0794611a4760ef1315bca630cb8c0a9db4614dbc7",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/initial_raw_yaw.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/initial_zero.yaml",
+   "sha256": "bd36c091751122c73bcabb973ca4c4457b3aa2add463af9579b7b7a9ff2e8381",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/initial_zero.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/late_gnss.yaml",
+   "sha256": "b4452a11fcd4b66c7c5e76c24d4e029257cdd1bb59789714168abf3ad5b235e6",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/late_gnss.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/lifecycle.yaml",
+   "sha256": "36e208c4f9b49ceab24c04dbe6c3240ead00e07326f7228d59044ccb9df0f93e",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/lifecycle.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/low_rate_vio.yaml",
+   "sha256": "9bba80e2c6c4ec1b4bb11918fcbd5367a337f0cf54ec67aac602d50e587ad957",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/low_rate_vio.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/public_calibrated.yaml",
+   "sha256": "016359a1856c14c3f2d6ec999a39609b72c0fe93b0c8e61b84b7ddc1071f2dea",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/public_calibrated.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/public_uncalibrated.yaml",
+   "sha256": "be0cfc3cc2e2b9e9033fe64d265bfe41ba3e2eba179ee24a1bdb738ef19139df",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/public_uncalibrated.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/rejection.yaml",
+   "sha256": "396a185a8c70f3c048530b400cc58834b99a2a9af8b4db6a7a53a770457ebb3b",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/rejection.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/vio_failure.yaml",
+   "sha256": "58c4c91b11a05368420b40a9008365acf36d31751f8a26f0d9b639662a43cd6f",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/vio_failure.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/config/vio_only.yaml",
+   "sha256": "eb49b5f5389ee16a224e59b455d591c0914ce2523d98a5c35b3060c9944d7d18",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/config/vio_only.yaml",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/drift_scenario.cpp",
+   "sha256": "9db1fd56f438528e447c30d69d8b86b400c86c44a46d95063c5cc56224ad5815",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/drift_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/fusion_scenario.cpp",
+   "sha256": "ea7836e148f5fc3133ebfe7c55d9086f6f12cf931554daf08ee42c1dbd658168",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/fusion_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/gnss_drift_test.cpp",
+   "sha256": "28ab6de0da10fa352f3422008bfa6e7fc849a5de277a798ef43c5b8bd46e244c",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/gnss_drift_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/heading_estimator_test.cpp",
+   "sha256": "1b4e598686b23eb6227d3214deb90e8ad1a6ea777749cc6ff835f3f759e33e94",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/heading_estimator_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/heading_reset_scenario.cpp",
+   "sha256": "bebd3e8233b605dc034f9107a607edaaf1741b311865c8ba0aee2f7f750a2ecd",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/heading_reset_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/localization_viewer_test.cpp",
+   "sha256": "40295a32cff82d1c74d34d17e86e97624c48d97e5cd60e9465388ec87fb30766",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/localization_viewer_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/public_output_scenario.cpp",
+   "sha256": "96c8b71732d2f26d0accbffae34fd479cddea627e5bcb7b0566db06e7ba3bfa0",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/public_output_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/public_output_test.cpp",
+   "sha256": "c29005b619b7cfa114bf5d0b47b6fa371010bd4898ebed64b2d67aa8c8bfd303",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/public_output_test.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/recording_replay.cpp",
+   "sha256": "5465ac5075eff83b4784fab12d8a1ab35b6a6090d205a34dc7b6a4de5611f10f",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/recording_replay.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/nomad_localization/test/vio_failure_scenario.cpp",
+   "sha256": "188892bacdc8c00a54674ebed377d83f2fb1036f431155cfafa68ad0d8a24e35",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/nomad_localization/test/vio_failure_scenario.cpp",
+   "note": ""
+  },
+  {
+   "path": "src/pi5_fusion_test_kit/peek_status.sh",
+   "sha256": "7de9184de3dd5068f89bf7dc33f69ba65c20eebe79644aae3ae0b18f6e482a4f",
+   "origin": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106/pi5_fusion_test_kit/peek_status.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/README.md",
+   "sha256": "e29e9b32bf43bd95e73415f9af8066d056bcac23951a6f6cc724dfb7acf84adc",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "tools/bag_shift_replay/CMakeLists.txt",
+   "sha256": "1d326044e1b45f3572df165db78b9666b3b057ace272b22a04d5fdb20fbbcc6b",
+   "origin": "/home/user/nomad_laptop_test_ws/src/nomad_bag_shift_replay/CMakeLists.txt",
+   "note": ""
+  },
+  {
+   "path": "tools/bag_shift_replay/README.md",
+   "sha256": "7af5e9bc738351fdff6f82afbcecae07b0eddf253324a80cfab422379173a237",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "tools/bag_shift_replay/bag_shift_replay.cpp",
+   "sha256": "43db5a4225a413992345c35202ba82f1df269b9e3a384ec6eaab2b771f5f6ba4",
+   "origin": "/home/user/nomad_laptop_test_ws/src/nomad_bag_shift_replay/bag_shift_replay.cpp",
+   "note": ""
+  },
+  {
+   "path": "tools/bag_shift_replay/package.xml",
+   "sha256": "1ddbea1e12f3ae770b20767eedddc27292e51c0b27d151494ab60ee20714aeb5",
+   "origin": "/home/user/nomad_laptop_test_ws/src/nomad_bag_shift_replay/package.xml",
+   "note": ""
+  },
+  {
+   "path": "tools/board_cleanup/0_한번에_정리.sh",
+   "sha256": "73f923071e47c786734dbf4f5d123b389995f9fbe539845e3e2ec74bc65f79c9",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/0_한번에_정리.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/board_cleanup/1_보드데이터_미리보기.sh",
+   "sha256": "b978207ad26ea84d57327d177e270d6af1935bb7273afd4128075ba0e716518d",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/1_보드데이터_미리보기.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/board_cleanup/2_보드데이터_삭제.sh",
+   "sha256": "e4ea744f6abd550ae1fd80c5a4ffb80d982e7156db59683e49ddab57ea2e8e16",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/2_보드데이터_삭제.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/board_cleanup/3_Jetson_되돌리기_미리보기.sh",
+   "sha256": "55e3ffdccc89eee547d713cb205a189d798214e9300502adafa24eb5f12ab686",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/3_Jetson_되돌리기_미리보기.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/board_cleanup/4_Jetson_되돌리기_실행.sh",
+   "sha256": "6c02ea68a38a318b36bb1159bdb7c4da799934dc7fde9bfdbfa36ee18beb2ef0",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/4_Jetson_되돌리기_실행.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/board_cleanup/README.md",
+   "sha256": "a11acd15196cc0ad235a446136c3c38ccf6178fc845bb02509f5073a92c4ff79",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "tools/board_cleanup/_jetson되돌리기.sh",
+   "sha256": "b48f8bb2d6e8779a7b58e30d7ddfd94566967271d63d67ae985961805bd41df9",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/_jetson되돌리기.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/board_cleanup/_보드데이터.sh",
+   "sha256": "f893e2049c003a8cc4ef7dc792db7cba405fef767d3718095c55aab284f045e1",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/_보드데이터.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/board_cleanup/공통.sh",
+   "sha256": "cd043e147a5526d737f73cfef3ab567313f2594cef659238df5c82b25818bf88",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/공통.sh",
+   "note": "예시 주소를 nvidia@<JETSON_IP>로 바꿈"
+  },
+  {
+   "path": "tools/board_cleanup/사용법.txt",
+   "sha256": "e37c84e277fab55217acfc0b777b21d2f436b44dd6859292ddccffd53bd99f28",
+   "origin": "/home/user/Desktop/NOMAD_보드정리/사용법.txt",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_recording/README.md",
+   "sha256": "07185c3b2618023435fb8556a708fdb668d56934ac2eaa4235c178fc7f7587d8",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "tools/jetson_recording/SSD_README.md",
+   "sha256": "85e42e84b8131b66be21c5ec73991ccd879cfd83ed58bac97b19f3423a914370",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/SSD_README.md",
+   "note": "SSD 이름표를 <SSD_LABEL>로 바꿈"
+  },
+  {
+   "path": "tools/jetson_recording/extract_final.py",
+   "sha256": "4b9084c8257cf39ffd3f170f18c5abcd0084dc2e172c869cb2dc4d65aca2bcaa",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/extract_final.py",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_recording/record.sh",
+   "sha256": "9d93d6423a54d10abba2dc86e1c805bf1d20699d154cd17c75ccbe4f46aa087b",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/record.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_recording/start_sensors.sh",
+   "sha256": "c77bf62b3324f264d83da083d78014ad358c08bbd74691891d1e8609fbf930db",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/start_sensors.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_recording/status.sh",
+   "sha256": "6352ca76c7b332c44af10964f8645a7409bd352646ea4947be3dd8a452047dec",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/status.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_recording/stop_record.sh",
+   "sha256": "befe265f3213b6c9e136d1fcbc82233e471f4408410097ef481a535b2d5fc19d",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/stop_record.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_recording/stop_sensors.sh",
+   "sha256": "cd8e24e38b12c8f5992d9b1f45defa82928dbb232c43253d04fa85a3e4ab6953",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/stop_sensors.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_recording/trim_bag.py",
+   "sha256": "f44027557609e4334432202fdc68079f0353ee0f7cf371fc4d6c6c65d2353f11",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/trim_bag.py",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_ssd/README.md",
+   "sha256": "d311dbfd5657fa6ea65029d9fd87081f76690d95c19ad032a3550abad77c2866",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "tools/jetson_ssd/move_to_ssd.sh",
+   "sha256": "c439590fe4a7d21e698833534ce98842a4e7a3d667ddfd407ea4dbc788c555a8",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/move_to_ssd.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/jetson_ssd/restore_to_emmc.sh",
+   "sha256": "fe5a3913a58131f25e1ee1a8491d5cceb338382359d666b8085ea2f2a80cc5db",
+   "origin": "/home/user/Documents/ChatGPT/lig 프로젝트/관련자료/센서녹화_20261114/restore_to_emmc.sh",
+   "note": "SSD 이름표를 <SSD_LABEL>로 바꿈"
+  },
+  {
+   "path": "tools/laptop_replay/README.md",
+   "sha256": "99d8856ac80bdf1a26c0045c8a8721a4d111c6cbe6d0411d6269cd106430e069",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "tools/laptop_replay/gnss_windowxy/run_fusion_replay.sh",
+   "sha256": "2ff16d9c12ea32236ff8880d0f335be6c529814246843527504ca9008c3eaeac",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_drift_ws/tools/run_fusion_replay.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_replay/gnss_windowxy/run_fusion_replay_cal.sh",
+   "sha256": "fd436831d0e97e642da59791d1e26a4723da7696f3126496125e6f395dfb3b74",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/tools/run_fusion_replay_cal.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_replay/run_vio_laptop.sh",
+   "sha256": "afb3f214642ad1eb03794a27d2ebccba29e0ea5bb1a5a9643d4efb5fa6e0b712",
+   "origin": "/home/user/nomad_laptop_test_ws/tools/run_vio_laptop.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_replay/vio_pi5/empty_fastdds.xml",
+   "sha256": "52a64a235f1790a7b82adf6a8f5199f235bfc977f5c55441099055f1a2b72547",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/empty_fastdds.xml",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_replay/vio_pi5/run_basalt_laptop.sh",
+   "sha256": "197b067d3b271f31869e3f6575ae61690a9810eb1579f9806ab3ac5c9cf52c2f",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/run_basalt_laptop.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_replay/vio_pi5/run_fusion_only_replay.sh",
+   "sha256": "0174e993c59c7e478fea66b30d20594d32217810a27b78c59014dfb846f21646",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/run_fusion_only_replay.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_replay/vio_pi5/run_fusion_replay_pi5.sh",
+   "sha256": "7a9c56677d46e233cbdeb9115e31785860990fea5b818942e3d6cfa42dab564f",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/run_fusion_replay_pi5.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/README.md",
+   "sha256": "894f8c49fad7f1faa05985ec41c77b64b2d2c1a81c5e8925b9517e2e332e237c",
+   "origin": null,
+   "note": "작성: 업로드용 문서"
+  },
+  {
+   "path": "tools/laptop_viewer/compose_vio_video.py",
+   "sha256": "fe6f96135e265e498c35de112888d74b2d4048073587fdc769417820162b1386",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/compose_vio_video.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/fusion_playback_view.py",
+   "sha256": "ea1023abb927ccd00f59906247570b08daf448c6710ee40919b1a2333eb78ba0",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_drift_ws/tools/fusion_playback_view.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/gate_slider_template.html",
+   "sha256": "9a0670447644dcbeea04d9a93c6ee85fe51bf573a07211ccb23b71626540e01d",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/gate_slider_template.html",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/live_fusion_view.py",
+   "sha256": "af65755be73984445c597aa8bf3be0e74f66c8161b7575b495f8eb70e7447e18",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_drift_ws/tools/live_fusion_view.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/live_fusion_view_mag.py",
+   "sha256": "b6749f869df7709251d06269567d84844ecdfe84da467c0aad0811544cf6f6ae",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_drift_ws/tools/live_fusion_view_mag.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/make_gate_slider_html.py",
+   "sha256": "47f5e4f958e034abde5b133424a66dcd3c0b736e865aa044440cfb8cc5fc951d",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/make_gate_slider_html.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/make_gate_tuner_html.py",
+   "sha256": "4a26e27d706ba40acf039a9e90f257612b7036fae8da202ce5f19ef5a70fcf6c",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/make_gate_tuner_html.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/make_localization_video.py",
+   "sha256": "d577218d3e2cf2b62249b33c5dfbfe195a0c5b56254cdb6dcaf03a61d5dbce02",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_drift_ws/tools/make_localization_video.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/make_replay_html.py",
+   "sha256": "9b5bf102f188a4143f80bb3fa9abe91b023804c801cd69bdaf654fc637bac8d2",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/make_replay_html.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/plot_matrix_vio.py",
+   "sha256": "7b3c678c04b8f1b47649c06e8e466c8b757018727a6ae9f156b4418cf08d5e05",
+   "origin": "/home/user/nomad_laptop_test_ws/tools/plot_matrix_vio.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/plot_replay_png.py",
+   "sha256": "11d06cb9188286251aa81d90c48c361d92c720487f9081e564d68b7dbe3f09a1",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/plot_replay_png.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/replay_view_template.html",
+   "sha256": "1ba9130672e2be126916ea0f896785151d4a5d25763e515f971a212916fdeafe",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/vio_pi5_ws/tools/replay_view_template.html",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/tester/pi5_fusion_off.sh",
+   "sha256": "86878b77ad425d3e64119676d3e9030c4852f1a63bae014d6ccede544d828dd7",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/tools/tester/pi5_fusion_off.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/tester/pi5_fusion_on.sh",
+   "sha256": "50e24e1d61d6804739831969716d1b0a0e220742a48dafaa6c551aeaf1df9d59",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/tools/tester/pi5_fusion_on.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/tester/pi5_fusion_status.sh",
+   "sha256": "73030ca245d43c6ebca7b39815a19239a64447a940b0651147458f6506c8d16b",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/tools/tester/pi5_fusion_status.sh",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/tester/relay_feed_test.py",
+   "sha256": "fdc1b3db6aa16642566a350de86eb5e98d37a043a7b0e84624d51c69bafd521b",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/tools/tester/relay_feed_test.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/tester/vio_fusion_tester.py",
+   "sha256": "448c6ae0ecb4769084e8273695c16ab7686333c934ae1e818822cd031ef94de5",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/tools/tester/vio_fusion_tester.py",
+   "note": ""
+  },
+  {
+   "path": "tools/laptop_viewer/windowxy_field_view.py",
+   "sha256": "2037fba2660c7d9524fefa426c9004c9e8d49e80d8374d3efb70da444619bb72",
+   "origin": "/home/user/nomad_laptop_test_ws/forks/gnss_windowxy_ws/tools/windowxy_field_view.py",
+   "note": ""
+  },
+  {
+   "path": "src/nomad_interfaces/msg/GnssQuality.msg",
+   "sha256": "7182dfcee5560f71b0cd707da99893c2f7c82f3726d1aca50d84bcff48cab9b0",
+   "origin": "관련자료/보드코드_읽기_20261111/pi5/src/nomad_interfaces/msg/GnssQuality.msg",
+   "note": "Pi5 11-11 사본 그대로. nomad_gnss·nomad_localization 빌드에 필요해 추가(CMakeLists 한 줄·README 절 추가)"
+  }
+ ]
+}

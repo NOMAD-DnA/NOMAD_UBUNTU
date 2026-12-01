@@ -1,0 +1,156 @@
+diff -ruN -x thirdparty -x doc a/basalt/CMakeLists.txt b/basalt/CMakeLists.txt
+--- a/basalt/CMakeLists.txt	2026-12-01 13:23:56.699374080 +0900
++++ b/basalt/CMakeLists.txt	2026-10-21 16:29:47.175171206 +0900
+@@ -398,70 +398,12 @@
+ #target_compile_definitions(basalt PUBLIC BASALT_DISABLE_ASSERTS)
+ 
+ 
+-add_executable(basalt_calibrate src/calibrate.cpp src/calibration/cam_calib.cpp)
+-target_link_libraries(basalt_calibrate basalt pangolin basalt::cli11)
+-
+-add_executable(basalt_calibrate_imu src/calibrate_imu.cpp src/calibration/cam_imu_calib.cpp)
+-target_link_libraries(basalt_calibrate_imu basalt pangolin basalt::cli11)
+-
+-
+-add_executable(basalt_vio_sim src/vio_sim.cpp)
+-target_link_libraries(basalt_vio_sim basalt pangolin basalt::cli11)
+-
+-add_executable(basalt_mapper_sim src/mapper_sim.cpp)
+-target_link_libraries(basalt_mapper_sim basalt pangolin basalt::cli11)
+-
+-# mapper sim native doesn't use template free interface
+-if(BASALT_INSTANTIATIONS_DOUBLE)
+-  add_executable(basalt_mapper_sim_naive src/mapper_sim_naive.cpp)
+-  target_link_libraries(basalt_mapper_sim_naive basalt pangolin basalt::cli11)
+-endif()
+-
+-add_executable(basalt_mapper src/mapper.cpp)
+-target_link_libraries(basalt_mapper basalt pangolin basalt::cli11)
+-
+-
+-add_executable(basalt_opt_flow src/opt_flow.cpp)
+-target_link_libraries(basalt_opt_flow basalt pangolin basalt::cli11)
+-
+-add_executable(basalt_vio src/vio.cpp)
+-target_link_libraries(basalt_vio basalt pangolin basalt::cli11)
+-
+-add_executable(basalt_time_alignment src/time_alignment.cpp)
+-target_link_libraries(basalt_time_alignment basalt pangolin basalt::cli11)
+-
+-add_executable(basalt_kitti_eval src/kitti_eval.cpp)
+-target_link_libraries(basalt_kitti_eval basalt::basalt-headers basalt::cli11)
+-
+-find_package(realsense2 QUIET)
+-if(realsense2_FOUND)
+-  add_library(basalt_rs_t265 SHARED src/device/rs_t265.cpp)
+-  target_link_libraries(basalt_rs_t265 basalt realsense2::realsense2)
+-
+-  add_executable(basalt_rs_t265_record src/rs_t265_record.cpp src/device/rs_t265.cpp)
+-  target_link_libraries(basalt_rs_t265_record basalt realsense2::realsense2 pangolin basalt::cli11 basalt::opencv)
+-
+-  add_executable(basalt_rs_t265_vio src/rs_t265_vio.cpp src/device/rs_t265.cpp)
+-  target_link_libraries(basalt_rs_t265_vio basalt realsense2::realsense2 pangolin basalt::cli11)
+-endif()
+-
+-
+-
+-install(TARGETS basalt_calibrate basalt_calibrate_imu basalt_vio_sim basalt_mapper_sim basalt_mapper basalt_opt_flow basalt_vio basalt_kitti_eval basalt_time_alignment basalt
+-  EXPORT BasaltTargets
+-  RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/bin
++# Pi ROS-only library build: estimator math unchanged.
++install(TARGETS basalt EXPORT BasaltTargets
+   LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
+   INCLUDES ${CMAKE_INSTALL_INCLUDEDIR})
+ 
+-if(BASALT_INSTANTIATIONS_DOUBLE)
+-  install(TARGETS basalt_mapper_sim_naive
+-    EXPORT BasaltTargets
+-    RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/bin
+-    LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
+-    ARCHIVE DESTINATION ${CMAKE_INSTALL_PREFIX}/lib)
+-endif()
+-
+ install(DIRECTORY include/
+   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+ 
+@@ -514,9 +456,11 @@
+ macro(install)
+ endmacro()
+ # Include subproject (or any other CMake code) with "disabled" install().
+-enable_testing()
+-add_subdirectory(thirdparty/basalt-headers/test)
+-add_subdirectory(test)
++if(BUILD_TESTING)
++  enable_testing()
++  add_subdirectory(thirdparty/basalt-headers/test)
++  add_subdirectory(test)
++endif()
+ # Restore original install() behavior.
+ macro(install)
+   _install(${ARGN})
+diff -ruN -x thirdparty -x doc a/basalt/src/utils/keypoints.cpp b/basalt/src/utils/keypoints.cpp
+--- a/basalt/src/utils/keypoints.cpp	2026-12-01 13:23:56.710443356 +0900
++++ b/basalt/src/utils/keypoints.cpp	2026-10-21 16:29:47.177171244 +0900
+@@ -55,7 +55,7 @@
+ const int HALF_PATCH_SIZE = 15;
+ const int EDGE_THRESHOLD = 19;
+ 
+-const static char pattern_31_x_a[256] = {
++const static signed char pattern_31_x_a[256] = {
+     8,   4,   -11, 7,   2,   1,   -2,  -13, -13, 10,  -13, -11, 7,   -4,  -13,
+     -9,  12,  -3,  -6,  11,  4,   5,   3,   -8,  -2,  -13, -7,  -4,  -10, 5,
+     5,   1,   9,   4,   2,   -4,  -8,  4,   0,   -13, -3,  -6,  8,   0,   7,
+@@ -75,7 +75,7 @@
+     2,   -1,  9,   11,  3,   -1,  3,   -13, 5,   8,   7,   -10, 7,   9,   7,
+     -1};
+ 
+-const static char pattern_31_y_a[256] = {
++const static signed char pattern_31_y_a[256] = {
+     -3,  2,   9,   -12, -13, -7,  -10, -13, -3,  4,   -8,  7,   7,   -5,  2,
+     0,   -6,  6,   -13, -13, 7,   -3,  -7,  -7,  11,  12,  3,   2,   -12, -12,
+     -6,  0,   11,  7,   -1,  -12, -5,  11,  -8,  -2,  -2,  9,   12,  9,   -5,
+@@ -95,7 +95,7 @@
+     7,   -6,  5,   -3,  0,   4,   -6,  0,   8,   9,   -4,  4,   3,   -7,  0,
+     -6};
+ 
+-const static char pattern_31_x_b[256] = {
++const static signed char pattern_31_x_b[256] = {
+     9,   7,  -8, 12,  2,   1,  -2,  -11, -12, 11,  -8,  -9,  12,  -3,  -12, -7,
+     12,  -2, -4, 12,  5,   10, 6,   -6,  -1,  -8,  -5,  -3,  -6,  6,   7,   4,
+     11,  4,  4,  -2,  -7,  9,  1,   -8,  -2,  -4,  10,  1,   11,  -11, 12,  -6,
+@@ -113,7 +113,7 @@
+     3,   11, 7,  12,  -3,  4,  2,   -8,  -11, -11, 11,  1,   -9,  -6,  -8,  8,
+     3,   -1, 11, 12,  3,   0,  4,   -10, 12,  9,   8,   -10, 12,  10,  12,  0};
+ 
+-const static char pattern_31_y_b[256] = {
++const static signed char pattern_31_y_b[256] = {
+     5,   -12, 2,   -13, 12,  6,   -4,  -8,  -9,  9,   -9,  12,  6,   0,  -3,
+     5,   -1,  12,  -8,  -8,  1,   -3,  12,  -2,  -10, 10,  -3,  7,   11, -7,
+     -1,  -5,  -13, 12,  4,   7,   -10, 12,  -13, 2,   3,   -9,  7,   3,  -10,
+diff -ruN -x thirdparty -x doc a/basalt/src/vi_estimator/nfr_mapper.cpp b/basalt/src/vi_estimator/nfr_mapper.cpp
+--- a/basalt/src/vi_estimator/nfr_mapper.cpp	2026-12-01 13:23:56.710556183 +0900
++++ b/basalt/src/vi_estimator/nfr_mapper.cpp	2026-10-30 23:53:24.651291346 +0900
+@@ -1,3 +1,4 @@
++#pragma GCC diagnostic ignored "-Warray-bounds"
+ /**
+ BSD 3-Clause License
+ 
+diff -ruN -x thirdparty -x doc a/basalt/src/vi_estimator/sqrt_keypoint_vio.cpp b/basalt/src/vi_estimator/sqrt_keypoint_vio.cpp
+--- a/basalt/src/vi_estimator/sqrt_keypoint_vio.cpp	2026-12-01 13:23:56.710654113 +0900
++++ b/basalt/src/vi_estimator/sqrt_keypoint_vio.cpp	2026-10-04 12:35:02.000000000 +0900
+@@ -162,7 +162,13 @@
+     const Vec3 gyro_cov = calib.dicrete_time_gyro_noise_std().array().square();
+ 
+     typename ImuData<Scalar>::Ptr data = popFromImuDataQueue();
+-    BASALT_ASSERT_MSG(data, "first IMU measurment is nullptr");
++    if (!data) {
++      if (out_vis_queue) out_vis_queue->push(nullptr);
++      if (out_marg_queue) out_marg_queue->push(nullptr);
++      if (out_state_queue) out_state_queue->push(nullptr);
++      finished = true;
++      return;
++    }
+ 
+     data->accel = calib.calib_accel_bias.getCalibrated(data->accel);
+     data->gyro = calib.calib_gyro_bias.getCalibrated(data->gyro);

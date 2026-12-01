@@ -1,0 +1,10 @@
+{
+  "files_sha256": {
+    "monitor.py": "445debfe0e2c24953af4ba3a3efc4ab3f46b99a02528f9aea2577e275300c9e1",
+    "heading_indicator.py": "42281b42d35baeccb217c4beb68a31a92071581597d4499789a21997adfa1273",
+    "README.md": "72ddb205ea819e4e2f07432c9f9eaf5fee271a9ae4fa7996d3dad75864f98298"
+  },
+  "archive": "/home/user/Documents/ChatGPT/lig 프로젝트/handoff/NOMAD_실물시험앱_20261106.zip",
+  "shared_archive": "/home/user/samba/shared/NOMAD_모듈별_통합_20261104/NOMAD_실물시험앱_20261106.zip",
+  "shared_previous_release_differences": []
+}

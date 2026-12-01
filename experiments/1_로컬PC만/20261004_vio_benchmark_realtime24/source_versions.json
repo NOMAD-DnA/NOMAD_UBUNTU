@@ -1,0 +1,42 @@
+{
+  "vins": {
+    "path": "/home/user/vins_ws/src/VINS-Fusion-ROS2-humble-arm",
+    "commit": "ff167b7933a7389ee0b57659c21475599bdc92a5",
+    "tracked_diff": "config/vins_rviz_config.rviz        | 21 +++++++++++++++++++++\n loop_fusion/src/parameters.h        |  2 +-\n loop_fusion/src/pose_graph_node.cpp |  9 +++++----\n vins/launch/vins_rviz.launch.xml    |  9 +++++----\n vins/src/KITTIOdomTest.cpp          |  2 +-\n vins/src/rosNodeTest.cpp            |  9 +++++----\n vins/src/utility/visualization.h    |  2 +-\n 7 files changed, 39 insertions(+), 15 deletions(-)"
+  },
+  "orb_wrapper": {
+    "path": "/home/user/orb3_ws/src/orbslam3_ros2",
+    "commit": "00c54335ccc010d74c1e24e336aa817604124947",
+    "tracked_diff": "CMakeLists.txt | 81 ++++++++++++++++------------------------------------------\n package.xml    |  4 +++\n 2 files changed, 26 insertions(+), 59 deletions(-)"
+  },
+  "orb_core": {
+    "path": "/home/user/orb3_ws/src/ORB_SLAM3",
+    "commit": "4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4",
+    "tracked_diff": "CMakeLists.txt        | 4 ++--\n include/LoopClosing.h | 2 +-\n src/Settings.cc       | 3 ++-\n src/System.cc         | 3 +++\n 4 files changed, 8 insertions(+), 4 deletions(-)"
+  },
+  "openvins": {
+    "path": "/home/user/ws/openvins_ws/src/open_vins",
+    "commit": "69488123ed9362dd44b6f28e7f4680abbff1442b",
+    "tracked_diff": "ov_msckf/launch/subscribe.launch.py    | 6 ++++--\n ov_msckf/src/ros/ROS2Visualizer.h      | 6 +++---\n ov_msckf/src/ros/ROSVisualizerHelper.h | 2 +-\n 3 files changed, 8 insertions(+), 6 deletions(-)"
+  },
+  "basalt": {
+    "path": "/home/user/ws/basalt_ws/src/basalt_ros",
+    "commit": "1264f86cfa32ff9dc3be94a295d6bab11d74dd75",
+    "tracked_diff": "CMakeLists.txt                                |  1 +\n include/basalt_ros/imu_subscriber.hpp         |  2 +-\n include/basalt_ros/optical_flow_publisher.hpp |  2 ++\n include/basalt_ros/vio_backend.hpp            |  2 ++\n include/basalt_ros/vio_frontend.hpp           |  2 ++\n src/optical_flow_publisher.cpp                |  8 ++++++++\n src/vio_backend.cpp                           | 12 ++++++++++++\n src/vio_frontend.cpp                          |  8 ++++++++\n src/viz_flow_node.cpp                         |  2 +-\n 9 files changed, 37 insertions(+), 2 deletions(-)"
+  },
+  "rovio": {
+    "path": "/home/user/ws/rovio_ws/src/rovio_ros2",
+    "commit": "ff9b20e6801e9488cefc33d1a47821b8a009acea",
+    "tracked_diff": "rovio/CMakeLists.txt              |  2 ++\n rovio/launch/rovio_node.launch.py |  1 +\n rovio/lightweight_filtering       |  0\n rovio/src/rovio_node.cpp          | 26 +++++++++++++++++++++++---\n 4 files changed, 26 insertions(+), 3 deletions(-)"
+  },
+  "kimera_wrapper": {
+    "path": "/home/user/ws/kimera_ros2_ws/src/Kimera-VIO-ROS2",
+    "commit": "c5bb5bdafb91a9600020607400c3a3171bb5b87e",
+    "tracked_diff": "kimera_vio_ros/CMakeLists.txt                        | 8 ++++----\n kimera_vio_ros/launch/kimera_vio_ros.launch.py       | 2 +-\n kimera_vio_ros/launch/kimera_vio_ros_euroc.launch.py | 2 +-\n 3 files changed, 6 insertions(+), 6 deletions(-)"
+  },
+  "kimera_core": {
+    "path": "/home/user/ws/kimera_ros2_ws/deps_src/Kimera-VIO",
+    "commit": "ce8c59b7b273ab5ac29db7e5572e1623760e19c7",
+    "tracked_diff": "include/kimera-vio/mesh/MeshOptimization.h | 1 +\n include/kimera-vio/utils/UtilsNumerical.h  | 2 ++\n src/frontend/RgbdCamera.cpp                | 1 +\n 3 files changed, 4 insertions(+)"
+  }
+}
