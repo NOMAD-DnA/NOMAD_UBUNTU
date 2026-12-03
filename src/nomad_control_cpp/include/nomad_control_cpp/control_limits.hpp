@@ -1,11 +1,17 @@
 #pragma once
 
+#include <chrono>
+
 // Shared safety limits for the controller, raw state machine, planning guard and GUI bridge.
 // Change a value here once instead of editing matching literals in several files.
 namespace nomad::limits {
 
 // Hard ERPM ceiling for any raw or planning motor command.
 inline constexpr double kMotorMaxErpm = 1850.0;
+
+// 제어 타이머 주기(50 Hz). 타이머, 종료 시 정지 출력 대기, 속도 피드백 첫 tick의 dt가 이 값을 씁니다.
+inline constexpr std::chrono::milliseconds kControlTick{20};
+inline constexpr double kControlTickS = kControlTick.count() / 1000.0;
 
 // A command or telemetry stamp may be this far in the future (clock skew allowance).
 inline constexpr double kFutureStampToleranceS = 0.05;

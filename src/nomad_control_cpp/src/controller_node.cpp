@@ -226,7 +226,7 @@ public:
 #ifdef NOMAD_ENABLE_PLANNING
         setupPlanning();
 #endif
-        timer_ = create_wall_timer(chrono::milliseconds(20), [this]() { controlTick(); });
+        timer_ = create_wall_timer(limits::kControlTick, [this]() { controlTick(); });
         if (commissioning_)
             RCLCPP_INFO(get_logger(), "mode=commission; raw units; trial_max_duration=%.2fs; continuous MANUAL supported; servo_center=%.3f is an unmeasured candidate",
                         raw_options_.max_duration_s, raw_options_.servo_center);
@@ -254,7 +254,7 @@ public:
         activeStop("node shutting down");
         for (int i = 0; i < 5 && rclcpp::ok(); ++i) {
             try { releaseMotor(); } catch (...) { break; }
-            if (activeOwnsOutput()) this_thread::sleep_for(chrono::milliseconds(20));
+            if (activeOwnsOutput()) this_thread::sleep_for(limits::kControlTick);
         }
         // 2026-11-19: after the stop output, the end lines of a restart trace or stop ramp cut off by the shutdown
         // (no control tick runs any more; without the per-tick lines they would leave only a start/begin line).
@@ -643,8 +643,8 @@ private:
         link_.updateFlow(steady,planning_guard_&&planning_guard_->target(ros,steady).has_value());
         // ESC over-temperature: release autonomous output; resume path re-arms below 70 C.
         if(thermal_.stopped()&&supervisor_.active()){
-            if(planning_headless_&&planning_resume_after_stop_)pausePlanning("ESC over-temperature (>=80 C); resumes below 70 C",steady,ros);
-            else stopAndRelease("ESC over-temperature (>=80 C); reset required");
+            if(planning_headless_&&planning_resume_after_stop_)pausePlanning(escOverTemp()+"; resumes below "+escResumeTemp(),steady,ros);
+            else stopAndRelease(escOverTemp()+"; reset required");
             return;
         }
         if(planning_headless_ && planning_resume_after_stop_ && !supervisor_.blocked()){
@@ -725,7 +725,7 @@ private:
         }else planning_overspeed_since_.reset();
         double execution_erpm=target?target->erpm:0;
         if(planning_measured_speed_control_&&target&&activeHealthy(steady,ros)){
-            const double dt=planning_feedback_tick_?steady-*planning_feedback_tick_:.02;
+            const double dt=planning_feedback_tick_?steady-*planning_feedback_tick_:limits::kControlTickS;
             try {
                 // Shape once per accepted autonomous control tick.
                 execution_erpm=dt==0?planning_feedback_target_:planningExecutionTarget(target->erpm,dt);
@@ -935,7 +935,7 @@ private:
         // 2026-11-15: manual/keyboard driving is now long on the ground; no new session while the ESC is >= 80 C
         // (until below 70 C), like autonomy.
         if(request.action==Commissioning::Request::START&&thermal_.stopped()){
-            response.accepted=false;response.reason="ESC over-temperature (>=80 C); START allowed below 70 C";return;
+            response.accepted=false;response.reason=escOverTemp()+"; START allowed below "+escResumeTemp();return;
         }
         // STOP은 axis/목표 필드 없이도 종료된 세션을 기록해야 합니다.
         if (request.action != Commissioning::Request::STOP &&
@@ -1224,12 +1224,17 @@ private:
                          s.displacement, s.distance_traveled, s.controller_id};
         // Drive current and speed for the load-sized hold (StopOutput ignores them outside a drive).
         motor_output_.observeTelemetry(*last_telemetry_rx_, s.avg_iq, s.speed);
-        if (thermal_.update({s.ntc_temp_mos1, s.ntc_temp_mos2, s.ntc_temp_mos3}))
-            RCLCPP_WARN(get_logger(), thermal_.stopped() ? "[ESC_TEMP] STOP %.1f C >= 80 C; autonomy pauses and manual sessions end until below 70 C"
-                                                           : "[ESC_TEMP] resume allowed: %.1f C below 70 C", thermal_.temp_c());
+        const auto& heat = thermal_.config();
+        if (thermal_.update({s.ntc_temp_mos1, s.ntc_temp_mos2, s.ntc_temp_mos3})) {
+            if (thermal_.stopped())
+                RCLCPP_WARN(get_logger(), "[ESC_TEMP] STOP %.1f C >= %g C; autonomy pauses and manual sessions end until below %g C",
+                            thermal_.temp_c(), heat.stop_c, heat.resume_c);
+            else RCLCPP_WARN(get_logger(), "[ESC_TEMP] resume allowed: %.1f C below %g C", thermal_.temp_c(), heat.resume_c);
+        }
         if (thermal_.warning() && steadySeconds() - last_thermal_warn_ >= 10.) {
             last_thermal_warn_ = steadySeconds();
-            RCLCPP_WARN(get_logger(), "[ESC_TEMP] %s %.1f C (warn 65, stop 80, resume below 70)", thermal_.state().c_str(), thermal_.temp_c());
+            RCLCPP_WARN(get_logger(), "[ESC_TEMP] %s %.1f C (warn %g, stop %g, resume below %g)", thermal_.state().c_str(), thermal_.temp_c(),
+                        heat.warn_c, heat.stop_c, heat.resume_c);
         }
         logRawTransition();
         // Fault, or a non-critical stop such as a current spike: release now, not on the next tick.
@@ -1412,7 +1417,7 @@ private:
         }
         // 2026-11-15: ESC over-temperature also ends a manual/GUI session (autonomy pauses in tickPlanning).
         if (thermal_.stopped() && activeState()==TrialState::Running && !supervisor_.active()) {
-            stopAndRelease("ESC over-temperature (>=80 C) in manual control; START again below 70 C");
+            stopAndRelease(escOverTemp()+" in manual control; START again below "+escResumeTemp());
         }
         if (commissioning_) {
             double minimum_drive_erpm=0;
@@ -1826,6 +1831,10 @@ private:
     string planning_wait_reason_="LPP pause; waiting for fresh command";
     // 2026-11-12: ESC MOSFET temperature guard (warn 65, stop 80, resume below 70 C).
     nomad_thermal::ThermalGuard thermal_;double last_thermal_warn_=0;
+    // 과열 정지 사유 문구: 기준 온도는 ThermalConfig에서 가져옵니다(예: "ESC over-temperature (>=80 C)", "70 C").
+    static string celsiusText(double c) { char text[16]; snprintf(text, sizeof text, "%g", c); return text; }
+    string escOverTemp() const { return "ESC over-temperature (>=" + celsiusText(thermal_.config().stop_c) + " C)"; }
+    string escResumeTemp() const { return celsiusText(thermal_.config().resume_c) + " C"; }
     rclcpp::Subscription<VescState>::SharedPtr telemetry_sub_;
     rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status_pub_, status_json_pub_;
     rclcpp::Service<Manual>::SharedPtr manual_service_;
