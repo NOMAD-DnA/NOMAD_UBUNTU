@@ -168,11 +168,13 @@ if(NOMAD_BUILD_ROS2)
   find_package(sensor_msgs REQUIRED)
   find_package(std_srvs REQUIRED)
   find_package(vesc_msgs REQUIRED)
-  option(NOMAD_ENABLE_PLANNING "Enable typed NOMAD planning interface" ON)
-  if(NOMAD_ENABLE_PLANNING)
-    find_package(nomad_interfaces REQUIRED)
-    find_package(nav_msgs REQUIRED)  # 2026-11-17: fused localization pose for the slip/stuck display
+  # 계획(LPP) 인터페이스는 항상 빌드합니다. 배포 스크립트와 안내서의 -DNOMAD_ENABLE_PLANNING=ON은 그대로 받습니다.
+  option(NOMAD_ENABLE_PLANNING "Planning interface is always built; OFF is refused" ON)
+  if(NOT NOMAD_ENABLE_PLANNING)
+    message(FATAL_ERROR "NOMAD_ENABLE_PLANNING=OFF 빌드는 더 이상 지원하지 않습니다. -DNOMAD_ENABLE_PLANNING=ON으로 빌드하거나 이 옵션을 빼세요(기존 빌드 폴더는 CMakeCache.txt의 값도 확인).")
   endif()
+  find_package(nomad_interfaces REQUIRED)
+  find_package(nav_msgs REQUIRED)  # 2026-11-17: fused localization pose for the slip/stuck display
   find_package(builtin_interfaces REQUIRED)
   find_package(rosidl_default_generators REQUIRED)
   find_package(ament_index_cpp REQUIRED)
@@ -189,10 +191,7 @@ if(NOMAD_BUILD_ROS2)
   target_include_directories(nomad_controller_core PUBLIC include PRIVATE config third_party)
   target_link_libraries(nomad_controller_core nomad_raw_trial "${nomad_typesupport}")
   ament_target_dependencies(nomad_controller_core rclcpp rcl_interfaces std_msgs std_srvs vesc_msgs sensor_msgs)
-  if(NOMAD_ENABLE_PLANNING)
-    target_compile_definitions(nomad_controller_core PRIVATE NOMAD_ENABLE_PLANNING)
-    ament_target_dependencies(nomad_controller_core nomad_interfaces nav_msgs)
-  endif()
+  ament_target_dependencies(nomad_controller_core nomad_interfaces nav_msgs)
 
   add_executable(controller_node src/controller_main.cpp)
   target_link_libraries(controller_node nomad_controller_core)
@@ -215,63 +214,55 @@ if(NOMAD_BUILD_ROS2)
     target_compile_definitions(controller_ros_tests PRIVATE NOMAD_SOURCE_CONFIG_DIR="${CMAKE_CURRENT_SOURCE_DIR}/config")
     ament_target_dependencies(controller_ros_tests rclcpp rcl_interfaces std_msgs std_srvs vesc_msgs ament_index_cpp sensor_msgs
                               rcl_yaml_param_parser)
-    if(NOMAD_ENABLE_PLANNING)
-      target_compile_definitions(controller_ros_tests PRIVATE NOMAD_ENABLE_PLANNING)
-      ament_target_dependencies(controller_ros_tests nomad_interfaces nav_msgs)
-    endif()
+    ament_target_dependencies(controller_ros_tests nomad_interfaces nav_msgs)
     add_test(NAME controller_ros_integration COMMAND controller_ros_tests)
     # The full suite runs about 75-80 s on a desktop PC; leave margin for slower machines.
     # Own DDS domain so a sourced team environment (e.g. domain 42) never sees the test graph.
     set_tests_properties(controller_ros_integration PROPERTIES TIMEOUT 150 LABELS ros
       ENVIRONMENT "ROS_DOMAIN_ID=226;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
-    if(NOMAD_ENABLE_PLANNING)
-      # 2026-11-13 stop ramp (LPP STOP / lost input slow down first): its own tests so the full suite keeps its margin.
-      # 2026-11-20: two tests, about half the scenarios each (one test took ~65 s of its 90 s); own domains so they
-      # can run in parallel (ctest -j).
-      add_test(NAME planning_stop_ramp_ros_1 COMMAND controller_ros_tests --stop-ramp-only 1)
-      set_tests_properties(planning_stop_ramp_ros_1 PROPERTIES TIMEOUT 90 LABELS ros
-        ENVIRONMENT "ROS_DOMAIN_ID=227;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
-      add_test(NAME planning_stop_ramp_ros_2 COMMAND controller_ros_tests --stop-ramp-only 2)
-      set_tests_properties(planning_stop_ramp_ros_2 PROPERTIES TIMEOUT 90 LABELS ros
-        ENVIRONMENT "ROS_DOMAIN_ID=228;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
-      # 2026-11-19: the node as deployed (the four yaml files in the Pi4 order) and what the team GUI reads from it.
-      add_test(NAME deployed_config_ros COMMAND controller_ros_tests --deployed-config-only)
-      set_tests_properties(deployed_config_ros PROPERTIES TIMEOUT 60 LABELS ros
-        ENVIRONMENT "ROS_DOMAIN_ID=230;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
-      # 2026-12-03: the 1000 ERPM running floor (planning and manual) and the headless resume after a STOP ran only
-      # by hand (--running-floor-only, --headless-resume-only); the full run does not include them.
-      add_test(NAME running_floor_ros COMMAND controller_ros_tests --running-floor-only)
-      set_tests_properties(running_floor_ros PROPERTIES TIMEOUT 90 LABELS ros
-        ENVIRONMENT "ROS_DOMAIN_ID=231;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
-      add_test(NAME headless_resume_ros COMMAND controller_ros_tests --headless-resume-only)
-      set_tests_properties(headless_resume_ros PROPERTIES TIMEOUT 90 LABELS ros
-        ENVIRONMENT "ROS_DOMAIN_ID=225;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+    # 2026-11-13 stop ramp (LPP STOP / lost input slow down first): its own tests so the full suite keeps its margin.
+    # 2026-11-20: two tests, about half the scenarios each (one test took ~65 s of its 90 s); own domains so they
+    # can run in parallel (ctest -j).
+    add_test(NAME planning_stop_ramp_ros_1 COMMAND controller_ros_tests --stop-ramp-only 1)
+    set_tests_properties(planning_stop_ramp_ros_1 PROPERTIES TIMEOUT 90 LABELS ros
+      ENVIRONMENT "ROS_DOMAIN_ID=227;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+    add_test(NAME planning_stop_ramp_ros_2 COMMAND controller_ros_tests --stop-ramp-only 2)
+    set_tests_properties(planning_stop_ramp_ros_2 PROPERTIES TIMEOUT 90 LABELS ros
+      ENVIRONMENT "ROS_DOMAIN_ID=228;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+    # 2026-11-19: the node as deployed (the four yaml files in the Pi4 order) and what the team GUI reads from it.
+    add_test(NAME deployed_config_ros COMMAND controller_ros_tests --deployed-config-only)
+    set_tests_properties(deployed_config_ros PROPERTIES TIMEOUT 60 LABELS ros
+      ENVIRONMENT "ROS_DOMAIN_ID=230;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+    # 2026-12-03: the 1000 ERPM running floor (planning and manual) and the headless resume after a STOP ran only
+    # by hand (--running-floor-only, --headless-resume-only); the full run does not include them.
+    add_test(NAME running_floor_ros COMMAND controller_ros_tests --running-floor-only)
+    set_tests_properties(running_floor_ros PROPERTIES TIMEOUT 90 LABELS ros
+      ENVIRONMENT "ROS_DOMAIN_ID=231;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+    add_test(NAME headless_resume_ros COMMAND controller_ros_tests --headless-resume-only)
+    set_tests_properties(headless_resume_ros PROPERTIES TIMEOUT 90 LABELS ros
+      ENVIRONMENT "ROS_DOMAIN_ID=225;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+    # Device-free contract: launch the already built production node once.
+    add_executable(test_module_pause_contract test/test_module_pause_contract.cpp)
+    target_compile_features(test_module_pause_contract PRIVATE cxx_std_17)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(test_module_pause_contract PRIVATE -O0)
     endif()
-    if(NOMAD_ENABLE_PLANNING)
-      # Device-free contract: launch the already built production node once.
-      add_executable(test_module_pause_contract test/test_module_pause_contract.cpp)
-      target_compile_features(test_module_pause_contract PRIVATE cxx_std_17)
-      if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(test_module_pause_contract PRIVATE -O0)
-      endif()
-      ament_target_dependencies(test_module_pause_contract rclcpp std_msgs std_srvs vesc_msgs nomad_interfaces)
-      add_dependencies(test_module_pause_contract controller_node)
-      add_test(NAME module_pause_auto_resume
-        COMMAND test_module_pause_contract $<TARGET_FILE:controller_node>)
-      set_tests_properties(module_pause_auto_resume PROPERTIES TIMEOUT 35 LABELS ros
-        ENVIRONMENT "ROS_DOMAIN_ID=229;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
-      add_executable(rpm_floor_ros_tests test/test_rpm_floor_ros.cpp)
-      if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(rpm_floor_ros_tests PRIVATE -O0)
-      endif()
-      target_include_directories(rpm_floor_ros_tests PRIVATE third_party)
-      target_link_libraries(rpm_floor_ros_tests nomad_controller_core)
-      target_compile_definitions(rpm_floor_ros_tests PRIVATE NOMAD_ENABLE_PLANNING)
-      ament_target_dependencies(rpm_floor_ros_tests rclcpp rcl_interfaces std_msgs std_srvs vesc_msgs sensor_msgs nomad_interfaces)
-      add_test(NAME rpm_running_floor_ros COMMAND rpm_floor_ros_tests)
-      set_tests_properties(rpm_running_floor_ros PROPERTIES TIMEOUT 30 LABELS ros
-        ENVIRONMENT "ROS_DOMAIN_ID=232;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+    ament_target_dependencies(test_module_pause_contract rclcpp std_msgs std_srvs vesc_msgs nomad_interfaces)
+    add_dependencies(test_module_pause_contract controller_node)
+    add_test(NAME module_pause_auto_resume
+      COMMAND test_module_pause_contract $<TARGET_FILE:controller_node>)
+    set_tests_properties(module_pause_auto_resume PROPERTIES TIMEOUT 35 LABELS ros
+      ENVIRONMENT "ROS_DOMAIN_ID=229;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+    add_executable(rpm_floor_ros_tests test/test_rpm_floor_ros.cpp)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(rpm_floor_ros_tests PRIVATE -O0)
     endif()
+    target_include_directories(rpm_floor_ros_tests PRIVATE third_party)
+    target_link_libraries(rpm_floor_ros_tests nomad_controller_core)
+    ament_target_dependencies(rpm_floor_ros_tests rclcpp rcl_interfaces std_msgs std_srvs vesc_msgs sensor_msgs nomad_interfaces)
+    add_test(NAME rpm_running_floor_ros COMMAND rpm_floor_ros_tests)
+    set_tests_properties(rpm_running_floor_ros PROPERTIES TIMEOUT 30 LABELS ros
+      ENVIRONMENT "ROS_DOMAIN_ID=232;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
   endif()
   install(TARGETS controller_node gui_server nomad_convert DESTINATION lib/${PROJECT_NAME})
   install(TARGETS nomad_mapping nomad_trial nomad_raw_trial

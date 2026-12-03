@@ -1,12 +1,10 @@
 // 실제 노드 구현을 가짜 VESC와 같은 executor에서 시험합니다. 시험 토픽은 고유 namespace에 격리합니다.
 #include "nomad_control_cpp/controller_node.hpp"
 #include "json.hpp"
-#ifdef NOMAD_ENABLE_PLANNING
 #include <nomad_interfaces/msg/drive_command.hpp>
 #include <nomad_interfaces/msg/vehicle_state.hpp>
 #include <nomad_interfaces/msg/module_status.hpp>
 #include <nav_msgs/msg/odometry.hpp>
-#endif
 #include <std_msgs/msg/string.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 #include <rcutils/logging.h>
@@ -67,7 +65,6 @@ void captureTraceLine(const rcutils_log_location_t* location, int severity, cons
     }
     if (previous_log_handler) previous_log_handler(location, severity, name, timestamp, format, args);
 }
-#ifdef NOMAD_ENABLE_PLANNING  // only the planning stop-ramp checks read them
 size_t traceMark() { lock_guard<mutex> lock(log_mutex); return trace_lines.size(); }
 // Captured lines since mark that start with prefix (e.g. "[STOP_RAMP] end"), with their log time.
 vector<pair<rcutils_time_point_value_t, string>> traceLinesSince(size_t mark, const string& prefix) {
@@ -234,7 +231,6 @@ vector<rclcpp::Parameter> paramsFromFiles(const vector<string>& files, const str
     for (const auto& entry : merged) out.push_back(entry.second);
     return out;
 }
-#endif
 
 class RosRig {
 public:
@@ -351,7 +347,6 @@ public:
                     imu_pub_->publish(imu);
                 }
                 last_sent_ = steadySeconds();
-#ifdef NOMAD_ENABLE_PLANNING
                 if(planning_pub_&&send_planning_)publishPlanning();
                 // 2026-11-17 (4a): fake fused pose (body along +x at body_mps_) and localization status.
                 if(odom_pub_&&send_pose_){
@@ -364,26 +359,21 @@ public:
                     st.state=localization_ready_?nomad_interfaces::msg::ModuleStatus::READY:nomad_interfaces::msg::ModuleStatus::WAITING;
                     loc_status_pub_->publish(st);
                 }
-#endif
             }
-#ifdef NOMAD_ENABLE_PLANNING
             // Keeps the LPP stream alive while telemetry is withheld (telemetry-loss tests).
             else if(planning_without_telemetry_&&planning_pub_&&send_planning_&&steadySeconds()-last_sent_>0.025){
                 publishPlanning();last_sent_=steadySeconds();
             }
-#endif
             executor_.spin_some();
             this_thread::sleep_for(chrono::milliseconds(3));
         }
     }
 
-#ifdef NOMAD_ENABLE_PLANNING
     void publishPlanning() {
         nomad_interfaces::msg::DriveCommand cmd;cmd.header.stamp=fake_->now();cmd.header.frame_id="base_link";
         cmd.target_speed=planner_speed_;cmd.target_steering_angle=.01;cmd.valid_for.nanosec=300000000;
         planning_pub_->publish(cmd);
     }
-#endif
 
     bool call(const string& action) {
         auto client = fake_->create_client<nomad::Trigger>(prefix_ + "/nomad_vesc_trial/" + action);
@@ -471,7 +461,6 @@ public:
         expect(speed_messages_ == 0 && servo_messages_ == 0 && release_messages_ == 0, "raw gate refusal has no output");
     }
 
-#ifdef NOMAD_ENABLE_PLANNING
     void runMinimumRunningFloor() {
         planning_pub_=fake_->create_publisher<nomad_interfaces::msg::DriveCommand>(prefix_+"/planning",rclcpp::QoS(1).reliable());
         send_planning_=false;pump(.75);
@@ -1209,7 +1198,6 @@ public:
         expect(commission(1,3,other,1,0,.5,0),"manual available again after STOP/reset");
         expect(commission(3,0,other),"manual STOP after autonomous session");
     }
-#endif
     void runManualBelowRunningFloor() {
         const string active(32,'f');
         pump(.70);
@@ -1319,10 +1307,8 @@ public:
             const double age = status_.value("telemetry_age_s", -1.0);
             expect(age >= 0.0 && age < 0.2, "raw status reports a fresh telemetry age");
         }
-#ifdef NOMAD_ENABLE_PLANNING
         expect(status_.contains("estimated_speed_mps") && !status_.value("estimated_speed_verified", true),
                "raw status labels the ERPM speed estimate as unverified");
-#endif
         // 2026-11-17 link/loop window and long-hold estimate (closed once a second; no planner in this fixture).
         pump(0.5);
         for (int i = 0; i < 30 && statusNumber("control_tick_max_ms", -1.0) < 0.0; ++i) pump(0.05);
@@ -1829,11 +1815,9 @@ public:
     }
 
 private:
-#ifdef NOMAD_ENABLE_PLANNING
     rclcpp::Publisher<nomad_interfaces::msg::DriveCommand>::SharedPtr planning_pub_;
     bool send_planning_=true,planning_without_telemetry_=false;
     double planner_speed_=.2;
-#endif
     rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub_;
     bool send_imu_=false;
     string imu_frame_="base_link";
@@ -1858,13 +1842,11 @@ private:
     double last_brake_ = -1.0, last_handbrake_ = -1.0;
     vector<tuple<double, char, double>> output_log_; // every command the fake VESC got: S speed, C 0 A, B brake, H handbrake
     int glitch_samples_ = 0; double glitch_erpm_ = 0.0;   // next telemetry samples report glitch_erpm_
-#ifdef NOMAD_ENABLE_PLANNING
     // 2026-11-17 (4a): fake localization for the slip/stuck display
     rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_;
     rclcpp::Publisher<nomad_interfaces::msg::ModuleStatus>::SharedPtr loc_status_pub_;
     bool send_pose_ = true, localization_ready_ = true;
     double body_mps_ = 0.0, pose_x_ = 0.0, last_pose_at_ = 0.0;
-#endif
     vector<double> observed_motor_erpm_;
     // Stop ramp tests: the reported ERPM follows each speed command (trailing by follow_lag_, capped at follow_cap_)
     // and drops to 0 on a brake/handbrake command. Times of the speed commands and of the brake/handbrake commands.
@@ -1874,7 +1856,6 @@ private:
     vector<double> stop_output_times_;
 };
 
-#ifdef NOMAD_ENABLE_PLANNING
 void testPlanningStopOutput() {
     const vector<rclcpp::Parameter> parameters={
         {"planning.headless",true},{"planning.allow_estimated_calibration",true},
@@ -2188,7 +2169,6 @@ void testMeasuredSpeedControl() {
         RosRig guarded(true,true,true,true,false,parameters);guarded.runMeasuredSpeedSafety(failure);
     }
 }
-#endif
 
 void testRawMetadataConfiguration() {
     const double nan = numeric_limits<double>::quiet_NaN();
@@ -2216,7 +2196,6 @@ int main(int argc, char* argv[]) {
     previous_log_handler = rcutils_logging_get_output_handler();
     rcutils_logging_set_output_handler(captureTraceLine);
     try {
-#ifdef NOMAD_ENABLE_PLANNING
         if(argc>1&&string(argv[1])=="--running-floor-only"){
             testMinimumRunningFloor();
             cout<<checks<<" checks, "<<failures<<" failures\n";
@@ -2256,7 +2235,6 @@ int main(int argc, char* argv[]) {
             cout<<checks<<" checks, "<<failures<<" failures\n";
             rclcpp::shutdown();return failures?1:0;
         }
-#endif
         testRawMetadataConfiguration();
         for (const auto& params : vector<vector<rclcpp::Parameter>>{
                 {{"operation_environment","ground"}},{{"mode","commission"},{"stability.enabled",true}}}) {
@@ -2266,7 +2244,6 @@ int main(int argc, char* argv[]) {
             catch(const invalid_argument&) { refused=true; }
             expect(refused,"unvalidated ground/raw stability modes refused");
         }
-#ifdef NOMAD_ENABLE_PLANNING
         for (const string mode : {"bench","monitor"}) {
             rclcpp::NodeOptions options;
             options.parameter_overrides({{"mode",mode},{"planning.headless",true},
@@ -2278,13 +2255,11 @@ int main(int argc, char* argv[]) {
             }
             expect(refused,"headless planning outside commission mode refused at startup");
         }
-#endif
         { RosRig stability(true,false,true,true,false,{
             {"stability.enabled",true},{"stability.geometry_verified",true},{"stability.frame_verified",true},
             {"stability.track_m",.25},{"stability.wheelbase_m",.335},{"stability.cg_height_m",.15},
             {"stability.cg_from_rear_m",.17}});stability.runStability(); }
         { RosRig monitor(false); monitor.runMonitor(); }
-#ifdef NOMAD_ENABLE_PLANNING
         testMeasuredSpeedControl();
         testPlanningStopOutput();
         // testStopRamp() runs as its own two ctests (planning_stop_ramp_ros_1/_2, --stop-ramp-only 1/2).
@@ -2306,7 +2281,6 @@ int main(int argc, char* argv[]) {
             {"planning.feedback_erpm_sign",1},{"planning.max_mps",.6},{"planning.max_rad",.1},
             {"planning.steering_rads",vector<double>{-.1,0.0,.1}},
             {"planning.steering_servos",vector<double>{.55,.5,.45}}});table.runPlanning(); }
-#endif
         { RosRig bench(true); bench.runBench(); }
         { RosRig braked(true, false, true, true, false, {{"stop_brake_current_a", 8.0}}); braked.runBenchBrake(8.0); }
         { RosRig held(true, false, true, true, false, {{"stop_brake_current_a", 8.0}, {"stop_handbrake_current_a", 12.0}});

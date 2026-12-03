@@ -18,12 +18,10 @@
 #include "nomad_control_cpp/manual_session_guard.hpp"
 #include "nomad_control_cpp/driver_graph.hpp"
 #include "nomad_thermal/thermal_guard.hpp"
-#ifdef NOMAD_ENABLE_PLANNING
 #include <nomad_interfaces/msg/drive_command.hpp>
 #include <nomad_interfaces/msg/vehicle_state.hpp>
 #include <nomad_interfaces/msg/module_status.hpp>
 #include <nav_msgs/msg/odometry.hpp>
-#endif
 #include <sensor_msgs/msg/imu.hpp>
 #include "calibration.hpp"
 #include "nomad_control_cpp/srv/manual_control.hpp"
@@ -226,9 +224,7 @@ public:
                 response->message = response->success ? activeReason()
                     : "Reset refused: need non-running state and fresh stationary telemetry";
             });
-#ifdef NOMAD_ENABLE_PLANNING
         setupPlanning();
-#endif
         timer_ = create_wall_timer(limits::kControlTick, [this]() { controlTick(); });
         if (commissioning_)
             RCLCPP_INFO(get_logger(), "mode=commission; raw units; trial_max_duration=%.2fs; continuous MANUAL supported; servo_center=%.3f is an unmeasured candidate",
@@ -264,14 +260,11 @@ public:
         try {
             const double steady = steadySeconds();
             endRestartTrace(steady, "shutdown");
-#ifdef NOMAD_ENABLE_PLANNING
             if (raw_controller_) tickStopRampTrace(steady);  // activeStop already ended the ramp
-#endif
         } catch (...) {}
     }
 
 private:
-#ifdef NOMAD_ENABLE_PLANNING
     // 팀의 nomad_interfaces를 사용합니다. 별도의 동명 메시지를 임의 생성하지 않습니다.
     void setupPlanning() {
         planning_headless_=parameter<bool>("planning.headless",false);
@@ -769,7 +762,6 @@ private:
         msg.detail=string(supervisor_.active()?"LPP":"MANUAL/IDLE")+"; steering measurement unavailable; "+activeReason();
         vehicle_state_pub_->publish(msg);
     }
-#endif
     // IMU는 차체 x=전방/y=좌측/z=위 축으로 보정된 입력만 허용합니다. 센서 프레임을 임의로 재명명하지 않습니다.
     void loadStability() {
         stability_enabled_=parameter<bool>("stability.enabled",false);
@@ -863,11 +855,9 @@ private:
     void warnMissingParameters() {
         if (!commissioning_) return;
         vector<string> keys = {"stop_brake_current_a", "stop_handbrake_current_a", "stop_handbrake_min_current_a"};
-#ifdef NOMAD_ENABLE_PLANNING
         if (planning_headless_)
             keys.insert(keys.end(), {"planning.erpm_per_mps", "planning.minimum_running_erpm",
                                      "planning.feedback_limit_erpm", "planning.stop_ramp_s"});
-#endif
         const auto& overrides = get_node_parameters_interface()->get_parameter_overrides();
         string missing;
         for (const auto& key : keys) {
@@ -913,7 +903,6 @@ private:
             response.reason = "raw commissioning_control requires mode=commission";
             return;
         }
-#ifdef NOMAD_ENABLE_PLANNING
         if(planning_headless_&&request.action==Commissioning::Request::STOP){
             stopAndRelease("operator STOP in headless mode");
             response.accepted=true;response.reason="headless stopped; reset required";return;
@@ -922,7 +911,6 @@ private:
             response.accepted=false;response.reason="headless mode: manual output disabled; use GUI profile for manual control";return;
         }
         if(request.axis==Commissioning::Request::AUTONOMOUS){onAutonomous(request,response);return;}
-#endif
         if(supervisor_.active()&&request.action!=Commissioning::Request::STOP){
             response.accepted=false;response.reason="autonomy owns output; STOP before manual control";return;
         }
@@ -1086,26 +1074,20 @@ private:
     bool activeReset(double steady, double ros) {
         if (!commissioning_) return controller_->reset(steady, ros);
         const bool accepted = raw_controller_->reset(steady, ros);
-#ifdef NOMAD_ENABLE_PLANNING
         if(accepted&&planning_headless_){
             supervisor_.onReset();planning_guard_->clear();link_.clearPause();link_.endOutage();
             planning_start_gate_->reset(steady,true);planning_overspeed_since_.reset();resetPlanningSpeedFeedback();
         }
-#endif
         logRawTransition();
         return accepted;
     }
     void activeStop(const string& reason) {
-#ifdef NOMAD_ENABLE_PLANNING
         supervisor_.onStop(planning_headless_);
         link_.clearPause(); // an operator/global STOP is not a link loss (review 11-17)
         if(planning_start_gate_)planning_start_gate_->reset(steadySeconds(),true);
         resetPlanningSpeedFeedback();
         planning_overspeed_since_.reset();
         if(planning_guard_)planning_guard_->clear();
-#else
-        supervisor_.onStop(false);
-#endif
         if (commissioning_) { raw_controller_->stop(reason); logRawTransition(); }
         else controller_->stop(reason);
     }
@@ -1184,9 +1166,7 @@ private:
         else controller_->observe(sample, steadySeconds(), now().seconds());
         last_raw_erpm_ = s.speed;
         last_telemetry_rx_ = steadySeconds();
-#ifdef NOMAD_ENABLE_PLANNING
         if (slip_enabled_) slip_monitor_.onTelemetry(*last_telemetry_rx_, s.speed, s.avg_iq);
-#endif
         last_voltage_ = s.voltage_input;
         last_current_ = s.current_motor;
         last_iq_ = s.avg_iq;
@@ -1375,7 +1355,6 @@ private:
         const double ros_now = now().seconds();
         link_.onControlTick(steady_now);
         bool driver_ready = exclusiveDriverReady(false);
-#ifdef NOMAD_ENABLE_PLANNING
         if(planning_guard_&&last_tick_ros_&&ros_now<*last_tick_ros_-1e-3){
             planning_guard_->rebaseClock();
             RCLCPP_WARN(get_logger(),"ROS clock moved backwards by %.3f s; planning stamp fence rebased",*last_tick_ros_-ros_now);
@@ -1385,7 +1364,6 @@ private:
         // A planning start() forces a fresh graph check; reuse it so the raw tick does not see
         // the older cached value and stop the run it just started.
         driver_ready = exclusiveDriverReady(false);
-#endif
         if (!stabilityReady() && activeState()==TrialState::Running) {
             stopAndRelease(stability_decision_.reason);
         }
@@ -1395,17 +1373,13 @@ private:
         }
         if (commissioning_) {
             double minimum_drive_erpm=0;
-#ifdef NOMAD_ENABLE_PLANNING
             if(supervisor_.active()&&planning_measured_speed_control_&&!planning_feedback_reducing_)
                 minimum_drive_erpm=planning_min_running_erpm_;
-#endif
             const auto output = raw_controller_->tick(steady_now, ros_now, driver_ready,minimum_drive_erpm);
             publishOutput(output.kind, output.motor_erpm, output.servo_position);
             tickRestartTrace(steady_now, output.motor_erpm);
             tickReversalTrace(steady_now);
-#ifdef NOMAD_ENABLE_PLANNING
             if(slip_enabled_)tickSlip(steady_now);
-#endif
         } else {
             const auto output = controller_->tick(steady_now, ros_now, driver_ready);
             publishOutput(output.kind, output.motor_erpm, output.servo_position);
@@ -1414,28 +1388,20 @@ private:
 
         logRawTransition();
         if(activeState()!=TrialState::Running){
-#ifdef NOMAD_ENABLE_PLANNING
             if(supervisor_.active()&&autoResumeProfile()&&
                raw_controller_->planningWaitActive())
                 pausePlanning(raw_controller_->reason(),steady_now,ros_now);
             else supervisor_.onRawNotRunning(planning_headless_);
-#else
-            supervisor_.onRawNotRunning(false);
-#endif
         }
-#ifdef NOMAD_ENABLE_PLANNING
         // 2026-11-19: after the raw transition and the wait line, so only the 1 s status lines (control_trace,
         // vesc_trace, link_trace, below) can follow the [STOP_RAMP] end line in this tick: the GUI keeps the last
         // 1 KiB of each read, so later bytes push a line out.
         if(commissioning_)tickStopRampTrace(steady_now);
-#endif
         if (!activeManual()) closeManualSession();
-#ifdef NOMAD_ENABLE_PLANNING
         // 2026-11-17: every control tick (~50 Hz; was 10 Hz, with the status). The Jetson planner holds its output when
         // this state is older than 0.3 s (vehicle_timeout). At 10 Hz, three Wi-Fi packets lost in a row did that; at
         // 50 Hz it takes about fifteen. The publisher stays reliable so a reliable planner subscription still matches.
         publishVehicleState(activeHealthy(steady_now, ros_now), driver_ready);
-#endif
         if (steady_now - last_status_at_ < 0.1) return;
         last_status_at_ = steady_now;
         publishStatus(steady_now, ros_now, driver_ready);
@@ -1462,7 +1428,6 @@ private:
         addVescStatus(data, steady_now);
         const double hold_s = addStopOutputStatus(data, steady_now);
         addLinkStatus(data);
-#ifdef NOMAD_ENABLE_PLANNING
         addPlanningStatus(data, steady_now, ros_now, fresh);
         if(commissioning_){
             const auto requested=planning_guard_->target(ros_now,steady_now);
@@ -1471,11 +1436,6 @@ private:
         }
         data["planning_speed_mps"]=isfinite(planning_speed_)?nlohmann::json(planning_speed_):nlohmann::json(nullptr);
         data["planning_steering_rad"]=isfinite(planning_angle_)?nlohmann::json(planning_angle_):nlohmann::json(nullptr);
-#else
-        (void)hold_s;
-        data["planning_supported"]=false;data["planning_ready"]=false;
-        data["estimated_speed_mps"]=nullptr;data["estimated_speed_verified"]=false;
-#endif
         std_msgs::msg::String status;
         status.data = data.dump();
         status_json_pub_->publish(status);
@@ -1657,7 +1617,6 @@ private:
             data["control_tick_max_ms"]=w?ms(w->max_tick_s):nlohmann::json(nullptr);
         }
     }
-#ifdef NOMAD_ENABLE_PLANNING
     // LPP planning, the stop ramp and the slip/stuck display.
     void addPlanningStatus(nlohmann::json& data, double steady_now, double ros_now, bool fresh) {
         data["planning_supported"]=true;
@@ -1734,12 +1693,10 @@ private:
         if(link_window&&link_.traceDue(*link_window,steady_now))
             RCLCPP_INFO(get_logger(),"link_trace %s",LinkMonitor::traceFields(*link_window).c_str());
     }
-#endif
 
     bool commissioning_ = false;
     optional<double> reversal_wait_started_; // steady time a manual reversal wait began ([REVERSAL] trace)
     PlanningSupervisor supervisor_; // who owns LPP output: idle/active/soft-stopped/resume-pending/blocked
-#ifdef NOMAD_ENABLE_PLANNING
     PlanningCalibration planning_calibration_;
     unique_ptr<PlanningCommandGuard> planning_guard_;
     unique_ptr<PlanningStartGate> planning_start_gate_;
@@ -1768,7 +1725,6 @@ private:
     double planning_speed_=NAN,planning_angle_=NAN;
     int planning_feedback_sign_=0;
     optional<double> last_tick_ros_;
-#endif
     bool stability_enabled_=false;
     string imu_frame_;
     unique_ptr<StabilityGuard> stability_guard_;
