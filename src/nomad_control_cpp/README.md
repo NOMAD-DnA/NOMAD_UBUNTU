@@ -458,6 +458,7 @@ VESC가 보내는 값 중 지금까지 제어기가 넘기지 않던 것을 GUI 
 - `include/nomad_control_cpp/planning_command.hpp`: LPP 명령 검사. ERPM 상한은 `commissioning.motor_max_erpm`을 따릅니다.
 - `include/nomad_thermal/thermal_guard.hpp`: ESC 온도 보호(헤더만, 단위시험 `test/thermal_guard_test.cpp`).
 - `include/nomad_control_cpp/stop_output.hpp`: 정지 출력 정책(0 A·브레이크·핸드브레이크 선택, 유지 고정·포기, VESC 고장 0 A; 단위시험 `test/test_stop_output.cpp`).
+- `include/nomad_control_cpp/stop_load_estimator.hpp`: 정지 부하 추정(`StopLoadEstimator`). 주행 중 VESC 전류·ERPM 표본으로 정지 직전 구동 부하를 구해 핸드브레이크 유지 전류와 그 근거를 정합니다(`StopOutput`이 사용; 단위시험 `test/test_stop_load_estimator.cpp`).
 - `include/nomad_control_cpp/motor_output.hpp`: 출력 단계(2026-11-20). 출력 한 번마다 어느 VESC 토픽에 무슨 값을 보낼지 정합니다(구동 속도, 정지 출력과 그 대체 규칙, 재출발 기록에 쓸 직전 정지 상태, 한 번만 찍는 로그). 노드는 입력을 만들고, 결과를 보내고, 로그를 찍기만 합니다(단위시험 `test/test_motor_output.cpp`).
 - `planning.headless=true`는 `mode=commission`에서만 허용합니다(다른 모드는 시작 거부).
 
@@ -616,7 +617,8 @@ e173e9f까지는 저장소에서 Pi4 `~/nomad_cpp_ws`로 배포했습니다(실�
 | 3d33c3d | (12-04) 시험 안전망(동작 같음): ROS 없는 단위 시험 10개가 따로 두던 카운팅 검사 도우미를 `test/test_support.hpp` 하나로 모음(실패 문구·종료 코드 같음; 예외로 멈추는 시험 4개, 실패 문구가 다른 3개, ROS 시험은 그대로). 팀 GUI가 읽는 `control_trace`·`vesc_trace`·`[STOP_RAMP] begin`·`[STOP_RAMP] end` 줄의 문구를 ROS 없는 `log_lines.hpp`로 옮기고(출력 글자 같음) 새 단위 시험 `log_line_text`로 글자 그대로 고정. GCC 11 경고 0, ctest 34개 통과 |
 | ce96c74 | (12-04) 작은 추출(동작 같음): GUI 수동 세션 방어(세션 ID 형식, 끝난 ID 4096개 기억, 명령 stamp 신선도, UPDATE 순번, 자율 승인 세션의 운용자 heartbeat)를 ROS 없는 `ManualSessionGuard`(`manual_session_guard.hpp`)로, VESC 드라이버 graph 검사(토픽별 publisher/subscriber 수, 경쟁 판정, 대기 사유, 50Hz 제어 중 0.1 s 결과 재사용·START 때 새 검사)를 `DriverGraph`(`driver_graph.hpp`)로 옮기고, 8곳의 `planning_headless_ && planning_resume_after_stop_` 조건을 `autoResumeProfile()` 하나로 모음(판단 순서·로그·응답 문구 같음). 새 단위 시험 `manual_session_guard`·`driver_graph_check`. GCC 11 경고 0, ctest 36개 통과 |
 | f59a8a0 | (12-04) `NOMAD_ENABLE_PLANNING` 빌드 스위치 정리(C7, 동작 같음): 어디서도 빌드하지 않는 OFF 쪽 `#ifdef`/`#else` 블록을 `controller_node.cpp`·`test_controller_ros.cpp`에서 지우고 CMake에서 계획 인터페이스와 계획 ROS 시험을 늘 빌드함. 배포 스크립트·안내서의 `-DNOMAD_ENABLE_PLANNING=ON`은 그대로 받고 OFF면 CMake가 멈춤. GCC 11 경고 0, ctest 36개 통과 |
-| (이 커밋) | (12-04) 긴 계획 함수 나누기(C1, 동작 같음): `setupPlanning()`의 `planning.*` 읽기·검사를 ROS 없는 `PlanningConfig`(`planning_config.hpp`의 `loadPlanningConfig`)로 옮기고(선언 순서·기본값·거부 문구·`[STOP_RAMP]` 시작 줄의 자리 같음), 20 ms마다 도는 `tickPlanning()`을 단계별 함수 5개(`tickPlanningSafety`·`tickPlanningResume`·`tickPlanningStart`·`tickPlanningSpeed`·`tickPlanningOutput`)로 나눔(문장·순서·조기 종료 같음). 새 단위 시험 `planning_config_check`(기본값, 배포 설정 4개 값, 거부 문구 13가지와 먼저 걸리는 순서). GCC 11 경고 0, ctest 37개 통과 |
+| feeacab | (12-04) 긴 계획 함수 나누기(C1, 동작 같음): `setupPlanning()`의 `planning.*` 읽기·검사를 ROS 없는 `PlanningConfig`(`planning_config.hpp`의 `loadPlanningConfig`)로 옮기고(선언 순서·기본값·거부 문구·`[STOP_RAMP]` 시작 줄의 자리 같음), 20 ms마다 도는 `tickPlanning()`을 단계별 함수 5개(`tickPlanningSafety`·`tickPlanningResume`·`tickPlanningStart`·`tickPlanningSpeed`·`tickPlanningOutput`)로 나눔(문장·순서·조기 종료 같음). 새 단위 시험 `planning_config_check`(기본값, 배포 설정 4개 값, 거부 문구 13가지와 먼저 걸리는 순서). GCC 11 경고 0, ctest 37개 통과 |
+| (이 커밋) | (12-04) 정지 출력 헤더 나누기(S5, 동작 같음): `stop_output.hpp`의 부하 추정(주행 표본, 정착·사용 가능 판정, 감속 정지 표본, 유지 전류 크기와 근거)을 `stop_load_estimator.hpp`의 `StopLoadEstimator`로 옮기고, `StopOutput`은 0 A·브레이크·핸드브레이크 선택과 유지 고정·포기만 맡음(공개 함수와 출력 값은 그대로). 새 단위시험 `stop_load_estimator` 추가. GCC 11 경고 0, ctest 38개 통과 |
 
 통합 GUI(`feat/gui` ddfb8c3, a1c24af): 플래닝 창 '제어기 복구' 버튼, 복구 결과 전용 표시, 복구 중 창 닫기 보호.
 

@@ -50,6 +50,10 @@ if(BUILD_TESTING)
   target_include_directories(stop_output_tests PRIVATE include)
   target_compile_features(stop_output_tests PRIVATE cxx_std_17)
   add_test(NAME stop_output_policy COMMAND stop_output_tests)
+  add_executable(stop_load_estimator_tests test/test_stop_load_estimator.cpp)
+  target_include_directories(stop_load_estimator_tests PRIVATE include)
+  target_compile_features(stop_load_estimator_tests PRIVATE cxx_std_17)
+  add_test(NAME stop_load_estimator COMMAND stop_load_estimator_tests)
   # 2026-11-20 (refactor 5b): the motor output stage (motor_output.hpp), what each output call sends.
   add_executable(motor_output_tests test/test_motor_output.cpp)
   target_include_directories(motor_output_tests PRIVATE include)
@@ -140,7 +144,7 @@ if(BUILD_TESTING)
   # 2026-11-19: labels. unit = device-free C++ checks without ROS (the Pi4 quick set: ctest -L unit);
   # ros = node-level ROS tests (PC, about 3 min); script = Python/JS checks of the repo's launch scripts and tools.
   # The Pi4 keeps its own scripts/ (deploys exclude it), so the script tests run on the PC only.
-  set_tests_properties(planning_measured_speed_feedback esc_thermal_guard stop_output_policy motor_output_stage vesc_telemetry_display
+  set_tests_properties(planning_measured_speed_feedback esc_thermal_guard stop_output_policy stop_load_estimator motor_output_stage vesc_telemetry_display
                        field_diagnostics slip_monitor planning_start_stability planning_supervisor_states
                        planning_command_contract steering_record_storage stability_envelope gui_http_contract
                        mapping_contract raw_commissioning_contract manual_reverse_contract trial_state_machine log_line_text
@@ -282,7 +286,7 @@ endif()
 
 # 2026-12-03: every target of this package (tests added after 11-16 were missing). -Wall -Wextra come from
 # add_compile_options at the top; only -Wpedantic is added here.
-foreach(target nomad_raw_trial raw_trial_tests nomad_mapping nomad_trial nomad_convert mapping_tests trial_tests nomad_controller_core controller_node controller_ros_tests gui_server nomad_gui_preview gui_http_tests thermal_guard_tests stop_output_tests motor_output_tests
+foreach(target nomad_raw_trial raw_trial_tests nomad_mapping nomad_trial nomad_convert mapping_tests trial_tests nomad_controller_core controller_node controller_ros_tests gui_server nomad_gui_preview gui_http_tests thermal_guard_tests stop_output_tests stop_load_estimator_tests motor_output_tests
                planning_speed_feedback_tests vesc_telemetry_tests field_diagnostics_tests slip_monitor_tests planning_start_gate_tests
                planning_supervisor_tests planning_tests steering_record_tests stability_tests manual_reverse_tests
                test_module_pause_contract rpm_floor_ros_tests log_line_tests manual_session_guard_tests driver_graph_tests
