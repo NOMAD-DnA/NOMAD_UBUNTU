@@ -141,8 +141,8 @@ ROS를 끈 오프라인 빌드의 ctest는 다섯 가지 시험을 실행합니�
   mapping_contract: 변환 라이브러리의 704개 조건 검사
   trial_state_machine: 시간 제한·상태·정지 판단의 90개 조건 검사
   cli_zero: 실제 설정을 읽은 실행 파일의 정지·중립 계산
-  cli_reject_nonfinite: NaN 입력에 실패 종료하는지 확인
-  cli_reject_text: 0.3oops 같은 잘못된 숫자 입력 거부
+  cli_reject_nonfinite: NaN 입력에 그 오류 문구가 나오는지 확인(_exit: 실패 종료하는지 확인)
+  cli_reject_text: 0.3oops 같은 잘못된 숫자 입력 거부 문구 확인(_exit: 실패 종료하는지 확인)
 
 변환 라이브러리 시험에는 기준값, 좌우 끝점, 미보정 후진 거부,
 입력·설정 NaN, 부호 오류, 서보·ERPM 범위 초과, 영점 예외 처리,

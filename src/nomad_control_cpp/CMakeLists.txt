@@ -114,6 +114,10 @@ if(BUILD_TESTING)
   # 통과했습니다). 두 문구는 main.cpp에서 return 1 바로 앞에만 나옵니다.
   set_tests_properties(cli_reject_nonfinite PROPERTIES PASS_REGULAR_EXPRESSION "Target error: Input is NaN or infinity")
   set_tests_properties(cli_reject_text PROPERTIES PASS_REGULAR_EXPRESSION "Input error: Trailing characters in number")
+  # 2026-12-04: PASS_REGULAR_EXPRESSION은 종료 코드를 보지 않으므로, 실패 종료는 같은 명령의 *_exit 시험이 따로 확인합니다.
+  add_test(NAME cli_reject_nonfinite_exit COMMAND nomad_convert nan 0)
+  add_test(NAME cli_reject_text_exit COMMAND nomad_convert 0.3oops 0.15)
+  set_tests_properties(cli_reject_nonfinite_exit cli_reject_text_exit PROPERTIES WILL_FAIL TRUE)
   # 2026-11-19: labels. unit = device-free C++ checks without ROS (the Pi4 quick set: ctest -L unit);
   # ros = node-level ROS tests (PC, about 3 min); script = Python/JS checks of the repo's launch scripts and tools.
   # The Pi4 keeps its own scripts/ (deploys exclude it), so the script tests run on the PC only.
@@ -121,7 +125,8 @@ if(BUILD_TESTING)
                        field_diagnostics slip_monitor planning_start_stability planning_supervisor_states
                        planning_command_contract steering_record_storage stability_envelope gui_http_contract
                        mapping_contract raw_commissioning_contract manual_reverse_contract trial_state_machine
-                       cli_zero cli_reject_nonfinite cli_reject_text PROPERTIES LABELS unit)
+                       cli_zero cli_reject_nonfinite cli_reject_text cli_reject_nonfinite_exit cli_reject_text_exit
+                       PROPERTIES LABELS unit)
   # 2026-11-19: Python checks that were only run by hand (test/offline_linux.sh, README), now in ctest.
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)
