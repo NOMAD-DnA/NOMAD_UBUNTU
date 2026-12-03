@@ -130,12 +130,17 @@ if(BUILD_TESTING)
   # 2026-11-19: Python checks that were only run by hand (test/offline_linux.sh, README), now in ctest.
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)
-    add_test(NAME linux_launcher_contract COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/test_linux_launcher.py")
+    set(nomad_script_tests lpp_entry_contract control_trial_recorder)
+    # 2026-12-04: Pi용 소스 묶음(Build-Release.ps1)에는 노트북 실행기 linux/가 없으므로 있을 때만 등록합니다.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/linux")
+      add_test(NAME linux_launcher_contract COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/test_linux_launcher.py")
+      list(APPEND nomad_script_tests linux_launcher_contract)
+    endif()
     add_test(NAME lpp_entry_contract COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/test_lpp_entry.py")
     # discover with a path relative to WORKING_DIRECTORY: unittest cannot import an absolute path through a symlink.
     add_test(NAME control_trial_recorder COMMAND "${Python3_EXECUTABLE}" -m unittest discover -q -s scripts
              -p test_record_control_trials.py)
-    set_tests_properties(linux_launcher_contract lpp_entry_contract control_trial_recorder PROPERTIES
+    set_tests_properties(${nomad_script_tests} PROPERTIES
                          TIMEOUT 60 LABELS script WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
   endif()
 endif()

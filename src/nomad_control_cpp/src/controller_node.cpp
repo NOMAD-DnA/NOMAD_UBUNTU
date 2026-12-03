@@ -759,8 +759,10 @@ private:
         if(!vehicle_state_pub_)return;
         nomad_interfaces::msg::VehicleState msg;msg.header.stamp=now();msg.header.frame_id="base_link";
         const auto gain=planning_calibration_.erpm_per_mps;
-        // 핸드브레이크 유지 중 VESC가 보내는 ERPM 0은 측정값이 아니므로 speed_valid=false (status_json erpm_valid와 같은 기준)
-        msg.speed_valid=fresh&&stop_output_.erpmValid()&&planning_calibration_.verified&&planning_guard_->calibrated()&&(planning_feedback_sign_==1||planning_feedback_sign_==-1);
+        // 2026-12-04: 핸드브레이크 유지 중에도 speed_valid는 끄지 않습니다(바퀴가 잡혀 있어 속도 0). speed_valid를 필수로 보는
+        // planning_command(Python)와 함께 쓰면 "정지 명령만 옴 ↔ 유효 명령이 와야 핸드브레이크 해제"로 재출발이 막히기 때문입니다.
+        // ERPM 측정 가능 여부는 status_json의 erpm_valid로 봅니다.
+        msg.speed_valid=fresh&&planning_calibration_.verified&&planning_guard_->calibrated()&&(planning_feedback_sign_==1||planning_feedback_sign_==-1);
         msg.speed=msg.speed_valid?last_raw_erpm_*planning_feedback_sign_/gain:0;
         msg.steering_angle=0;msg.steering_valid=false; // 각도 센서 없음: 명령을 측정으로 보고하지 않습니다.
         msg.fault=activeState()==TrialState::Fault;
