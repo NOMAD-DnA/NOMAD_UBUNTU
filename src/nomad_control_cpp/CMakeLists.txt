@@ -211,6 +211,14 @@ if(NOMAD_BUILD_ROS2)
       add_test(NAME deployed_config_ros COMMAND controller_ros_tests --deployed-config-only)
       set_tests_properties(deployed_config_ros PROPERTIES TIMEOUT 60 LABELS ros
         ENVIRONMENT "ROS_DOMAIN_ID=230;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+      # 2026-12-03: the 1000 ERPM running floor (planning and manual) and the headless resume after a STOP ran only
+      # by hand (--running-floor-only, --headless-resume-only); the full run does not include them.
+      add_test(NAME running_floor_ros COMMAND controller_ros_tests --running-floor-only)
+      set_tests_properties(running_floor_ros PROPERTIES TIMEOUT 90 LABELS ros
+        ENVIRONMENT "ROS_DOMAIN_ID=231;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+      add_test(NAME headless_resume_ros COMMAND controller_ros_tests --headless-resume-only)
+      set_tests_properties(headless_resume_ros PROPERTIES TIMEOUT 90 LABELS ros
+        ENVIRONMENT "ROS_DOMAIN_ID=233;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
     endif()
     if(NOMAD_ENABLE_PLANNING)
       # Device-free contract: launch the already built production node once.

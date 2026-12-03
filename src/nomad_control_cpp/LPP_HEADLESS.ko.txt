@@ -1,4 +1,4 @@
-GUI 없이 LPP 토픽으로 제어 — 2026-11-09
+GUI 없이 LPP 토픽으로 제어 — 2026-11-09 (2026-12-03 현재 코드·yaml 기준으로 설정 순서, 조향 범위, 최소 ERPM, 정지/재개 정정)
 
 이 변경으로 GUI 시작 버튼과 GUI heartbeat 없이 LPP 명령만으로 출력할 수 있습니다.
 전용 프로필을 사용하지 않는 기존 GUI 수동/자동 모드는 기존 동작을 유지합니다.
@@ -7,13 +7,14 @@ GUI 없이 LPP 토픽으로 제어 — 2026-11-09
 1. 소스 교체 후 NOMAD_ENABLE_PLANNING=ON으로 다시 빌드하고 install/setup.bash를 source합니다.
    colcon build --packages-up-to nomad_control_cpp --cmake-args -DNOMAD_ENABLE_PLANNING=ON -DCMAKE_BUILD_TYPE=Release
    source install/setup.bash
-2. 기존 controller_node 통합 launch의 parameters 목록에 아래 파일을 순서대로 지정합니다.
+2. 아래 파일을 이 순서로 지정합니다. launch/lpp.launch.xml(scripts/start_lpp.sh)이 이 순서 그대로입니다.
    config/commissioning.yaml
    config/planning.yaml
-   config/planning_headless.yaml  (반드시 마지막)
-   기존 실제 VESC 준비 확인 값 commissioning_setup_acknowledged,
-   hardware_timeout_verified, speed_pid_min_erpm_verified는 유지합니다.
-   기본 commissioning.yaml만 사용하면 이 준비 값들은 false여서 출력되지 않습니다.
+   config/planning_headless.yaml
+   config/nomad_vehicle_ready.yaml  (마지막)
+   nomad_vehicle_ready.yaml이 실제 VESC 준비 확인 값 commissioning_setup_acknowledged,
+   hardware_timeout_verified, speed_pid_min_erpm_verified를 true로 둡니다.
+   이 파일 없이 commissioning.yaml만 사용하면 이 준비 값들은 false여서 출력되지 않습니다.
 3. 같은 드라이버를 사용하는 기존 controller_node는 종료하고 하나만 실행합니다.
    GUI는 켜지 않아도 됩니다. 전용 모드에서는 수동 명령이 출력 권한을 빼앗지 못합니다.
    수동 GUI를 다시 쓸 때는 headless 프로필 없이 기존 실행 방식으로 돌아갑니다.
@@ -23,16 +24,23 @@ GUI 없이 LPP 토픽으로 제어 — 2026-11-09
 명령 계약:
 /nomad/planning/drive_command, nomad_interfaces/msg/DriveCommand
 header.frame_id=base_link, header.stamp=현재 ROS 시각, valid_for=0.3초(최대0.5초).
-target_speed: 0~0.25 m/s, target_steering_angle: -0.3~+0.3 rad, stop_requested=false.
-권장20~50Hz. 예: 0.2 m/s는 약744 ERPM. 범위 밖 명령은 제한값으로 잘라 쓰지 않고 거부합니다.
+target_speed: 0~0.25 m/s, target_steering_angle: -0.6109~+0.6109 rad(±35°, 서보 0~1, 중앙 0.5), stop_requested=false.
+권장20~50Hz. 범위 밖 명령은 제한값으로 잘라 쓰지 않고 거부합니다.
+속도 환산은 3721.88 ERPM/(m/s)이지만 양수 요청은 max(1000 ERPM, 환산값)으로 출력합니다(planning.minimum_running_erpm).
+0.25 m/s도 환산값이 약 930 ERPM이라, 지금 유효한 양수 요청은 모두 1000 ERPM으로 나갑니다. 속도 0은 바로 정지 출력입니다.
 정상 telemetry/드라이버/준비 조건 및 유효 LPP 명령이 갖춰지면 GUI 없이 시작합니다.
 
 정지/재개:
-LPP stop_requested=true 또는 /nomad_vesc_trial/stop (std_srvs/srv/Trigger)으로 정지합니다.
-LPP 명령 만료, telemetry/드라이버 이상에서도 정지합니다. 연결 복구만으로 재출발하지 않습니다.
-정지 원인을 해결하고 차량이 멈춘 뒤 다음 명령으로 다시 준비합니다.
-ros2 service call /nomad_vesc_trial/reset std_srvs/srv/Trigger '{}'
-reset 성공 후 새로 들어오는 유효 LPP 명령으로 다시 시작합니다. 노드 namespace가 있으면 서비스 경로도 맞추세요.
+planning_headless.yaml은 planning.resume_after_stop=true라서 정지가 두 종류로 나뉩니다(README '정지·잠금 정책').
+- 대기(비치명): LPP stop_requested=true, LPP 명령 만료·끊김, 모터 상태 끊김, 드라이버 일시 사라짐, ESC 80 ℃ 이상 등.
+  정지 출력 후 기다리다가 새 유효 LPP 명령이 오면 RESET 없이 다시 출발합니다.
+  LPP STOP과 명령 끊김·만료는 0.3초 감속(planning.stop_ramp_s) 뒤 정지 출력, 나머지는 즉시 정지 출력입니다.
+  명령 끊김·만료 뒤에는 유효 명령이 0.3초 이어져야 출발합니다(planning.link_resume_stable_s).
+  즉 Wi-Fi가 돌아오면 차가 스스로 다시 움직입니다. 차 옆에 사람이 있을 때 주의하세요.
+- 잠김(치명): /nomad_vesc_trial/stop (std_srvs/srv/Trigger, 운영자 STOP), VESC 고장 코드, 과속, 과전류, 바퀴 걸림 등.
+  원인을 해결하고 차가 0.5초 이상 멈춘 뒤 reset해야 새 유효 LPP 명령으로 다시 시작합니다.
+  ros2 service call /nomad_vesc_trial/reset std_srvs/srv/Trigger '{}'
+  핸드브레이크 중에는 ERPM이 0으로 고정되므로 reset 전에 눈으로 정지를 확인하세요. 노드 namespace가 있으면 서비스 경로도 맞추세요.
 
 초기 보정 실행:
 planning_headless.yaml은 planning.headless=true와 planning.allow_estimated_calibration=true를 명시합니다.

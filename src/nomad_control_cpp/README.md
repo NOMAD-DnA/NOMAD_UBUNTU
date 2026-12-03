@@ -606,7 +606,8 @@ e173e9f까지는 저장소에서 Pi4 `~/nomad_cpp_ws`로 배포했습니다(실�
 | 2a6e027 | (11-20) d1bc2aa Pi4 배포 기록(`4e09619b…`) |
 | a4ef992 | (11-20) 리팩토링 3순위 일부: `[LPP_LOST]`를 쓰는 두 곳(명령 받기, 20 ms 처리)을 `linkLost()` 하나로. 줄 내용과 차 동작 같음. 3순위의 나머지(`setupPlanning`·`tickPlanning` 나누기)는 11-27 시연 뒤로 미룸(11-25 12:11 Pi4 배포) |
 | 6af7b5b | (11-25) a4ef992 Pi4 배포 기록(`fe153ab4…`, Pi4 단위 20/20·ROS 6/6) |
-| (이 커밋) | (11-25) 11-22 VESC 설정 `mcconf_20261122_FINAL.xml`·`acconf_20261122_FINAL.xml` 기록(배터리 4셀·차단 13.6/12.8 V, ERPM ±3000, Timeout Brake 0 A 유지), `current_a`·`iq_a` 설명. 문서·설정 파일만, 제어기 코드·설정 같음(Pi4 배포 불필요) |
+| e6a0863 | (11-25) 11-22 VESC 설정 `mcconf_20261122_FINAL.xml`·`acconf_20261122_FINAL.xml` 기록(배터리 4셀·차단 13.6/12.8 V, ERPM ±3000, Timeout Brake 0 A 유지), `current_a`·`iq_a` 설명. 문서·설정 파일만, 제어기 코드·설정 같음(Pi4 배포 불필요) |
+| (이 커밋) | (12-03) 시험·문서 정리: 수동으로만 돌던 ROS 시험 `--running-floor-only`(1000 ERPM 바닥, 자율·수동)와 `--headless-resume-only`(STOP 뒤 자동 재출발)를 ctest `running_floor_ros`·`headless_resume_ros`(`ros` 라벨)로 등록, `LPP_HEADLESS.ko.txt`를 현재 코드·yaml로 정정(설정 4개 순서, 조향 ±0.6109 rad, 최소 1000 ERPM, 비치명 정지는 RESET 없이 재출발), `VehicleState.speed_valid`에 핸드브레이크 유지 중 false 조건 추가(`stop_output_.erpmValid()`, 지금은 `planning.calibration_verified=false`라 늘 false로 같음). 모터 출력·정지 판단은 같음. Windows PC라 빌드·시험은 돌리지 못함(Pi4 배포 전 `ctest -L ros`로 확인 필요) |
 
 통합 GUI(`feat/gui` ddfb8c3, a1c24af): 플래닝 창 '제어기 복구' 버튼, 복구 결과 전용 표시, 복구 중 창 닫기 보호.
 

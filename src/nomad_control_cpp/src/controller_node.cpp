@@ -750,7 +750,8 @@ private:
         if(!vehicle_state_pub_)return;
         nomad_interfaces::msg::VehicleState msg;msg.header.stamp=now();msg.header.frame_id="base_link";
         const auto gain=planning_calibration_.erpm_per_mps;
-        msg.speed_valid=fresh&&planning_calibration_.verified&&planning_guard_->calibrated()&&(planning_feedback_sign_==1||planning_feedback_sign_==-1);
+        // 핸드브레이크 유지 중 VESC가 보내는 ERPM 0은 측정값이 아니므로 speed_valid=false (status_json erpm_valid와 같은 기준)
+        msg.speed_valid=fresh&&stop_output_.erpmValid()&&planning_calibration_.verified&&planning_guard_->calibrated()&&(planning_feedback_sign_==1||planning_feedback_sign_==-1);
         msg.speed=msg.speed_valid?last_raw_erpm_*planning_feedback_sign_/gain:0;
         msg.steering_angle=0;msg.steering_valid=false; // 각도 센서 없음: 명령을 측정으로 보고하지 않습니다.
         msg.fault=activeState()==TrialState::Fault;
