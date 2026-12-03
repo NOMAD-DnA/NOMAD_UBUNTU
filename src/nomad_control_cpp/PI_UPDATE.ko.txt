@@ -1,4 +1,6 @@
 Pi 전원을 켠 뒤 새 버전 반영
+※ 2026-12-04: 11-07 GUI 배포판 절차입니다. 지금 Pi4 제어기 배포는 README.md 'ROS 빌드와 자율주행 실행'과 HISTORY.ko.md의 배포 기록을 따르고,
+  장치 없는 빠른 시험은 ctest --test-dir build/nomad_control_cpp -L unit(27개)입니다. 아래 5번의 세 시험도 그 안에 들어 있습니다.
 
 현재 상태: 2026-11-07 Pi 업로드·Release 빌드·ROS 연동 검사·실제 telemetry 연결 완료.
 아래는 향후 재설치 시 참고 절차이며 지금 다시 실행할 필요가 없습니다.

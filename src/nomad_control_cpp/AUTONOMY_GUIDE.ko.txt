@@ -1,4 +1,5 @@
 LPP/GPP 연결 · 로컬 구현 · 2026-11-08
+※ 2026-12-04 정정: 11-08 구현 기록입니다. 현재와 다른 줄에 정정을 달았습니다. 지금 실차 실행은 LPP_HEADLESS.ko.txt와 README.md를 보세요.
 
 사용자가 확인한 기존 인터페이스를 사용합니다.
 GPP 경로 → LPP/명령 선택기 → DriveCommand → controller_node → 기존 VESC 드라이버.
@@ -18,7 +19,7 @@ GPP의 경로 점들을 모터에 직접 출력하지 않습니다.
 후륜 조향의 실제 타이어각과 등가 조향각 부호를 혼동하지 마세요.
 
 기존 수동 제어
-  ERPM 0~1850 → VESC 내부 speed PID
+  ERPM 0~1850 → VESC 내부 speed PID (2026-12-04 정정: 11-15부터 수동 후진 −800까지)
   서보 위치 0~1 → VESC 서보 PWM
   m/s·km/h 화면 숫자는 영상 기반 비례 추정 표시.
   서보 0~1 전 범위 동작 확인과 rad 보정은 서로 다른 정보입니다.
@@ -31,7 +32,9 @@ GPP의 경로 점들을 모터에 직접 출력하지 않습니다.
   feedback_erpm_sign은 새 전방으로 이동할 때 측정한 telemetry 부호에 따라 +1/-1.
   max_mps/max_rad는 확인된 물리 단위 범위입니다.
   calibration_verified는 위 값들의 실제 차량 보정이 끝난 뒤에만 true.
-  현재 값은 false/0입니다. 가상 6000 ERPM/(m/s), +/-0.5rad 등을 자동 적용하지 않습니다.
+  작성 당시 값은 false/0이었습니다. 가상 6000 ERPM/(m/s), +/-0.5rad 등을 자동 적용하지 않습니다.
+  (2026-12-04 정정: 지금 planning.yaml은 calibration_verified=false, erpm_per_mps 3721.88, 조향 표 ±0.6109rad → 서보 0~1,
+   feedback_erpm_sign 0이고, planning_headless.yaml의 allow_estimated_calibration=true로 이 초기 보정표를 씁니다.)
   선형 보정이 맞지 않는 조향은 여러 점을 측정한 후 구간별 변환으로 확장해야 합니다.
 
 권한과 정지
@@ -40,12 +43,14 @@ GPP의 경로 점들을 모터에 직접 출력하지 않습니다.
   자동 모드의 speed/servo GUI 필드는 목표로 사용하지 않습니다.
   제어 노드 하나가 출력하며 수동 세션과 LPP 세션은 동시에 소유할 수 없습니다.
   모드 전환은 STOP 후 새 START. LPP 수신만으로 자동 시작하지 않습니다.
+  (2026-12-04 보충: planning_headless.yaml을 쓰는 headless 모드는 GUI 없이 유효한 LPP 명령만으로 시작합니다. LPP_HEADLESS.ko.txt)
   명령 생성시각의 lease 또는 수신 중단 0.35초 중 먼저 만료되는 조건에 정지.
   반복 stamp는 유효기간을 늘리지 않음. 같은 stamp의 STOP은 우선.
   GUI 승인 heartbeat는 발행시각 기준 2초. 전역 STOP은 어떤 모드든 해제.
   기존 telemetry, 출력 독점, 타이머 지연, 전류, 정체, 램프 제한은 유지.
   STOP·LPP 정지는 설정된 VESC 브레이크 후 핸드브레이크 유지입니다(0이면 0A coast). 핸드브레이크 중
   미끄러짐은 감지하지 못하므로 경사 정차가 보장되지는 않습니다(README '정지 출력').
+  (2026-12-04 보충: 11-17부터 위치 추정이 있으면 뒤로 밀림을 표시만 합니다. 출력은 바꾸지 않습니다.)
 
 상태 출력: /nomad/control/vehicle_state (nomad_interfaces/msg/VehicleState)
   검증된 환산값 + 유효 telemetry일 때 speed_valid=true.
@@ -58,12 +63,15 @@ Pi 빌드 (이번에는 Pi 전원 OFF이므로 실행하지 않음)
   팀의 실제 nomad_interfaces 패키지가 동일 colcon workspace에 있어야 합니다.
   /opt/ros/humble/setup.bash 및 VESC 의존 workspace를 source한 뒤:
   colcon build --packages-up-to nomad_control_cpp --cmake-args -DCMAKE_BUILD_TYPE=Release -DNOMAD_ENABLE_PLANNING=ON
+  (2026-12-04: 계획 인터페이스는 늘 빌드되므로 -DNOMAD_ENABLE_PLANNING=ON은 없어도 됩니다. OFF는 CMake가 거부합니다.)
   source install/setup.bash
   ROS_DOMAIN_ID=188 ROS_LOCALHOST_ONLY=1 colcon test --packages-select nomad_control_cpp
   colcon test-result --verbose
   실제 드라이버가 없는 격리 도메인에서 가짜 VESC 통합 테스트부터 실행합니다.
   운영 controller 실행 인자에 기존 commission parameter 파일 뒤로
   --params-file <설치된 config/planning.yaml>을 추가합니다.
+  (2026-12-04 정정: 지금 headless 실차는 commissioning.yaml → planning.yaml → planning_headless.yaml → nomad_vehicle_ready.yaml
+   순서이고 launch/lpp.launch.xml이 이 순서입니다.)
   로컬 scripts/run_controller_ready.sh에는 해당 파일이 추가되어 있습니다.
   Pi의 commission_session/run_controller.sh 교체는 빌드/시험 완료 후 수행합니다.
   준비 스크립트의 검증/명시적 setup 플래그를 임의로 우회하지 않습니다.

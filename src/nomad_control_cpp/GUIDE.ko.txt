@@ -1,4 +1,5 @@
 NOMAD C++ 속도·조향 변환 — 읽기, 보정값 입력, 테스트 안내
+※ 2026-12-04 정정: controller_node는 지금 LPP 자율주행과 GUI 수동 조종을 맡는 실차 제어기입니다(README.md). 7절 시험 개수와 9절 연결 상태를 현재 코드에 맞게 고쳤고, 10절은 작성 당시 기록입니다.
 
 1. 이 프로젝트가 하는 일
 
@@ -7,7 +8,7 @@ NOMAD C++ 속도·조향 변환 — 읽기, 보정값 입력, 테스트 안내
 m/s로 환산하는 함수도 제공합니다.
 
 이 안내의 nomad_convert는 ROS, USB, 모터 또는 서보에 연결하지 않습니다.
-추가된 controller_node는 별도 ROS 2 telemetry/시험 노드입니다.
+추가된 controller_node는 별도 ROS 2 노드입니다(작성 당시 telemetry/시험 노드, 지금은 실차 제어기).
 ROS 빌드·비구동 확인·시간 제한 시험은 ROS_TRIAL_GUIDE.ko.txt를 참고하세요.
 계산이 성공했다는 사실은 실제 차량의 속도·조향이 정확하다는 뜻이 아닙니다.
 
@@ -137,9 +138,11 @@ feedback_speed_mps=0.290000
 
 7. 자동 테스트의 의미
 
-ROS를 끈 오프라인 빌드의 ctest는 다섯 가지 시험을 실행합니다.
+ROS를 끈 오프라인 빌드의 ctest는 unit 라벨 시험 27개를 실행합니다(2026-12-04 정정: 작성 당시 다섯 가지).
+Python이 있으면 script 라벨 시험(lpp_entry_contract, control_trial_recorder, linux/ 폴더가 있으면 linux_launcher_contract),
+node가 있으면 gui_manual_browser_contract도 함께 돕니다. 그중 이 안내서의 변환 계산에 관한 시험은 다음과 같습니다.
   mapping_contract: 변환 라이브러리의 704개 조건 검사
-  trial_state_machine: 시간 제한·상태·정지 판단의 90개 조건 검사
+  trial_state_machine: 시간 제한·상태·정지 판단의 193개 조건 검사(2026-12-04 기준, 작성 당시 90개)
   cli_zero: 실제 설정을 읽은 실행 파일의 정지·중립 계산
   cli_reject_nonfinite: NaN 입력에 그 오류 문구가 나오는지 확인(_exit: 실패 종료하는지 확인)
   cli_reject_text: 0.3oops 같은 잘못된 숫자 입력 거부 문구 확인(_exit: 실패 종료하는지 확인)
@@ -172,7 +175,9 @@ std::optional은 값이 없을 수 있다는 뜻입니다. 검사 없이 value�
 
 nomad_convert에는 ROS IO가 없습니다. 별도 controller_node에 telemetry 최신성,
 구동 시험 허용, 고장 래치, 변화율 제한, 시간 제한과 0A 구동 해제를 추가했습니다.
-DriveCommand 기반 자율주행과 VehicleState 발행은 아직 연결하지 않았습니다.
+작성 당시에는 DriveCommand 기반 자율주행과 VehicleState 발행을 연결하지 않았습니다.
+(2026-12-04 정정: 11-08부터 연결됐고, 정지 출력도 11-12부터 설정에 따라 0A 대신 VESC 브레이크·핸드브레이크입니다.
+ AUTONOMY_GUIDE.ko.txt, LPP_HEADLESS.ko.txt, README.md를 보세요.)
 
 목표 속도 0이면 offset을 더하지 않고 ERPM 0을 계산합니다.
 이 계산만으로 능동 제동이나 실제 정지를 보장하지 않습니다.

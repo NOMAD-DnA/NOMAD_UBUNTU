@@ -1,10 +1,11 @@
-GUI 없이 LPP 토픽으로 제어 — 2026-11-09 (2026-12-03 현재 코드·yaml 기준으로 설정 순서, 조향 범위, 최소 ERPM, 정지/재개 정정)
+GUI 없이 LPP 토픽으로 제어 — 2026-11-09 (2026-12-03 현재 코드·yaml 기준으로 설정 순서, 조향 범위, 최소 ERPM, 정지/재개 정정, 2026-12-04 빌드 옵션 정정)
 
 이 변경으로 GUI 시작 버튼과 GUI heartbeat 없이 LPP 명령만으로 출력할 수 있습니다.
 전용 프로필을 사용하지 않는 기존 GUI 수동/자동 모드는 기존 동작을 유지합니다.
 운영 Pi에 이 모드를 자동으로 실행하거나 차량에 시험 명령을 보내지는 않았습니다.
 
-1. 소스 교체 후 NOMAD_ENABLE_PLANNING=ON으로 다시 빌드하고 install/setup.bash를 source합니다.
+1. 소스 교체 후 다시 빌드하고 install/setup.bash를 source합니다.
+   (2026-12-04 정정: 계획 인터페이스는 늘 빌드되므로 -DNOMAD_ENABLE_PLANNING=ON은 없어도 되고, 아래처럼 줘도 됩니다. OFF는 CMake가 거부합니다.)
    colcon build --packages-up-to nomad_control_cpp --cmake-args -DNOMAD_ENABLE_PLANNING=ON -DCMAKE_BUILD_TYPE=Release
    source install/setup.bash
 2. 아래 파일을 이 순서로 지정합니다. launch/lpp.launch.xml(scripts/start_lpp.sh)이 이 순서 그대로입니다.

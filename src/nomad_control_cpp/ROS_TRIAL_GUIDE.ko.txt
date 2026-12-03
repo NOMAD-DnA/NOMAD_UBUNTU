@@ -1,4 +1,7 @@
 NOMAD C++ VESC telemetry 확인 / 시간 제한 구동 시험
+※ 2026-12-04 정정: 이 노드는 지금 LPP 자율주행(DriveCommand)과 GUI 수동 조종(mode=commission)도 맡는 실차 제어기입니다.
+  실차 설정은 commissioning.yaml → planning.yaml → planning_headless.yaml → nomad_vehicle_ready.yaml 순서입니다(README.md, LPP_HEADLESS.ko.txt).
+  아래 controller.yaml의 monitor/bench 절차는 그대로 쓸 수 있습니다. 현재와 다른 문장에 정정을 달았고, 9절은 작성 당시 기록입니다.
 
 수동 GUI가 추가되었습니다. SSH 주소 확인, GUI 연결과 공중 시험 순서는 GUI_GUIDE.ko.txt를 읽으세요.
 
@@ -8,7 +11,7 @@ src/controller_node.cpp는 ROS 2 Humble 노드입니다.
 src/trial_controller.cpp는 ROS 없이도 시험할 수 있는 상태·정지 판단 코드입니다.
 기존 src/vesc_mapping.cpp를 호출해 m/s·등가각을 ERPM·서보값으로 바꿉니다.
 
-이 노드는 LPP DriveCommand를 받는 자율주행 제어기가 아닙니다.
+작성 당시 이 노드는 LPP DriveCommand를 받는 자율주행 제어기가 아니었습니다(2026-12-04 정정: 11-08부터 LPP 입력을 받음, AUTONOMY_GUIDE.ko.txt).
 설정한 고정 목표 또는 수동 GUI 목표로 짧은 시험을 수행하며, 기본 모드는 monitor입니다.
 기존 VESC 드라이버는 재사용하고 USB 장치를 직접 열지 않습니다.
 
@@ -141,7 +144,8 @@ ros2 run nomad_control_cpp controller_node --ros-args \
   명령을 받을 드라이버 subscriber 연결
   telemetry publisher 1개
   speed/current/servo의 publisher가 이 노드 1개씩뿐임
-  duty/brake/position publisher는 없음
+  duty/position publisher는 없음, brake/handbrake는 정지 출력에 쓰지 않으면 publisher 없음
+  (2026-12-04 보충: stop_brake_current_a·stop_handbrake_current_a를 켜면 그 토픽 publisher는 이 노드 1개, 드라이버 구독 1개 이상)
 
 다음 서비스는 실제 설정된 시험을 시작하므로 준비가 된 상태에서 호출합니다.
 ros2 service call /nomad_vesc_trial/start_test std_srvs/srv/Trigger "{}"
@@ -157,7 +161,7 @@ stop은 이 노드가 시작한 시험만 중단합니다. monitor의 stop이나
 
 8. 동작과 한계
 
-제어 주기: wall 20Hz. 시간 제한은 steady clock으로 계산합니다.
+제어 주기: wall 50Hz(20ms, 2026-12-04 정정: 예전 문구는 20Hz). 시간 제한은 steady clock으로 계산합니다.
 조향 명령은 중립에서 목표로 변화율 제한을 적용하고, 목표 명령 도달 후 설정한 시간을
 기다린 다음 모터 목표를 증가시킵니다. 이것은 실제 조향 센서의 도달 확인이 아닙니다.
 시험 시간이 짧으면 조향 준비만 하다가 끝날 수 있으며, 시간을 자동 연장하지 않습니다.
@@ -184,7 +188,9 @@ DDS 발견 지연 중의 다른 publisher나 ROS 밖의 직접 USB 제어까지 
 수동 GUI 세션에는 별도로 갱신 만료 감시(기본 0.35초)가 있습니다.
 상시 deadman 입력이나 독립 하드웨어 비상정지를 대신하는 기능은 아닙니다.
 
-이 노드는 VehicleState/Planning READY를 발행하지 않습니다.
+작성 당시 이 노드는 VehicleState/Planning READY를 발행하지 않았습니다.
+(2026-12-04 정정: 지금은 /nomad/control/vehicle_state를 제어 주기로 발행합니다. 조향 센서가 없어 steering_valid=false이고,
+ speed_valid는 검증된 환산값과 최신 telemetry가 있을 때만 true입니다. AUTONOMY_GUIDE.ko.txt)
 실차 조향 측정이 없는데 valid=true로 표시하거나 LPP를 준비 상태로 속이지 않습니다.
 실제 목표 추종 자율주행은 별도의 DriveCommand 계약·제어권 전환을 구현한 뒤 연결해야 합니다.
 
