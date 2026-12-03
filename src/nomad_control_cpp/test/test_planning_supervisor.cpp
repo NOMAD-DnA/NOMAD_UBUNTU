@@ -1,15 +1,12 @@
 #include "nomad_control_cpp/planning_supervisor.hpp"
+#include "test_support.hpp"
 #include <iostream>
 #include <string>
 
 using namespace std;
 
 namespace {
-int checks = 0, failures = 0;
-void expect(bool value, const char* name) {
-    ++checks;
-    if (!value) { ++failures; cerr << "FAIL: " << name << '\n'; }
-}
+using nomad_test::checks; using nomad_test::failures; using nomad_test::expect;
 using State = nomad::PlanningSupervisor::State;
 } // namespace
 

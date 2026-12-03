@@ -1,6 +1,7 @@
 // Motor output stage without ROS (2026-11-20 refactor 5b, motor_output.hpp): which topic and value each output call
 // sends, the drive start with the stop output state before it, the stop output fallbacks, and the one-time log flags.
 #include "nomad_control_cpp/motor_output.hpp"
+#include "test_support.hpp"
 #include <cmath>
 #include <iostream>
 #include <optional>
@@ -8,11 +9,7 @@ using namespace std;
 using namespace nomad;
 
 namespace {
-int checks = 0, failures = 0;
-void expect(bool ok, const char* name) {
-    ++checks;
-    if (!ok) { ++failures; cerr << "FAIL: " << name << '\n'; }
-}
+using nomad_test::checks; using nomad_test::failures; using nomad_test::expect;
 bool near(double a, double b) { return abs(a - b) < 1e-9; }
 bool is(const MotorCommand& c, MotorTopic topic, double value) { return c.topic == topic && near(c.value, value); }
 

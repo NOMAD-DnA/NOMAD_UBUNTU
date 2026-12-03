@@ -1,6 +1,7 @@
 // Stop output policy without ROS: coast/brake/hold selection, hold latch and its fallback,
 // VESC fault release, and the load-sized hold current (2026-11-13).
 #include "nomad_control_cpp/stop_output.hpp"
+#include "test_support.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -11,11 +12,7 @@ using namespace std;
 using namespace nomad;
 
 namespace {
-int checks = 0, failures = 0;
-void expect(bool ok, const char* name) {
-    ++checks;
-    if (!ok) { ++failures; cerr << "FAIL: " << name << '\n'; }
-}
+using nomad_test::checks; using nomad_test::failures; using nomad_test::expect;
 bool is(const StopOutputCommand& command, StopOutputKind kind, double amps) {
     return command.kind == kind && abs(command.current_a - amps) < 1e-12;
 }

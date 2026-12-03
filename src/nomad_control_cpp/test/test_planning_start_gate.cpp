@@ -1,14 +1,12 @@
 #include "nomad_control_cpp/planning_start_gate.hpp"
+#include "test_support.hpp"
 #include <cmath>
 #include <iostream>
 #include <limits>
 
 int main() {
-    int checks = 0, failures = 0;
-    auto check = [&](bool value, const char* description) {
-        ++checks;
-        if (!value) { ++failures; std::cerr << "FAIL: " << description << '\n'; }
-    };
+    using nomad_test::checks; using nomad_test::failures;
+    auto& check = nomad_test::expect;
     auto feed = [](nomad::PlanningStartGate& gate, double start, int count, double erpm = 744) {
         for (int i = 0; i < count; ++i) gate.update(start + i * .05, erpm, .15);
     };

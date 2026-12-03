@@ -1,15 +1,12 @@
 #include "nomad_control_cpp/trial_controller.hpp"
+#include "test_support.hpp"
 #include <cmath>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
 
 namespace {
-int checks = 0, failures = 0;
-void expect(bool ok, const char* name) {
-    ++checks;
-    if (!ok) { ++failures; std::cerr << "FAIL: " << name << '\n'; }
-}
+using nomad_test::checks; using nomad_test::failures; using nomad_test::expect;
 nomad::Calibration calibration() {
     return {6000.0, 0.0, -0.6, 0.52, 1, -1, 0.0, 0.4, -0.2, 0.2, 0.4, 0.64, -3000.0, 3000.0};
 }

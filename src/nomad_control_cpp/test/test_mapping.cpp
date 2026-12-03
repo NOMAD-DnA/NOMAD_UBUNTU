@@ -1,21 +1,13 @@
 #include "nomad_control_cpp/vesc_mapping.hpp"
+#include "test_support.hpp"
 #include <cmath>
 #include <iostream>
 #include <limits>
 #include <string>
 
 namespace {
-int checks = 0;
-int failures = 0;
-
 // assert와 달리 Release 빌드에서도 유지되는 검사입니다. 실패 항목을 모아 보고합니다.
-void expect(bool condition, const std::string& name) {
-    ++checks;
-    if (!condition) {
-        ++failures;
-        std::cerr << "FAIL: " << name << '\n';
-    }
-}
+using nomad_test::checks; using nomad_test::failures; using nomad_test::expect;
 
 // 반올림 오차를 허용해 실수를 비교합니다. 허용 절대 오차는 1e-9입니다.
 bool near(double actual, double expected) {

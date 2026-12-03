@@ -2,17 +2,14 @@
 // 11-15 review: a reversal is the operator's (target against the last drive direction); a measured roll-back or a
 // one-sample jump of the reported speed with a same-direction target keeps driving, and the wait is bounded.
 #include "nomad_control_cpp/raw_trial.hpp"
+#include "test_support.hpp"
 #include <cmath>
 #include <iostream>
 #include <string>
 using namespace std;
 
 namespace {
-int checks = 0, failures = 0;
-void expect(bool ok, const char* name) {
-    ++checks;
-    if (!ok) { ++failures; cerr << "FAIL: " << name << '\n'; }
-}
+using nomad_test::checks; using nomad_test::failures; using nomad_test::expect;
 nomad::RawOptions options(double reverse) {
     nomad::RawOptions o;
     o.enabled = o.setup_acknowledged = o.hardware_timeout_verified = true;

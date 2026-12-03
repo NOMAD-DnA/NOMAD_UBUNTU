@@ -1,4 +1,5 @@
 #include "nomad_control_cpp/planning_speed_feedback.hpp"
+#include "test_support.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -6,11 +7,8 @@
 #include <stdexcept>
 
 int main() {
-    int checks = 0, failures = 0;
-    auto check = [&](bool value, const char* description) {
-        ++checks;
-        if (!value) { ++failures; std::cerr << "FAIL: " << description << '\n'; }
-    };
+    using nomad_test::checks; using nomad_test::failures;
+    auto& check = nomad_test::expect;
     auto near = [](double a, double b) { return std::abs(a - b) < 1e-9; };
 
     nomad::PlanningSpeedFeedback feedback;

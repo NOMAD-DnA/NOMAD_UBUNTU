@@ -1,4 +1,5 @@
 #include "nomad_control_cpp/raw_trial.hpp"
+#include "test_support.hpp"
 #include <cmath>
 #include <functional>
 #include <iostream>
@@ -9,11 +10,7 @@
 using namespace std;
 
 namespace {
-int checks = 0, failures = 0;
-void expect(bool ok, const char* name) {
-    ++checks;
-    if (!ok) { ++failures; cerr << "FAIL: " << name << '\n'; }
-}
+using nomad_test::checks; using nomad_test::failures; using nomad_test::expect;
 
 nomad::RawOptions enabled() {
     nomad::RawOptions options;

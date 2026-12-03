@@ -106,6 +106,11 @@ if(BUILD_TESTING)
   add_executable(trial_tests test/test_trial.cpp)
   target_link_libraries(trial_tests PRIVATE nomad_trial)
   add_test(NAME trial_state_machine COMMAND trial_tests)
+  # 2026-12-04: 팀 GUI가 읽는 로그 줄(control_trace, vesc_trace, [STOP_RAMP] begin/end)의 문구를 ROS 없이 고정합니다.
+  add_executable(log_line_tests test/test_log_lines.cpp)
+  target_include_directories(log_line_tests PRIVATE include)
+  target_compile_features(log_line_tests PRIVATE cxx_std_17)
+  add_test(NAME log_line_text COMMAND log_line_tests)
   add_test(NAME cli_zero COMMAND nomad_convert 0 0 0)
   set_tests_properties(cli_zero PROPERTIES PASS_REGULAR_EXPRESSION "motor_erpm=-?0.000000 servo_position=")
   add_test(NAME cli_reject_nonfinite COMMAND nomad_convert nan 0)
@@ -124,7 +129,7 @@ if(BUILD_TESTING)
   set_tests_properties(planning_measured_speed_feedback esc_thermal_guard stop_output_policy motor_output_stage vesc_telemetry_display
                        field_diagnostics slip_monitor planning_start_stability planning_supervisor_states
                        planning_command_contract steering_record_storage stability_envelope gui_http_contract
-                       mapping_contract raw_commissioning_contract manual_reverse_contract trial_state_machine
+                       mapping_contract raw_commissioning_contract manual_reverse_contract trial_state_machine log_line_text
                        cli_zero cli_reject_nonfinite cli_reject_text cli_reject_nonfinite_exit cli_reject_text_exit
                        PROPERTIES LABELS unit)
   # 2026-11-19: Python checks that were only run by hand (test/offline_linux.sh, README), now in ctest.
@@ -274,7 +279,7 @@ endif()
 foreach(target nomad_raw_trial raw_trial_tests nomad_mapping nomad_trial nomad_convert mapping_tests trial_tests nomad_controller_core controller_node controller_ros_tests gui_server nomad_gui_preview gui_http_tests thermal_guard_tests stop_output_tests motor_output_tests
                planning_speed_feedback_tests vesc_telemetry_tests field_diagnostics_tests slip_monitor_tests planning_start_gate_tests
                planning_supervisor_tests planning_tests steering_record_tests stability_tests manual_reverse_tests
-               test_module_pause_contract rpm_floor_ros_tests)
+               test_module_pause_contract rpm_floor_ros_tests log_line_tests)
   if(TARGET ${target})
     if(MSVC)
       target_compile_options(${target} PRIVATE /W4 /utf-8)

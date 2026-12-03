@@ -1,4 +1,5 @@
 #include "nomad_control_cpp/gui_http.hpp"
+#include "test_support.hpp"
 #include <atomic>
 #include <iostream>
 #include <thread>
@@ -48,10 +49,7 @@ int localPort(httplib::Client& client) {
 
 // 가짜 HTTP 처리기만 사용합니다. ROS나 실제 차량과 연결하지 않습니다.
 int main() {
-    int failures = 0, checks = 0;
-    const auto expect = [&](bool ok, const char* name) {
-        ++checks; if (!ok) { ++failures; std::cerr << "FAIL: " << name << '\n'; }
-    };
+    using nomad_test::checks; using nomad_test::failures; using nomad_test::expect;
     std::atomic<int> command_count{0};
     nomad::GuiHttp server(NOMAD_TEST_WEB, 18765,
         [] { return nomad::Json{{"preview", true}, {"connected", false}}; },

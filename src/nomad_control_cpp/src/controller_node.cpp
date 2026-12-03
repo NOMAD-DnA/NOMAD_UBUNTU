@@ -14,6 +14,7 @@
 #include "nomad_control_cpp/link_monitor.hpp"
 #include "nomad_control_cpp/slip_monitor.hpp"
 #include "nomad_control_cpp/trace_summary.hpp"
+#include "nomad_control_cpp/log_lines.hpp"
 #include "nomad_thermal/thermal_guard.hpp"
 #ifdef NOMAD_ENABLE_PLANNING
 #include <nomad_interfaces/msg/drive_command.hpp>
@@ -468,11 +469,8 @@ private:
         // Like raw_trial's end rule, the first ramp tick counts the sample it sees, even one received before the ramp.
         stop_ramp_seen_rx_.reset();
         // end_erpm = the command end; handover_erpm only when it differs (2026-11-20, planning.stop_ramp_command_erpm).
-        char handover[40]="";
-        if(command_end!=end)snprintf(handover,sizeof(handover)," handover_erpm=%.0f",end);
-        RCLCPP_INFO(get_logger(),"[STOP_RAMP] begin reason=%s cmd_erpm=%.0f measured_erpm=%.0f ramp_from_erpm=%.0f end_erpm=%.0f%s ramp_s=%.2f iq_a=%.2f",
-                    reason.c_str(),from,last_raw_erpm_,raw_controller_->commandedMotorErpm(),command_end,handover,
-                    planning_stop_ramp_s_,last_iq_);
+        RCLCPP_INFO(get_logger(),"%s",stopRampBeginLine(reason.c_str(),from,last_raw_erpm_,raw_controller_->commandedMotorErpm(),
+                    command_end,end,planning_stop_ramp_s_,last_iq_).c_str());
         return true;
     }
     // The ramp hands over at the handbrake entry speed (200 ERPM if the handbrake is off): the measured speed that
@@ -511,8 +509,8 @@ private:
         const bool new_sample=last_telemetry_rx_&&last_telemetry_rx_!=stop_ramp_seen_rx_;
         stop_ramp_seen_rx_=last_telemetry_rx_;
         if(stop_ramp_summary_)stop_ramp_summary_->onEndTick(t,last_raw_erpm_,last_iq_,new_sample);
-        RCLCPP_INFO(get_logger(),"[STOP_RAMP] end t=%.3f measured_erpm=%.0f state=%s reason=%s %s",
-                    t,last_raw_erpm_,trialStateName(activeState()),activeReason().c_str(),stopRampFields().c_str());
+        RCLCPP_INFO(get_logger(),"%s",stopRampEndLine(t,last_raw_erpm_,trialStateName(activeState()),activeReason().c_str(),
+                    stopRampFields().c_str()).c_str());
         stop_ramp_started_.reset();
         stop_ramp_summary_.reset();
     }
@@ -1737,24 +1735,22 @@ private:
     void logStatusTraces(double steady_now, const optional<PlanningTarget>& requested, double hold_s,
                          const optional<LinkWindow>& link_window) {
         if(status_trace_every_.due(steady_now)){
-            RCLCPP_INFO(get_logger(),
-                "control_trace source=%s phase=%s requested_erpm=%.1f target_erpm=%.1f output_erpm=%.1f measured_erpm=%.1f current_a=%.2f esc_temp_c=%.1f thermal=%s stop=%s stop_a=%.1f erpm_valid=%d start_gate=%s reset_required=%d",
+            RCLCPP_INFO(get_logger(),"%s",controlTraceLine(
                 supervisor_.active()?"LPP":"IDLE/MANUAL",trialStateName(activeState()),requested?requested->erpm:0,
                 raw_controller_->targetMotorErpm(),raw_controller_->commandedMotorErpm(),last_raw_erpm_,last_current_,
                 thermal_.temp_c(),thermal_.state().c_str(),
                 stop_output_.last()?stopOutputKindName(stop_output_.last()->kind):"none",stop_output_.last()?stop_output_.last()->current_a:0.0,
                 static_cast<int>(stop_output_.erpmValid()),
-                planningStartReason(steady_now).c_str(),static_cast<int>(supervisor_.blocked()));
+                planningStartReason(steady_now).c_str(),static_cast<int>(supervisor_.blocked())).c_str());
             // 2026-11-16: VESC values for the team GUI in autonomy (no HTTP status there; the GUI tails this log).
             // A separate line: control_trace stays as the GUI and log tools parse it, and each line stays under
             // the GUI tail's 400-character cut. servo_cmd is the command sent, not a measured steering position.
             const auto& v=vesc_display_;
-            RCLCPP_INFO(get_logger(),
-                "vesc_trace voltage_v=%.2f input_current_a=%.2f power_w=%.1f iq_a=%.2f duty=%.3f fault_code=%d fault=%s servo_cmd=%.3f servo_target=%.3f hold_basis=%s telemetry_age_ms=%.0f hold_s=%.1f",
+            RCLCPP_INFO(get_logger(),"%s",vescTraceLine(
                 last_voltage_,v.input_current_a,inputPowerW(last_voltage_,v.input_current_a),v.iq_a,v.duty,last_fault_,
                 vescFaultName(last_fault_),raw_controller_->commandedServoPosition(),raw_controller_->requestedServoPosition(),
                 holdBasisName(stop_output_.holdBasis()),
-                last_telemetry_rx_?1000.0*max(0.0,steady_now-*last_telemetry_rx_):-1.0,hold_s);
+                last_telemetry_rx_?1000.0*max(0.0,steady_now-*last_telemetry_rx_):-1.0,hold_s).c_str());
         }
         // 2026-11-17: the link/loop window as another separate line, only for a window with news and otherwise
         // every 10 s (link_monitor.hpp traceDue: the GUI reads about 1 KiB of this log per second); status_json
