@@ -3,6 +3,7 @@
 #include "nomad_control_cpp/raw_trial.hpp"
 #include "nomad_control_cpp/stability_guard.hpp"
 #include "nomad_control_cpp/planning_command.hpp"
+#include "nomad_control_cpp/planning_config.hpp"
 #include "nomad_control_cpp/planning_start_gate.hpp"
 #include "nomad_control_cpp/planning_supervisor.hpp"
 #include "nomad_control_cpp/planning_speed_feedback.hpp"
@@ -267,81 +268,42 @@ public:
 private:
     // 팀의 nomad_interfaces를 사용합니다. 별도의 동명 메시지를 임의 생성하지 않습니다.
     void setupPlanning() {
-        planning_headless_=parameter<bool>("planning.headless",false);
-        // Headless planning drives the raw commission controller only; other modes have no raw controller.
-        if(planning_headless_&&!commissioning_)
-            throw invalid_argument("planning.headless requires mode=commission");
-        planning_resume_after_stop_=parameter<bool>("planning.resume_after_stop",false);
-        planning_start_hold_s_=parameter<double>("planning.start_hold_s",0.75);
-        planning_restart_cooldown_s_=parameter<double>("planning.restart_cooldown_s",1.0);
-        planning_min_start_erpm_=parameter<double>("planning.minimum_start_erpm",0.0);
-        planning_feedback_limit_erpm_=parameter<double>("planning.feedback_limit_erpm",0.0);
-        planning_measured_speed_control_=parameter<bool>("planning.measured_speed_control",false);
-        planning_min_running_erpm_=parameter<double>("planning.minimum_running_erpm",
-            planning_headless_&&planning_measured_speed_control_?700.0:0.0);
-        if(!isfinite(planning_min_running_erpm_)||planning_min_running_erpm_<0||
-           planning_min_running_erpm_>raw_options_.motor_max_erpm||
-           (planning_min_running_erpm_>0&&(!planning_headless_||!planning_measured_speed_control_||
-             planning_min_running_erpm_>planning_feedback_limit_erpm_)))
-            throw invalid_argument("planning running floor requires measured headless mode and bounded ERPM");
-        // 2026-11-13: LPP STOP / lost LPP input ramp the speed down over this many seconds first (0 = stop at once).
-        // 2026-11-17: after a stop caused by LPP input loss (Wi-Fi), resume only after this long of continuous fresh
-        // commands (0 = at once, as before). On 11-16 the car stopped and restarted 0.1-0.44 s later 6 times.
-        const double link_resume_s=parameter<double>("planning.link_resume_stable_s",0.3);
-        if(!isfinite(link_resume_s)||link_resume_s<0||link_resume_s>2.0)
-            throw invalid_argument("planning.link_resume_stable_s="+to_string(link_resume_s)+" outside 0 <= x <= 2");
-        link_.setResumeStableSeconds(link_resume_s);
-        planning_stop_ramp_s_=parameter<double>("planning.stop_ramp_s",0.0);
-        // 2026-11-20: where the ramp command stops falling, separate from the measured handover speed (the handbrake
-        // entry, stop_handbrake_below_erpm, 200 if that is 0). 0 = not set: the same as the handover (as before 11-20;
-        // the same 0 rule the ramp uses for stop_handbrake_below_erpm); else speed_pid_min_erpm <= x <= the handover.
-        // Below the VESC s_pid_min_erpm (speed_pid_min_erpm, 50) the VESC drops the speed PID for a duty-0 brake of a
-        // few amps (bemf/R), so the PID's 30-50 A braking on a steep downhill during the 0.6 s wait would be lost
-        // (review 11-20); a 0 ERPM command end would be a release. Above the handover the measured speed could not get
-        // there on flat ground.
-        planning_stop_ramp_command_erpm_=parameter<double>("planning.stop_ramp_command_erpm",0.0);
-        if(planning_stop_ramp_command_erpm_!=0.0&&(!isfinite(planning_stop_ramp_command_erpm_)||
-           planning_stop_ramp_command_erpm_<speed_pid_min_erpm_||planning_stop_ramp_command_erpm_>stopRampEndErpm()))
-            throw invalid_argument("planning.stop_ramp_command_erpm must be 0 (not set: the handover) or within [speed_pid_min_erpm, the handover: stop_handbrake_below_erpm, 200 if 0]");
-        if(!isfinite(planning_stop_ramp_s_)||planning_stop_ramp_s_<0||planning_stop_ramp_s_>RawTrialController::kMaxStopRampS||
-           (planning_stop_ramp_s_>0&&(!planning_headless_||!planning_resume_after_stop_||!planning_measured_speed_control_)))
-            throw invalid_argument("planning.stop_ramp_s must be within 0..1 s and needs headless measured planning that resumes after a stop");
-        if(planning_stop_ramp_s_>0)
-            RCLCPP_INFO(get_logger(),"[STOP_RAMP] LPP STOP / lost LPP input: speed command ramps to %.0f ERPM over %.2f s and stays there until the measured ERPM is %s (at most %.2f s), then the stop output; faults, operator STOP, overspeed and telemetry/driver loss stop at once",
-                        stopRampCommandErpm(),planning_stop_ramp_s_,stopRampHandoverText().c_str(),RawTrialController::kStopRampSettleS);
-        if(!isfinite(planning_feedback_limit_erpm_)||planning_feedback_limit_erpm_<0||planning_feedback_limit_erpm_>2500)
-            throw invalid_argument("invalid autonomous feedback ERPM limit");
-        // 2026-12-03: the measured-speed slowdown (above feedback limit + stationary_erpm) must start below the hard
-        // overspeed latch, or a downhill latches (RESET) before the slowdown can act. Deployed 1200 vs 2500.
-        if(planning_measured_speed_control_&&
-           planning_feedback_limit_erpm_+raw_options_.stationary_erpm>=raw_options_.overspeed_erpm)
-            throw invalid_argument("planning.feedback_limit_erpm="+to_string(planning_feedback_limit_erpm_)+
-                " + commissioning.stationary_erpm must stay below commissioning.overspeed_erpm="+
-                to_string(raw_options_.overspeed_erpm));
+        // planning.* 읽기·검사는 PlanningConfig(planning_config.hpp)가 하고, 여기서는 그 값으로 객체를 만듭니다.
+        PlanningConfigContext context;
+        context.commissioning=commissioning_;
+        context.motor_max_erpm=raw_options_.motor_max_erpm;
+        context.speed_pid_min_erpm=speed_pid_min_erpm_;
+        context.stop_ramp_end_erpm=stopRampEndErpm();
+        context.max_stop_ramp_s=RawTrialController::kMaxStopRampS;
+        context.stationary_erpm=raw_options_.stationary_erpm;
+        context.overspeed_erpm=raw_options_.overspeed_erpm;
+        context.motor_ramp_erpm_s=raw_options_.motor_ramp_erpm_s;
+        const auto config=loadPlanningConfig(context,
+            [this](const string& name,const auto& value){return parameter<decay_t<decltype(value)>>(name,value);},
+            [this](const PlanningConfig& c){
+                planning_stop_ramp_s_=c.stop_ramp_s;
+                planning_stop_ramp_command_erpm_=c.stop_ramp_command_erpm;
+                if(planning_stop_ramp_s_>0)
+                    RCLCPP_INFO(get_logger(),"[STOP_RAMP] LPP STOP / lost LPP input: speed command ramps to %.0f ERPM over %.2f s and stays there until the measured ERPM is %s (at most %.2f s), then the stop output; faults, operator STOP, overspeed and telemetry/driver loss stop at once",
+                                stopRampCommandErpm(),planning_stop_ramp_s_,stopRampHandoverText().c_str(),RawTrialController::kStopRampSettleS);
+            });
+        planning_headless_=config.headless;
+        planning_resume_after_stop_=config.resume_after_stop;
+        planning_start_hold_s_=config.start_hold_s;
+        planning_restart_cooldown_s_=config.restart_cooldown_s;
+        planning_min_start_erpm_=config.min_start_erpm;
+        planning_feedback_limit_erpm_=config.feedback_limit_erpm;
+        planning_measured_speed_control_=config.measured_speed_control;
+        planning_min_running_erpm_=config.min_running_erpm;
+        link_.setResumeStableSeconds(config.link_resume_stable_s);
         planning_start_gate_=std::make_unique<PlanningStartGate>(planning_start_hold_s_,planning_restart_cooldown_s_,planning_min_start_erpm_);
-        if(planning_measured_speed_control_){
-            if(!planning_headless_||planning_feedback_limit_erpm_<=0)
-                throw invalid_argument("measured speed control requires headless planning and a positive feedback limit");
+        if(planning_measured_speed_control_)
             planning_speed_feedback_=std::make_unique<PlanningSpeedFeedback>(
                 planning_feedback_limit_erpm_,raw_options_.stationary_erpm,1.0,raw_options_.motor_ramp_erpm_s);
-        }
-        if(planning_resume_after_stop_&&!planning_headless_)
-            throw invalid_argument("planning pause resume requires headless mode");
         if(raw_controller_)raw_controller_->setPlanningRecovery(autoResumeProfile());
-        planning_allow_estimated_=parameter<bool>("planning.allow_estimated_calibration",false);
-        if(planning_allow_estimated_&&!planning_headless_)
-            throw invalid_argument("estimated calibration opt-in requires headless planning mode");
-        planning_calibration_.verified=parameter<bool>("planning.calibration_verified",false);
-        planning_calibration_.erpm_per_mps=parameter<double>("planning.erpm_per_mps",0.0);
-        planning_calibration_.servo_per_rad=parameter<double>("planning.servo_per_rad",0.0);
-        planning_calibration_.servo_zero=parameter<double>("planning.servo_zero",0.5);
-        planning_calibration_.max_mps=parameter<double>("planning.max_mps",0.0);
-        planning_calibration_.max_rad=parameter<double>("planning.max_rad",0.0);
-        planning_calibration_.steering_rads=parameter<vector<double>>("planning.steering_rads",vector<double>{});
-        planning_calibration_.steering_servos=parameter<vector<double>>("planning.steering_servos",vector<double>{});
-        planning_feedback_sign_=parameter<int>("planning.feedback_erpm_sign",0);
-        if(planning_calibration_.verified&&planning_feedback_sign_!=1&&planning_feedback_sign_!=-1)
-            throw invalid_argument("planning.feedback_erpm_sign must be measured as +1 or -1");
+        planning_allow_estimated_=config.allow_estimated;
+        planning_calibration_=config.calibration;
+        planning_feedback_sign_=config.feedback_sign;
         auto execution_calibration=planning_calibration_;
         // 초기값 사용 동의는 출력 변환에만 적용합니다. 실측 피드백 유효 상태는 바꾸지 않습니다.
         if(planning_allow_estimated_)execution_calibration.verified=true;
@@ -626,27 +588,43 @@ private:
         RCLCPP_INFO(get_logger(),"[LPP_LOST] %s why=%s",link_.lostFields(steady).c_str(),why.c_str());
         link_.onLost();
     }
+    // LPP 자율 주행 20 ms 처리: 안전 검사 → 정지 대기·재개 → 출발 → 속도 명령 다듬기 → 출력 순서입니다.
     void tickPlanning(double steady,double ros) {
         // 2026-11-17: how long LPP commands have kept arriving, for the link-loss resume wait (link_monitor.hpp).
         link_.updateFlow(steady,planning_guard_&&planning_guard_->target(ros,steady).has_value());
+        if(tickPlanningSafety(steady,ros))return;
+        tickPlanningResume(steady,ros);
+        tickPlanningStart(steady,ros);
+        if(!supervisor_.active())return;
+        const auto target=planning_guard_->target(ros,steady);
+        const auto execution_erpm=tickPlanningSpeed(steady,ros,target);
+        if(!execution_erpm)return;
+        tickPlanningOutput(steady,ros,target,*execution_erpm);
+    }
+    // 안전 검사(ESC 과열, 자동 재개 프로필의 고장·경쟁 publisher·대기 상태). 이번 tick을 여기서 끝내면 true.
+    bool tickPlanningSafety(double steady,double ros) {
         // ESC over-temperature: release autonomous output; resume path re-arms below 70 C.
         if(thermal_.stopped()&&supervisor_.active()){
             if(autoResumeProfile())pausePlanning(escOverTemp()+"; resumes below "+escResumeTemp(),steady,ros);
             else stopAndRelease(escOverTemp()+"; reset required");
-            return;
+            return true;
         }
         if(autoResumeProfile() && !supervisor_.blocked()){
             const bool driver_ready=exclusiveDriverReady(false);
             if(activeState()==TrialState::Fault || driver_graph_.competing()){
                 const auto fault=activeState()==TrialState::Fault?activeReason():"competing command/telemetry publisher";
-                stopAndRelease(fault);logPlanningWait(fault,steady,ros);return;
+                stopAndRelease(fault);logPlanningWait(fault,steady,ros);return true;
             }
             if(supervisor_.active() && (raw_controller_->planningWaitActive() || !activeHealthy(steady,ros) || !driver_ready)){
                 const string reason=raw_controller_->planningWaitActive()?raw_controller_->reason():
                     !driver_ready?driver_graph_.waitReason():"telemetry unavailable; waiting";
-                pausePlanning(reason,steady,ros);return;
+                pausePlanning(reason,steady,ros);return true;
             }
         }
+        return false;
+    }
+    // 정지 대기(soft stop) 중 처리: 텔레메트리·드라이버 대기, 입력 만료, 링크 회복 대기, 새 명령으로 재개.
+    void tickPlanningResume(double steady,double ros) {
         if(autoResumeProfile()&&supervisor_.softStopped()&&!supervisor_.blocked()){
             const bool driver_ready=exclusiveDriverReady(false);
             if(activeState()!=TrialState::Stopped){
@@ -677,6 +655,9 @@ private:
                 }
             }
         }
+    }
+    // 헤드리스 첫 출발: 유휴 상태에서 계획 입력·출발 게이트·안정성·온도가 모두 준비되면 LPP 출력을 시작합니다.
+    void tickPlanningStart(double steady,double ros) {
         if(planning_headless_&&!supervisor_.blocked()&&!supervisor_.active()&&
            activeState()==TrialState::Idle&&planningReady(steady,ros)&&
            (planning_measured_speed_control_||planning_start_gate_->ready(steady))&&stabilityReady()&&!thermal_.stopped()){
@@ -685,11 +666,13 @@ private:
                 supervisor_.activate();commissioning_axis_=4;resetPlanningSpeedFeedback();link_.clearPause();
             }
         }
-        if(!supervisor_.active())return;
-        const auto target=planning_guard_->target(ros,steady);
+    }
+    // 이번 tick의 속도 명령(ERPM): 감속 정지 취소, 예전 프로필의 측정 과속 정지, 측정 속도 피드백·출발 게이트로 다듬기.
+    // 이번 tick을 여기서 끝내면 nullopt.
+    optional<double> tickPlanningSpeed(double steady,double ros,const optional<PlanningTarget>& target) {
         if(raw_controller_->stopRampActive()){
             // A fresh moving LPP command cancels the ramp and the drive goes on; otherwise the raw tick ramps on.
-            if(!target||target->erpm<=0||!planningReady(steady,ros))return;
+            if(!target||target->erpm<=0||!planningReady(steady,ros))return nullopt;
             // 2026-11-20: cmd_age_ms = the fresh command's receipt age (a late one after an outage, or on time).
             RCLCPP_INFO(get_logger(),"[STOP_RAMP] cancelled t=%.3f: fresh LPP command %.0f ERPM at cmd_erpm=%.0f measured_erpm=%.0f cmd_age_ms=%s %s",
                         stop_ramp_started_?steady-*stop_ramp_started_:0.0,target->erpm,
@@ -708,7 +691,7 @@ private:
            activeHealthy(steady,ros)&&abs(last_raw_erpm_)>planning_feedback_limit_erpm_){
             if(!planning_overspeed_since_)planning_overspeed_since_=steady;
             if(steady-*planning_overspeed_since_>=.2){
-                stopAndRelease("autonomous measured ERPM limit exceeded; reset required");return;
+                stopAndRelease("autonomous measured ERPM limit exceeded; reset required");return nullopt;
             }
         }else planning_overspeed_since_.reset();
         double execution_erpm=target?target->erpm:0;
@@ -721,13 +704,17 @@ private:
                 planning_feedback_target_=execution_erpm;
                 planning_feedback_reducing_=execution_erpm+1e-6<planning_running_target_;
             } catch(const invalid_argument&) {
-                stopAndRelease("invalid measured-speed feedback or clock; reset required");return;
+                stopAndRelease("invalid measured-speed feedback or clock; reset required");return nullopt;
             }
         }else if(planning_headless_&&target&&!planning_measured_speed_control_){
             if((target->erpm==0||!planning_start_gate_->ready(steady))&&raw_controller_->targetMotorErpm()>0)
                 planning_start_gate_->reset(steady,true);
             if(target->erpm>0&&!planning_start_gate_->ready(steady))execution_erpm=0;
         }
+        return execution_erpm;
+    }
+    // 출력: 입력이 끊기면 정지(또는 감속 정지·대기), 아니면 heartbeat 확인 뒤 raw 제어기에 속도·조향을 보냅니다.
+    void tickPlanningOutput(double steady,double ros,const optional<PlanningTarget>& target,double execution_erpm) {
         if(!planningReady(steady,ros)||!target){
             linkLost(steady,target?string("planning publisher missing or competing"):planning_guard_->targetReason(ros,steady));
             onPlanningLost("planning input expired/unavailable; waiting for fresh command","autonomy expired or invalid",steady,ros);

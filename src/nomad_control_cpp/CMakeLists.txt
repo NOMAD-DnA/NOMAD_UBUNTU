@@ -120,6 +120,11 @@ if(BUILD_TESTING)
   target_include_directories(driver_graph_tests PRIVATE include)
   target_compile_features(driver_graph_tests PRIVATE cxx_std_17)
   add_test(NAME driver_graph_check COMMAND driver_graph_tests)
+  # 2026-12-04: LPP 계획 설정(planning.*)의 읽는 순서·기본값·배포값·거부 문구를 ROS 없이 확인합니다.
+  add_executable(planning_config_tests test/test_planning_config.cpp)
+  target_include_directories(planning_config_tests PRIVATE include)
+  target_compile_features(planning_config_tests PRIVATE cxx_std_17)
+  add_test(NAME planning_config_check COMMAND planning_config_tests)
   add_test(NAME cli_zero COMMAND nomad_convert 0 0 0)
   set_tests_properties(cli_zero PROPERTIES PASS_REGULAR_EXPRESSION "motor_erpm=-?0.000000 servo_position=")
   add_test(NAME cli_reject_nonfinite COMMAND nomad_convert nan 0)
@@ -139,7 +144,7 @@ if(BUILD_TESTING)
                        field_diagnostics slip_monitor planning_start_stability planning_supervisor_states
                        planning_command_contract steering_record_storage stability_envelope gui_http_contract
                        mapping_contract raw_commissioning_contract manual_reverse_contract trial_state_machine log_line_text
-                       manual_session_guard driver_graph_check
+                       manual_session_guard driver_graph_check planning_config_check
                        cli_zero cli_reject_nonfinite cli_reject_text cli_reject_nonfinite_exit cli_reject_text_exit
                        PROPERTIES LABELS unit)
   # 2026-11-19: Python checks that were only run by hand (test/offline_linux.sh, README), now in ctest.
@@ -280,7 +285,8 @@ endif()
 foreach(target nomad_raw_trial raw_trial_tests nomad_mapping nomad_trial nomad_convert mapping_tests trial_tests nomad_controller_core controller_node controller_ros_tests gui_server nomad_gui_preview gui_http_tests thermal_guard_tests stop_output_tests motor_output_tests
                planning_speed_feedback_tests vesc_telemetry_tests field_diagnostics_tests slip_monitor_tests planning_start_gate_tests
                planning_supervisor_tests planning_tests steering_record_tests stability_tests manual_reverse_tests
-               test_module_pause_contract rpm_floor_ros_tests log_line_tests manual_session_guard_tests driver_graph_tests)
+               test_module_pause_contract rpm_floor_ros_tests log_line_tests manual_session_guard_tests driver_graph_tests
+               planning_config_tests)
   if(TARGET ${target})
     if(MSVC)
       target_compile_options(${target} PRIVATE /W4 /utf-8)
