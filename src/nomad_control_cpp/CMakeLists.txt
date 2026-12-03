@@ -220,7 +220,7 @@ if(NOMAD_BUILD_ROS2)
         ENVIRONMENT "ROS_DOMAIN_ID=231;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
       add_test(NAME headless_resume_ros COMMAND controller_ros_tests --headless-resume-only)
       set_tests_properties(headless_resume_ros PROPERTIES TIMEOUT 90 LABELS ros
-        ENVIRONMENT "ROS_DOMAIN_ID=233;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
+        ENVIRONMENT "ROS_DOMAIN_ID=225;ROS_LOCALHOST_ONLY=1;RMW_IMPLEMENTATION=rmw_fastrtps_cpp")
     endif()
     if(NOMAD_ENABLE_PLANNING)
       # Device-free contract: launch the already built production node once.
