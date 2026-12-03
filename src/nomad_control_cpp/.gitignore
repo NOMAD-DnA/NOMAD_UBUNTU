@@ -12,5 +12,6 @@
 /scripts/*.log
 /scripts/*.pid
 /config/pi4_monitor_ssh.conf
+/linux/connection.local.conf
 **/__pycache__/
 *.py[cod]

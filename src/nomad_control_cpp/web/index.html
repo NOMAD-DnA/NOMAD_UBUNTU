@@ -394,8 +394,10 @@ $('hold').addEventListener('pointerdown',event=>{if(!raw&&event.button===0){even
 document.addEventListener('pointerup',()=>{if(!raw&&(session?.source==='pointer'||startAttempt?.source==='pointer'))closeSession();});
 document.addEventListener('pointercancel',()=>{if(!raw)closeSession();});
 // Space는 시작 단축키가 아닙니다. 버튼에 초점이 있어도 키를 놓으며 재시작되지 않게 막습니다.
-document.addEventListener('keydown',event=>{if(event.code==='Escape'||event.code==='Space'){event.preventDefault();if(!event.repeat)void stopAll();}},true);
-document.addEventListener('keyup',event=>{if(event.code==='Space')event.preventDefault();},true);
+// 2026-12-03: 글자 입력칸(관찰 메모, 정지 상태에서만 켜짐)에서는 Space가 띄어쓰기입니다. Escape는 어디서나 정지합니다.
+const textEntry=target=>target?.tagName==='TEXTAREA'||(target?.tagName==='INPUT'&&['text','search'].includes(target.type));
+document.addEventListener('keydown',event=>{if(event.code==='Escape'||(event.code==='Space'&&!textEntry(event.target))){event.preventDefault();if(!event.repeat)void stopAll();}},true);
+document.addEventListener('keyup',event=>{if(event.code==='Space'&&!textEntry(event.target))event.preventDefault();},true);
 // RAW 연속 모드는 화면이 보이는 한 초점 이동만으로 종료하지 않습니다. 누름 유지 모드는 기존대로 해제합니다.
 window.addEventListener('blur',()=>{if(!raw||$('inputMode').value==='keyboard')closeSession('창의 초점이 바뀌어 제어를 해제했습니다.');});
 window.addEventListener('pagehide',()=>closeSession());

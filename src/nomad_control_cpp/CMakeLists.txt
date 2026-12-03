@@ -110,8 +110,10 @@ if(BUILD_TESTING)
   set_tests_properties(cli_zero PROPERTIES PASS_REGULAR_EXPRESSION "motor_erpm=-?0.000000 servo_position=")
   add_test(NAME cli_reject_nonfinite COMMAND nomad_convert nan 0)
   add_test(NAME cli_reject_text COMMAND nomad_convert 0.3oops 0.15)
-  # 잘못된 입력은 실패 종료해야 시험에 통과합니다.
-  set_tests_properties(cli_reject_nonfinite cli_reject_text PROPERTIES WILL_FAIL TRUE)
+  # 잘못된 입력은 그 입력의 오류 문구로 끝나야 시험에 통과합니다(2026-12-03: WILL_FAIL은 사용법 오류·충돌로 끝나도
+  # 통과했습니다). 두 문구는 main.cpp에서 return 1 바로 앞에만 나옵니다.
+  set_tests_properties(cli_reject_nonfinite PROPERTIES PASS_REGULAR_EXPRESSION "Target error: Input is NaN or infinity")
+  set_tests_properties(cli_reject_text PROPERTIES PASS_REGULAR_EXPRESSION "Input error: Trailing characters in number")
   # 2026-11-19: labels. unit = device-free C++ checks without ROS (the Pi4 quick set: ctest -L unit);
   # ros = node-level ROS tests (PC, about 3 min); script = Python/JS checks of the repo's launch scripts and tools.
   # The Pi4 keeps its own scripts/ (deploys exclude it), so the script tests run on the PC only.
@@ -257,12 +259,17 @@ if(NOMAD_BUILD_ROS2)
   install(FILES AUTONOMY_GUIDE.ko.txt DESTINATION share/${PROJECT_NAME})
 endif()
 
-foreach(target nomad_raw_trial raw_trial_tests nomad_mapping nomad_trial nomad_convert mapping_tests trial_tests nomad_controller_core controller_node controller_ros_tests gui_server nomad_gui_preview gui_http_tests thermal_guard_tests stop_output_tests motor_output_tests)
+# 2026-12-03: every target of this package (tests added after 11-16 were missing). -Wall -Wextra come from
+# add_compile_options at the top; only -Wpedantic is added here.
+foreach(target nomad_raw_trial raw_trial_tests nomad_mapping nomad_trial nomad_convert mapping_tests trial_tests nomad_controller_core controller_node controller_ros_tests gui_server nomad_gui_preview gui_http_tests thermal_guard_tests stop_output_tests motor_output_tests
+               planning_speed_feedback_tests vesc_telemetry_tests field_diagnostics_tests slip_monitor_tests planning_start_gate_tests
+               planning_supervisor_tests planning_tests steering_record_tests stability_tests manual_reverse_tests
+               test_module_pause_contract rpm_floor_ros_tests)
   if(TARGET ${target})
     if(MSVC)
       target_compile_options(${target} PRIVATE /W4 /utf-8)
     else()
-      target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+      target_compile_options(${target} PRIVATE -Wpedantic)
     endif()
   endif()
 endforeach()

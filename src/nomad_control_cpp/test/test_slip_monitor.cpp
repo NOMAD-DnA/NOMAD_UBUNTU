@@ -141,9 +141,26 @@ static void holdEdges() {
            "state names");
 }
 
+static void erpmPerMps() {
+    // 2026-12-03: planning.erpm_per_mps reaches the reference check; 0/NaN/negative keep the default.
+    SlipMonitor m;
+    expect(m.erpmPerMps() == SlipMonitor::kNominalErpmPerMps, "default conversion");
+    for (double bad : {0.0, -1.0, std::nan("")}) { m.setErpmPerMps(bad); }
+    expect(m.erpmPerMps() == SlipMonitor::kNominalErpmPerMps, "invalid conversions keep the default");
+    m.setErpmPerMps(4830.0);
+    expect(m.erpmPerMps() == 4830.0, "configured conversion is used");
+    // With a much larger conversion, 1000 ERPM is only ~0.04 m/s of wheel speed: below the 0.08 m/s reference gate,
+    // so a forward drive sets no reference and a later back slide is not judged against one.
+    Run r;
+    r.m.setErpmPerMps(20000.0);
+    r.step(1.0, 0.27, 1000, 5, true);
+    expect(r.m.state() == SlipState::Ok && !r.m.alongSpeed(), "no forward reference when the wheel speed is below the gate");
+}
+
 int main() {
     try {
         stuck();
+        erpmPerMps();
         backslide();
         gating();
         holdEdges();

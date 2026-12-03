@@ -67,7 +67,7 @@ public:
     static constexpr double kJumpM = 0.5;              // displacement between consecutive poses that means a VIO reset
     static constexpr double kStuckCommandErpm = 500.0;
     static constexpr double kCorrectionMps = 1.5;    // pose step speed that is a correction, not motion
-    static constexpr double kNominalErpmPerMps = 3721.88; // planning.erpm_per_mps (not verified): reference check only
+    static constexpr double kNominalErpmPerMps = 3721.88; // default when planning.erpm_per_mps is not set: reference check only
     static constexpr double kReferenceAgree = 0.5;
     static constexpr double kReferenceMinCos = 0.5;  // 60 degrees
     static constexpr double kStuckIqA = 15.0;
@@ -79,6 +79,13 @@ public:
     static constexpr double kReferenceMinMps = 0.10;   // body speed that sets the forward reference
     static constexpr double kReferenceMaxAgeS = 20.0;
     static constexpr double kHoldEdgeIgnoreS = 0.1;
+
+    // 2026-12-03: the node passes planning.erpm_per_mps (not verified) so a corrected conversion also reaches this
+    // reference check. A value that is not finite and positive keeps the default.
+    void setErpmPerMps(double erpm_per_mps) {
+        if (std::isfinite(erpm_per_mps) && erpm_per_mps > 0.0) erpm_per_mps_ = erpm_per_mps;
+    }
+    double erpmPerMps() const { return erpm_per_mps_; }
 
     // Fused pose (x, y, z in its own frame), stamped by the sender, received at steady time `received`.
     void onPose(double stamp_s, double x, double y, double z, double received) {
@@ -119,7 +126,7 @@ public:
         }
         jumped_ = false;
         // Forward reference: the direction of a clear forward drive that the body really follows.
-        const double wheel_mps = mean(&Sample::erpm) / kNominalErpmPerMps;
+        const double wheel_mps = mean(&Sample::erpm) / erpm_per_mps_;
         if (driving_forward && speed->norm >= kReferenceMinMps && wheel_mps > 0.08 &&
             speed->norm >= kReferenceAgree * wheel_mps) {
             const Dir next{speed->dx / speed->norm, speed->dy / speed->norm, speed->dz / speed->norm};
@@ -159,6 +166,7 @@ public:
     double lastBackslideM() const { return last_backslide_m_; }
 
 private:
+    double erpm_per_mps_ = kNominalErpmPerMps;
     struct Pose { double stamp, x, y, z; };
     struct Sample { double t, erpm, iq; };
     struct Dir { double x, y, z; };

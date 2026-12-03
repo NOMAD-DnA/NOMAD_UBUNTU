@@ -56,6 +56,8 @@ foreach($name in @('Launch-NomadGui.ps1','Nomad.Common.ps1','Setup-NomadGui.ps1'
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'connection.example.json') -Destination (Join-Path $winScripts 'connection.json') -Force
 Copy-Item -LiteralPath (Join-Path $project 'linux') -Destination $linux -Recurse -Force
+# 2026-12-03: settings.sh가 이 PC에 저장한 개인 접속 설정은 배포 zip에 넣지 않습니다.
+Remove-Item -LiteralPath (Join-Path $linux 'linux/connection.local.conf') -Force -ErrorAction SilentlyContinue
 $linuxRoot=@'
 #!/usr/bin/env bash
 set -euo pipefail

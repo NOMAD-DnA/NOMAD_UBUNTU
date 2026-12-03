@@ -157,6 +157,11 @@ async function harness(pageProtocol='http:') {
   const up=await h.event(h.document,'keyup',{code:'Space',target:h.elements.get('hold')});
   expect(down.defaultPrevented&&up.defaultPrevented,'Space down and up prevent native focused-start activation');
   expect(command(3).length===1&&Number(h.elements.get('speedNumber').value)===0,'Space stops and clears speed');
+  // 2026-12-03: Space in the observation note types a space; it is not a STOP there (Escape still is).
+  const stopsBeforeNote=command(3).length;
+  const noteDown=await h.event(h.document,'keydown',{code:'Space',target:h.elements.get('calNote')});
+  const noteUp=await h.event(h.document,'keyup',{code:'Space',target:h.elements.get('calNote')});
+  expect(!noteDown.defaultPrevented&&!noteUp.defaultPrevented&&command(3).length===stopsBeforeNote,'Space in the text note is typed, not a STOP');
   expect(command(3)[0].time-command(2).at(-1).time<50,'STOP does not wait behind the UPDATE rate limit');
   await h.run(500);expect(command(1).length===1&&command(2).length===updatesAtStop,'STOP cancels scheduled UPDATE and never automatically restarts');
   await h.click('hold');

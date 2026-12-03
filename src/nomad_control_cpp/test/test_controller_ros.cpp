@@ -56,7 +56,8 @@ void captureTraceLine(const rcutils_log_location_t* location, int severity, cons
     const string line(text);
     // 2026-11-19: also the lines the team GUI parses and the [CONFIG] warning.
     // 2026-11-20: and [LPP_LOST] / [LPP_BACK] (lost LPP input, and the first accepted command after it).
-    static const char* const kept[] = {"[STOP_RAMP]", "[RESTART_TRACE]", "[PLANNING_WAIT]", "[CONFIG]", "[SLIP]",
+    // 2026-12-03: and [CONFIG_DEFAULT] (a deployed setting missing from the params files).
+    static const char* const kept[] = {"[STOP_RAMP]", "[RESTART_TRACE]", "[PLANNING_WAIT]", "[CONFIG]", "[CONFIG_DEFAULT]", "[SLIP]",
                                        "[LPP_LOST]", "[LPP_BACK]", "control_trace ", "vesc_trace ", "link_trace "};
     bool keep = false;
     for (const char* tag : kept) keep = keep || line.rfind(tag, 0) == 0;
@@ -2138,6 +2139,8 @@ void testDeployedConfiguration() {
         for(const auto& parameter:rig_params)
             if(parameter.get_name()==name){clean=false;cerr<<"  unused deployed setting: "<<name<<'\n';}
     expect(clean,"deployed config: no deployed setting is reported unused");
+    // 2026-12-03: the deployed files set every setting whose code default differs from the deployed value.
+    expect(traceSince(log_mark,"[CONFIG_DEFAULT]").empty(),"deployed config: no deployed setting falls back to the code default");
     // A typo is reported (and the node still starts with the default).
     const size_t typo_mark=traceMark();
     try{
@@ -2151,6 +2154,12 @@ void testDeployedConfiguration() {
     expect(unused.count("planning.stop_ramp_sec")==1,"deployed config: a misspelt setting is reported by name");
     expect(unused.count("current_limit_a")==1&&unused.count("commissioning.current_limit_a")==0,
            "deployed config: a calibrated-mode setting is reported in commission mode, its commissioning.* twin is not");
+    // The same node has no stop current or running floor settings: they are reported with the default in force.
+    const auto defaults=traceSince(typo_mark,"[CONFIG_DEFAULT]");
+    expect(defaults.size()==1&&defaults[0].find("stop_brake_current_a=0.0")!=string::npos&&
+           defaults[0].find("planning.minimum_running_erpm=")!=string::npos&&
+           defaults[0].find("planning.feedback_limit_erpm")==string::npos,
+           "deployed config: a missing setting is reported with the code default, a set one is not");
 }
 
 void testMinimumRunningFloor() {

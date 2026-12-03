@@ -1,5 +1,6 @@
 #pragma once
 
+#include "nomad_control_cpp/control_limits.hpp"
 #include "nomad_control_cpp/trial_controller.hpp"
 #include <array>
 #include <deque>
@@ -15,7 +16,7 @@ struct RawOptions {
     bool enabled = false;
     bool setup_acknowledged = false;
     bool hardware_timeout_verified = false;
-    double motor_max_erpm = 1850.0;
+    double motor_max_erpm = limits::kMotorMaxErpm;
     // 2026-11-15: GUI MANUAL reverse limit (ERPM magnitude). 0 = forward only (previous behaviour).
     // Only the commissioning/GUI MANUAL path may use it; headless planning stays forward-only.
     double manual_reverse_max_erpm = 0.0;

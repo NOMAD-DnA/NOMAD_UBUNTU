@@ -244,6 +244,7 @@ public:
         else
             RCLCPP_WARN(get_logger(), "0A release is coast, not active braking. SIGKILL/power loss require verified VESC timeout.");
         warnUnusedParameters();
+        warnMissingParameters();
     }
 
     // 기본 ROS signal shutdown보다 먼저 호출해 정상 Ctrl+C/SIGTERM 시 정지 출력(0A 또는 브레이크/핸드브레이크)
@@ -314,6 +315,13 @@ private:
                         stopRampCommandErpm(),planning_stop_ramp_s_,stopRampHandoverText().c_str(),RawTrialController::kStopRampSettleS);
         if(!isfinite(planning_feedback_limit_erpm_)||planning_feedback_limit_erpm_<0||planning_feedback_limit_erpm_>2500)
             throw invalid_argument("invalid autonomous feedback ERPM limit");
+        // 2026-12-03: the measured-speed slowdown (above feedback limit + stationary_erpm) must start below the hard
+        // overspeed latch, or a downhill latches (RESET) before the slowdown can act. Deployed 1200 vs 2500.
+        if(planning_measured_speed_control_&&
+           planning_feedback_limit_erpm_+raw_options_.stationary_erpm>=raw_options_.overspeed_erpm)
+            throw invalid_argument("planning.feedback_limit_erpm="+to_string(planning_feedback_limit_erpm_)+
+                " + commissioning.stationary_erpm must stay below commissioning.overspeed_erpm="+
+                to_string(raw_options_.overspeed_erpm));
         planning_start_gate_=std::make_unique<PlanningStartGate>(planning_start_hold_s_,planning_restart_cooldown_s_,planning_min_start_erpm_);
         if(planning_measured_speed_control_){
             if(!planning_headless_||planning_feedback_limit_erpm_<=0)
@@ -400,6 +408,7 @@ private:
         // 2026-11-17 (4a): slip/stuck display from the fused localization pose (slip_monitor.hpp). Display and logs
         // only; no control decision reads it. Same topics and QoS as the planner (sensor data / reliable status).
         slip_enabled_=parameter<bool>("slip.enabled",true);
+        slip_monitor_.setErpmPerMps(planning_calibration_.erpm_per_mps); // 0 (not set) keeps the 3721.88 default
         if(slip_enabled_){
             slip_odom_sub_=create_subscription<nav_msgs::msg::Odometry>(
                 parameter<string>("slip.odometry_topic","/nomad/localization/odometry"),rclcpp::SensorDataQoS().keep_last(1),
@@ -848,6 +857,29 @@ private:
         if (!unused.empty())
             RCLCPP_WARN(get_logger(), "[CONFIG] set but not used (typo, or not used in this mode; default kept): %s",
                         unused.c_str());
+    }
+
+    // 2026-12-03: the opposite case: a deployed setting missing from the params files (a key deleted on the board,
+    // or a different yaml set). The code default is then used without a sign, and for these it differs from the
+    // deployed value (e.g. stop brake/handbrake 0 A = coast). Warning only; the node starts as before.
+    // Own tag, not [CONFIG]: the deployed config test reads the [CONFIG] names as unused settings.
+    void warnMissingParameters() {
+        if (!commissioning_) return;
+        vector<string> keys = {"stop_brake_current_a", "stop_handbrake_current_a", "stop_handbrake_min_current_a"};
+#ifdef NOMAD_ENABLE_PLANNING
+        if (planning_headless_)
+            keys.insert(keys.end(), {"planning.erpm_per_mps", "planning.minimum_running_erpm",
+                                     "planning.feedback_limit_erpm", "planning.stop_ramp_s"});
+#endif
+        const auto& overrides = get_node_parameters_interface()->get_parameter_overrides();
+        string missing;
+        for (const auto& key : keys) {
+            if (overrides.count(key) || !has_parameter(key)) continue;
+            missing += (missing.empty() ? "" : ", ") + key + "=" + get_parameter(key).value_to_string();
+        }
+        if (!missing.empty())
+            RCLCPP_WARN(get_logger(), "[CONFIG_DEFAULT] not set in the params files, code default used: %s",
+                        missing.c_str());
     }
 
     template <typename T>

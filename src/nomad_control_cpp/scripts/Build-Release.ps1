@@ -25,14 +25,15 @@ foreach($item in $commands.GetEnumerator()){
 # 소스/빌드 입력만 포함하고 PC별 접속 설정, 키, 로그, 측정 기록은 제외합니다.
 $sourceStage=Join-Path $output 'source/nomad_control_cpp'
 New-Item -ItemType Directory -Force -Path $sourceStage,(Join-Path $sourceStage 'scripts') | Out-Null
-foreach($name in @('src','include','config','srv','web','test','third_party')){
+foreach($name in @('src','include','config','srv','web','test','third_party','launch')){
     Copy-Item -LiteralPath (Join-Path $project $name) -Destination $sourceStage -Recurse
 }
-foreach($name in @('CMakeLists.txt','package.xml','GUIDE.ko.txt','ROS_TRIAL_GUIDE.ko.txt','GUI_GUIDE.ko.txt','GUI_START.ko.txt','RAW_COMMISSION_GUIDE.ko.txt','STABILITY_GUIDE.ko.txt','STEERING_CALIBRATION.ko.txt','RELEASE.ko.txt','PI_UPDATE.ko.txt')){
+foreach($name in @('CMakeLists.txt','package.xml','GUIDE.ko.txt','ROS_TRIAL_GUIDE.ko.txt','GUI_GUIDE.ko.txt','GUI_START.ko.txt','RAW_COMMISSION_GUIDE.ko.txt','STABILITY_GUIDE.ko.txt','STEERING_CALIBRATION.ko.txt','RELEASE.ko.txt','PI_UPDATE.ko.txt','AUTONOMY_GUIDE.ko.txt')){
     Copy-Item -LiteralPath (Join-Path $project $name) -Destination $sourceStage
 }
 foreach($name in $scripts){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $sourceStage 'scripts')}
-foreach($name in @('ros_env.sh','start_gui.sh','ensure_gui.sh','run_controller_ready.sh')){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $sourceStage 'scripts')}
+# 2026-12-03: CMake가 설치하는 launch/·AUTONOMY_GUIDE와 ensure_gui.sh·start_lpp.sh·start_recording.sh가 읽는 스크립트까지 넣습니다.
+foreach($name in @('ros_env.sh','start_gui.sh','ensure_gui.sh','run_controller_ready.sh','workspace_paths.sh','start_lpp.sh','start_recording.sh','record_control_trials.py')){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $sourceStage 'scripts')}
 & tar -czf (Join-Path $package 'nomad_control_cpp-source.tar.gz') -C (Join-Path $output 'source') nomad_control_cpp
 if($LASTEXITCODE -ne 0){throw '소스 압축 실패'}
 $hashes=Get-ChildItem -LiteralPath $package -File -Recurse | Sort-Object FullName | ForEach-Object {
