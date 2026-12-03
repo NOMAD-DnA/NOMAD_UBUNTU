@@ -15,6 +15,8 @@
 #include "nomad_control_cpp/slip_monitor.hpp"
 #include "nomad_control_cpp/trace_summary.hpp"
 #include "nomad_control_cpp/log_lines.hpp"
+#include "nomad_control_cpp/manual_session_guard.hpp"
+#include "nomad_control_cpp/driver_graph.hpp"
 #include "nomad_thermal/thermal_guard.hpp"
 #ifdef NOMAD_ENABLE_PLANNING
 #include <nomad_interfaces/msg/drive_command.hpp>
@@ -28,7 +30,6 @@
 #include "nomad_control_cpp/srv/commissioning_control.hpp"
 #include "nomad_control_cpp/srv/set_steering_range.hpp"
 #include "json.hpp"
-#include <cctype>
 #include <cstdio>
 
 #include <rclcpp/rclcpp.hpp>
@@ -173,6 +174,7 @@ public:
             if (stop_output_.holdEnabled()) handbrake_pub_ = create_publisher<Scalar>(handbrake_topic, command_qos);
         }
         motor_output_.setStopTopics(brake_pub_ != nullptr, handbrake_pub_ != nullptr);
+        driver_graph_.setStopTopics(brake_pub_ != nullptr, handbrake_pub_ != nullptr);
         telemetry_sub_ = create_subscription<VescState>(telemetry_topic,
             rclcpp::QoS(1).best_effort().durability_volatile(),
             [this](VescState::ConstSharedPtr msg) { onTelemetry(*msg); });
@@ -332,7 +334,7 @@ private:
         }
         if(planning_resume_after_stop_&&!planning_headless_)
             throw invalid_argument("planning pause resume requires headless mode");
-        if(raw_controller_)raw_controller_->setPlanningRecovery(planning_headless_ && planning_resume_after_stop_);
+        if(raw_controller_)raw_controller_->setPlanningRecovery(autoResumeProfile());
         planning_allow_estimated_=parameter<bool>("planning.allow_estimated_calibration",false);
         if(planning_allow_estimated_&&!planning_headless_)
             throw invalid_argument("estimated calibration opt-in requires headless planning mode");
@@ -393,7 +395,7 @@ private:
                     else planning_start_gate_->reset(steady,true);
                     supervisor_.onFreshCommand();
                 }
-                if(planning_headless_&&planning_resume_after_stop_&&!planning_guard_->target(ros,steady)){
+                if(autoResumeProfile()&&!planning_guard_->target(ros,steady)){
                     // The car is already stopping in a stop ramp; an invalid or stale message does not cut it short.
                     if(raw_controller_->stopRampActive())return;
                     if(supervisor_.active())linkLost(steady,planning_guard_->targetReason(ros,steady));
@@ -441,11 +443,14 @@ private:
         else
             RCLCPP_INFO(get_logger(),"[SLIP] stuck end after %.1f s",event->duration_s);
     }
+    // 헤드리스 자동 재개 프로필(planning.headless && planning.resume_after_stop): LPP STOP·입력 끊김·회복 가능한
+    // raw 정지에서 RESET이 필요한 정지로 래치하지 않고 출력을 풀고 기다렸다가, 새 명령이 오면 다시 출발합니다.
+    bool autoResumeProfile() const { return planning_headless_&&planning_resume_after_stop_; }
     // LPP STOP or lost LPP input (expiry, planner gone): headless auto-resume profiles pause and wait for a
     // fresh command, after a speed ramp when planning.stop_ramp_s > 0; every other profile latches a stop
     // that needs RESET.
     void onPlanningLost(const string& pause_reason,const string& stop_reason,double steady,double ros) {
-        if(!planning_headless_||!planning_resume_after_stop_){stopAndRelease(stop_reason);return;}
+        if(!autoResumeProfile()){stopAndRelease(stop_reason);return;}
         if(!beginStopRamp(pause_reason,steady,ros))pausePlanning(pause_reason,steady,ros);
     }
     // 2026-11-13: LPP pauses stopped the car from ~1000 ERPM within ~50 ms and it lurched. Ramp the speed command
@@ -534,14 +539,14 @@ private:
             const bool ok=raw_controller_->start(RawAxis::Manual,0,raw_controller_->commandedServoPosition(),
                 0,steady,ros,exclusiveDriverReady());
             // handleSession has already refused malformed or stale stamps; value_or only keeps this conversion non-throwing.
-            if(ok){supervisor_.activate();autonomous_heartbeat_=steady-max(0.0,ros-stampSeconds(request.stamp).value_or(ros));commissioning_axis_=4;}
+            if(ok){supervisor_.activate();session_guard_.refreshHeartbeat(steady,ros,stampSeconds(request.stamp).value_or(ros));commissioning_axis_=4;}
             return ok;
         },[&]{
             const double steady=steadySeconds();
             if(!supervisor_.active())return false;
-            if(steady-autonomous_heartbeat_>limits::kOperatorHeartbeatS){activeStop("operator heartbeat expired");return false;}
+            if(session_guard_.heartbeatExpired(steady)){activeStop("operator heartbeat expired");return false;}
             const double ros=now().seconds();
-            autonomous_heartbeat_=steady-max(0.0,ros-stampSeconds(request.stamp).value_or(ros));return true;
+            session_guard_.refreshHeartbeat(steady,ros,stampSeconds(request.stamp).value_or(ros));return true;
         },limits::kWifiManualCommandMaxAgeS);
         if(!response.accepted&&!supervisor_.active())response.reason="autonomy requires one fresh planner and verified m/s/rad calibration; stop manual control first";
     }
@@ -566,25 +571,17 @@ private:
         if(planning_feedback_reducing_)return "measured overspeed; reducing speed command";
         return supervisor_.active()?"measured speed tracking":"waiting for fresh command and measured speed";
     }
-    // The stop output needs the patched vesc_driver (handbrake topic); name that case explicitly.
-    // Only when the rest of the driver is visible: a stopped driver drops every subscription at once.
-    string driverWaitReason() const {
-        const bool driver_seen=graph_telemetry_publishers_>0&&graph_speed_subscribers_>0&&graph_current_subscribers_>0;
-        if(driver_seen&&handbrake_pub_&&graph_handbrake_subscribers_==0)
-            return "VESC handbrake topic has no subscriber (patched vesc_driver required); waiting";
-        if(driver_seen&&brake_pub_&&graph_brake_subscribers_==0)return "VESC brake topic has no subscriber; waiting";
-        return "driver endpoints unavailable; waiting";
-    }
     // 2026-11-19: printed when what it says changes (at most once a second), at the start of a new wait, and
     // otherwise every 10 s (trace_summary.hpp RepeatGate). It used to print every second while waiting: about
     // 400 characters, 10 % of the 11-18 corridor log the team GUI could read. The key leaves out the ages, current
     // and voltage, which change every call.
     void logPlanningWait(const string& reason,double steady,double ros) {
+        const auto& g=driver_graph_.counts();
         char counts[160];
         snprintf(counts,sizeof(counts),"|%zu,%zu,%zu,%zu|%zu,%zu,%zu,%zu|%zu,%zu,%zu,%zu|%d|%d",
-                 graph_telemetry_publishers_,graph_speed_subscribers_,graph_current_subscribers_,graph_servo_subscribers_,
-                 graph_speed_publishers_,graph_current_publishers_,graph_servo_publishers_,graph_other_publishers_,
-                 graph_brake_publishers_,graph_brake_subscribers_,graph_handbrake_publishers_,graph_handbrake_subscribers_,
+                 g.telemetry_publishers,g.speed_subscribers,g.current_subscribers,g.servo_subscribers,
+                 g.speed_publishers,g.current_publishers,g.servo_publishers,g.other_publishers,
+                 g.brake_publishers,g.brake_subscribers,g.handbrake_publishers,g.handbrake_subscribers,
                  static_cast<int>(last_fault_),static_cast<int>(supervisor_.blocked()));
         const string key=reason+"|"+trialStateName(activeState())+"|"+raw_controller_->telemetryIssue()+counts;
         // The [STOP_RAMP] end line of this tick already says state= and reason=. A ~420-byte wait line in the same
@@ -602,9 +599,9 @@ private:
             "fault_code=%d motor_current=%.2f voltage=%.2f reset_required=%d",
             reason.c_str(),trialStateName(activeState()),raw_controller_->telemetryIssue().c_str(),
             raw_controller_->telemetryReceiveAge(steady),raw_controller_->telemetryStampAge(ros),
-            graph_telemetry_publishers_,graph_speed_subscribers_,graph_current_subscribers_,graph_servo_subscribers_,
-            graph_speed_publishers_,graph_current_publishers_,graph_servo_publishers_,graph_other_publishers_,
-            graph_brake_publishers_,graph_brake_subscribers_,graph_handbrake_publishers_,graph_handbrake_subscribers_,
+            g.telemetry_publishers,g.speed_subscribers,g.current_subscribers,g.servo_subscribers,
+            g.speed_publishers,g.current_publishers,g.servo_publishers,g.other_publishers,
+            g.brake_publishers,g.brake_subscribers,g.handbrake_publishers,g.handbrake_subscribers,
             static_cast<int>(last_fault_),last_current_,last_voltage_,static_cast<int>(supervisor_.blocked()));
     }
     // A missing module/endpoint/telemetry sample releases output and waits. Actual
@@ -641,29 +638,29 @@ private:
         link_.updateFlow(steady,planning_guard_&&planning_guard_->target(ros,steady).has_value());
         // ESC over-temperature: release autonomous output; resume path re-arms below 70 C.
         if(thermal_.stopped()&&supervisor_.active()){
-            if(planning_headless_&&planning_resume_after_stop_)pausePlanning(escOverTemp()+"; resumes below "+escResumeTemp(),steady,ros);
+            if(autoResumeProfile())pausePlanning(escOverTemp()+"; resumes below "+escResumeTemp(),steady,ros);
             else stopAndRelease(escOverTemp()+"; reset required");
             return;
         }
-        if(planning_headless_ && planning_resume_after_stop_ && !supervisor_.blocked()){
+        if(autoResumeProfile() && !supervisor_.blocked()){
             const bool driver_ready=exclusiveDriverReady(false);
-            if(activeState()==TrialState::Fault || graph_competing_publishers_){
+            if(activeState()==TrialState::Fault || driver_graph_.competing()){
                 const auto fault=activeState()==TrialState::Fault?activeReason():"competing command/telemetry publisher";
                 stopAndRelease(fault);logPlanningWait(fault,steady,ros);return;
             }
             if(supervisor_.active() && (raw_controller_->planningWaitActive() || !activeHealthy(steady,ros) || !driver_ready)){
                 const string reason=raw_controller_->planningWaitActive()?raw_controller_->reason():
-                    !driver_ready?driverWaitReason():"telemetry unavailable; waiting";
+                    !driver_ready?driver_graph_.waitReason():"telemetry unavailable; waiting";
                 pausePlanning(reason,steady,ros);return;
             }
         }
-        if(planning_headless_&&planning_resume_after_stop_&&supervisor_.softStopped()&&!supervisor_.blocked()){
+        if(autoResumeProfile()&&supervisor_.softStopped()&&!supervisor_.blocked()){
             const bool driver_ready=exclusiveDriverReady(false);
             if(activeState()!=TrialState::Stopped){
                 stopAndRelease("unexpected raw state during planning wait; reset required");
             }else if(!activeHealthy(steady,ros)||!driver_ready){
                 const string issue=raw_controller_->telemetryIssue();
-                planning_wait_reason_=!driver_ready?driverWaitReason():
+                planning_wait_reason_=!driver_ready?driver_graph_.waitReason():
                     issue!="READY"&&issue!="NO_TELEMETRY"?issue:"telemetry unavailable; waiting";
                 releaseMotor();logPlanningWait(planning_wait_reason_,steady,ros);
             }else if(supervisor_.resumePending()&&!planning_guard_->target(ros,steady)){
@@ -743,11 +740,11 @@ private:
             onPlanningLost("planning input expired/unavailable; waiting for fresh command","autonomy expired or invalid",steady,ros);
             return;
         }
-        if(!planning_headless_&&steady-autonomous_heartbeat_>limits::kOperatorHeartbeatS){
+        if(!planning_headless_&&session_guard_.heartbeatExpired(steady)){
             stopAndRelease("autonomy operator heartbeat expired");
         }else if(!raw_controller_->update(RawAxis::Manual,execution_erpm,target->servo,steady,ros)){
             // A non-critical raw stop (timer stall, current spike, clock rebase) waits and resumes.
-            if(planning_headless_&&planning_resume_after_stop_&&raw_controller_->planningWaitActive())
+            if(autoResumeProfile()&&raw_controller_->planningWaitActive())
                 pausePlanning(raw_controller_->reason(),steady,ros);
             else stopAndRelease(activeState()==TrialState::Fault?activeReason():"autonomy raw update refused");
         }
@@ -891,8 +888,7 @@ private:
 
     // 종료된 세션 ID를 재사용하지 않습니다. 한 프로세스에서 4096회 이후에는 재시작이 필요합니다.
     void closeManualSession() {
-        if (!manual_session_.empty()) closed_sessions_.insert(manual_session_);
-        manual_session_.clear();
+        session_guard_.close();
         last_accepted_raw_update_at_.reset();
     }
 
@@ -996,15 +992,11 @@ private:
                        double max_command_age_s = limits::kWiredCommandMaxAgeS) {
         response.accepted = false;
         response.reason = "invalid, expired or closed manual session";
-        const bool valid_id = request.session.size() == 32 &&
-            all_of(request.session.begin(), request.session.end(), [](unsigned char c) { return isxdigit(c); });
-        if (!valid_id) return;
+        if (!ManualSessionGuard::validId(request.session)) return;
         if (!activeManual()) closeManualSession();
         // STOP이 START보다 먼저 도착해도 나중의 START가 구동을 되살리지 못하게 기록합니다.
         if (request.action == Request::STOP) {
-            if (closed_sessions_.size() < 4096) closed_sessions_.insert(request.session);
-            else sessions_exhausted_ = true;
-            if (manual_session_ == request.session) {
+            if (session_guard_.stop(request.session)) {
                 stopAndRelease("GUI session stopped");
             }
             response.accepted = true;
@@ -1016,19 +1008,13 @@ private:
             if (activeState()==TrialState::Running) stopAndRelease(response.reason);
             return;
         }
-        const auto wire_stamp = stampSeconds(request.stamp);
-        const double stamp = wire_stamp.value_or(0.0);
-        const double age = now().seconds() - stamp;
-        if (!wire_stamp || stamp <= 0.0 || age < -limits::kFutureStampToleranceS || age > max_command_age_s || sessions_exhausted_ ||
-            closed_sessions_.size() >= 4096 || closed_sessions_.count(request.session)) return;
+        if (ManualSessionGuard::staleCommand(stampSeconds(request.stamp), now().seconds(), max_command_age_s) ||
+            !session_guard_.usable(request.session)) return;
         if (request.action == Request::START) {
-            if (!manual_session_.empty()) return;
+            if (session_guard_.open()) return;
             response.accepted = start();
-            if (response.accepted) { manual_session_ = request.session; manual_sequence_ = request.sequence; }
-            else closed_sessions_.insert(request.session);
-        } else if (request.action == Request::UPDATE && manual_session_ == request.session &&
-                   request.sequence > manual_sequence_) {
-            manual_sequence_ = request.sequence;
+            session_guard_.onStart(request.session, request.sequence, response.accepted);
+        } else if (request.action == Request::UPDATE && session_guard_.acceptUpdate(request.session, request.sequence)) {
             response.accepted = update();
         } else return;
         response.reason = activeReason();
@@ -1165,38 +1151,28 @@ private:
     // 시작 요청은 항상 graph를 새로 검사합니다. 50Hz 제어 중에는 최대 100ms까지만 결과를 재사용합니다.
     bool exclusiveDriverReady(bool force_refresh = true) {
         if (!speed_pub_ || !current_pub_ || !servo_pub_) return false;
-        const double steady_now = steadySeconds();
-        if (!force_refresh && last_graph_check_at_ && steady_now - *last_graph_check_at_ >= 0.0 &&
-            steady_now - *last_graph_check_at_ < 0.1) return cached_driver_ready_;
-        last_graph_check_at_ = steady_now;
-        graph_telemetry_publishers_=count_publishers(telemetry_sub_->get_topic_name());
-        graph_speed_subscribers_=speed_pub_->get_subscription_count();
-        graph_current_subscribers_=current_pub_->get_subscription_count();
-        graph_servo_subscribers_=servo_pub_->get_subscription_count();
-        graph_speed_publishers_=count_publishers(speed_pub_->get_topic_name());
-        graph_current_publishers_=count_publishers(current_pub_->get_topic_name());
-        graph_servo_publishers_=count_publishers(servo_pub_->get_topic_name());
-        graph_other_publishers_=0;
-        for(const auto& topic:other_command_topics_)graph_other_publishers_+=count_publishers(topic);
-        graph_competing_publishers_=graph_telemetry_publishers_>1||graph_speed_publishers_>1||
-            graph_current_publishers_>1||graph_servo_publishers_>1||graph_other_publishers_>0;
-        bool brake_ready=true;
+        return driver_graph_.ready(steadySeconds(), force_refresh, [this] { return countDriverGraph(); });
+    }
+    // 드라이버 토픽별 publisher/subscriber 수를 ROS graph에서 셉니다(DriverGraph::ready가 캐시가 지났을 때만 부릅니다).
+    DriverGraphCounts countDriverGraph() const {
+        DriverGraphCounts n;
+        n.telemetry_publishers=count_publishers(telemetry_sub_->get_topic_name());
+        n.speed_subscribers=speed_pub_->get_subscription_count();
+        n.current_subscribers=current_pub_->get_subscription_count();
+        n.servo_subscribers=servo_pub_->get_subscription_count();
+        n.speed_publishers=count_publishers(speed_pub_->get_topic_name());
+        n.current_publishers=count_publishers(current_pub_->get_topic_name());
+        n.servo_publishers=count_publishers(servo_pub_->get_topic_name());
+        for(const auto& topic:other_command_topics_)n.other_publishers+=count_publishers(topic);
         if(brake_pub_){
-            graph_brake_publishers_=count_publishers(brake_pub_->get_topic_name());
-            graph_brake_subscribers_=brake_pub_->get_subscription_count();
-            if(graph_brake_publishers_>1)graph_competing_publishers_=true;
-            brake_ready=graph_brake_publishers_==1&&graph_brake_subscribers_>0;
+            n.brake_publishers=count_publishers(brake_pub_->get_topic_name());
+            n.brake_subscribers=brake_pub_->get_subscription_count();
         }
         if(handbrake_pub_){
-            graph_handbrake_publishers_=count_publishers(handbrake_pub_->get_topic_name());
-            graph_handbrake_subscribers_=handbrake_pub_->get_subscription_count();
-            if(graph_handbrake_publishers_>1)graph_competing_publishers_=true;
-            brake_ready=brake_ready&&graph_handbrake_publishers_==1&&graph_handbrake_subscribers_>0;
+            n.handbrake_publishers=count_publishers(handbrake_pub_->get_topic_name());
+            n.handbrake_subscribers=handbrake_pub_->get_subscription_count();
         }
-        cached_driver_ready_=brake_ready&&!graph_competing_publishers_&&graph_telemetry_publishers_==1&&
-            graph_speed_subscribers_>0&&graph_current_subscribers_>0&&graph_servo_subscribers_>0&&
-            graph_speed_publishers_==1&&graph_current_publishers_==1&&graph_servo_publishers_==1;
-        return cached_driver_ready_;
+        return n;
     }
 
     void onTelemetry(const VescState& message) {
@@ -1296,7 +1272,7 @@ private:
         input.erpm_recent = last_telemetry_rx_ && steady - *last_telemetry_rx_ <= telemetry_timeout;
         input.erpm = last_raw_erpm_;
         input.vesc_fault = activeVescFault();
-        input.hold_available = graph_handbrake_subscribers_ > 0;
+        input.hold_available = driver_graph_.counts().handbrake_subscribers > 0;
         return input;
     }
     // Publishes one MotorOutputStage command: the servo first, the start of a drive ([RESTART_TRACE]), the stop
@@ -1439,7 +1415,7 @@ private:
         logRawTransition();
         if(activeState()!=TrialState::Running){
 #ifdef NOMAD_ENABLE_PLANNING
-            if(supervisor_.active()&&planning_headless_&&planning_resume_after_stop_&&
+            if(supervisor_.active()&&autoResumeProfile()&&
                raw_controller_->planningWaitActive())
                 pausePlanning(raw_controller_->reason(),steady_now,ros_now);
             else supervisor_.onRawNotRunning(planning_headless_);
@@ -1789,7 +1765,7 @@ private:
     bool planning_resume_after_stop_=false;
     rclcpp::Subscription<nomad_interfaces::msg::DriveCommand>::SharedPtr planning_sub_;
     rclcpp::Publisher<nomad_interfaces::msg::VehicleState>::SharedPtr vehicle_state_pub_;
-    double autonomous_heartbeat_=0,planning_speed_=NAN,planning_angle_=NAN;
+    double planning_speed_=NAN,planning_angle_=NAN;
     int planning_feedback_sign_=0;
     optional<double> last_tick_ros_;
 #endif
@@ -1820,10 +1796,7 @@ private:
     int restart_new_samples_ = 0;            // samples received since the speed command (peaks from the 2nd)
     bool trace_every_tick_ = false;          // trace_every_tick: per-tick [RESTART_TRACE]/[STOP_RAMP] lines
     optional<double> last_telemetry_rx_;
-    size_t graph_telemetry_publishers_=0,graph_speed_subscribers_=0,graph_current_subscribers_=0,graph_servo_subscribers_=0;
-    size_t graph_speed_publishers_=0,graph_current_publishers_=0,graph_servo_publishers_=0,graph_other_publishers_=0;
-    bool graph_competing_publishers_=false;
-    size_t graph_brake_publishers_=0,graph_brake_subscribers_=0,graph_handbrake_publishers_=0,graph_handbrake_subscribers_=0;
+    DriverGraph driver_graph_;               // VESC 드라이버 graph 검사와 0.1 s 결과 재사용(driver_graph.hpp)
     string planning_wait_reason_="LPP pause; waiting for fresh command";
     // 2026-11-12: ESC MOSFET temperature guard (warn 65, stop 80, resume below 70 C).
     nomad_thermal::ThermalGuard thermal_;double last_thermal_warn_=0;
@@ -1835,17 +1808,12 @@ private:
     rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status_pub_, status_json_pub_;
     rclcpp::Service<Manual>::SharedPtr manual_service_;
     rclcpp::Service<Commissioning>::SharedPtr commissioning_service_;
-    string manual_session_;
-    set<string> closed_sessions_;
-    uint64_t manual_sequence_ = 0;
+    ManualSessionGuard session_guard_;  // GUI 세션 ID·순번·명령 신선도·운용자 heartbeat(manual_session_guard.hpp)
     optional<double> last_accepted_raw_update_at_;
-    bool sessions_exhausted_ = false;
     rclcpp::Service<Trigger>::SharedPtr start_service_, stop_service_, reset_service_;
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr time_guard_;
     vector<string> other_command_topics_;
-    optional<double> last_graph_check_at_;
-    bool cached_driver_ready_ = false;
     double last_status_at_ = 0.0;
     double last_raw_erpm_ = 0.0, last_voltage_ = 0.0, last_current_ = 0.0;
     int last_fault_ = -1;

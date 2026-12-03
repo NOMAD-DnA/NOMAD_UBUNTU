@@ -111,6 +111,15 @@ if(BUILD_TESTING)
   target_include_directories(log_line_tests PRIVATE include)
   target_compile_features(log_line_tests PRIVATE cxx_std_17)
   add_test(NAME log_line_text COMMAND log_line_tests)
+  # 2026-12-04: GUI 수동 세션 방어(세션 ID·순번·명령 신선도·heartbeat)와 VESC 드라이버 graph 검사(0.1 s 재사용)를 ROS 없이 확인합니다.
+  add_executable(manual_session_guard_tests test/test_manual_session_guard.cpp)
+  target_include_directories(manual_session_guard_tests PRIVATE include)
+  target_compile_features(manual_session_guard_tests PRIVATE cxx_std_17)
+  add_test(NAME manual_session_guard COMMAND manual_session_guard_tests)
+  add_executable(driver_graph_tests test/test_driver_graph.cpp)
+  target_include_directories(driver_graph_tests PRIVATE include)
+  target_compile_features(driver_graph_tests PRIVATE cxx_std_17)
+  add_test(NAME driver_graph_check COMMAND driver_graph_tests)
   add_test(NAME cli_zero COMMAND nomad_convert 0 0 0)
   set_tests_properties(cli_zero PROPERTIES PASS_REGULAR_EXPRESSION "motor_erpm=-?0.000000 servo_position=")
   add_test(NAME cli_reject_nonfinite COMMAND nomad_convert nan 0)
@@ -130,6 +139,7 @@ if(BUILD_TESTING)
                        field_diagnostics slip_monitor planning_start_stability planning_supervisor_states
                        planning_command_contract steering_record_storage stability_envelope gui_http_contract
                        mapping_contract raw_commissioning_contract manual_reverse_contract trial_state_machine log_line_text
+                       manual_session_guard driver_graph_check
                        cli_zero cli_reject_nonfinite cli_reject_text cli_reject_nonfinite_exit cli_reject_text_exit
                        PROPERTIES LABELS unit)
   # 2026-11-19: Python checks that were only run by hand (test/offline_linux.sh, README), now in ctest.
@@ -279,7 +289,7 @@ endif()
 foreach(target nomad_raw_trial raw_trial_tests nomad_mapping nomad_trial nomad_convert mapping_tests trial_tests nomad_controller_core controller_node controller_ros_tests gui_server nomad_gui_preview gui_http_tests thermal_guard_tests stop_output_tests motor_output_tests
                planning_speed_feedback_tests vesc_telemetry_tests field_diagnostics_tests slip_monitor_tests planning_start_gate_tests
                planning_supervisor_tests planning_tests steering_record_tests stability_tests manual_reverse_tests
-               test_module_pause_contract rpm_floor_ros_tests log_line_tests)
+               test_module_pause_contract rpm_floor_ros_tests log_line_tests manual_session_guard_tests driver_graph_tests)
   if(TARGET ${target})
     if(MSVC)
       target_compile_options(${target} PRIVATE /W4 /utf-8)
